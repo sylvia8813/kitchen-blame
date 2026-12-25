@@ -37,30 +37,36 @@ function toot(i, v = .5) {
 }
 const seq = (ns, gap, len, type, v) => ns.forEach((n, i) => tone(n, len, type, v, i * gap));
 const FX = {
-  take: () => tone(420, .07, 'triangle', .16, 0, 620), put: () => tone(300, .08, 'triangle', .2, 0, 170), plate: () => seq([1250, 1680], .05, .12, 'sine', .12),
-  chop: () => { hiss(2600, 900, .05, .4); tone(190, .05, 'square', .09, 0, 110); }, wash: () => hiss(900 + Math.random() * 900, 2600, .12, .25, 0, undefined, 4),
-  done: () => seq([880, 1175], .07, .12, 'triangle', .15), no: () => tone(150, .12, 'square', .08), wrong: () => seq([220, 165], .13, .16, 'sawtooth', .12),
-  sizzle: () => hiss(5200, 3000, .7, .3), cooked: () => seq([1568, 1568, 2093], .09, .16, 'sine', .15), smoke: () => seq([990, 990, 990], .14, .08, 'square', .09),
-  fire: () => { hiss(300, 1800, .7, .6); seq([740, 560, 740, 560], .16, .14, 'sawtooth', .1); }, whoosh: () => hiss(400, 2600, .35, .5), pat: () => hiss(700, 200, .1, .5), out: () => hiss(4500, 700, .6, .35),
-  bin: () => { tone(120, .15, 'square', .12, 0, 60); hiss(600, 200, .15, .3); }, order: () => seq([1319, 1047], .13, .3, 'sine', .15), back: () => tone(1500, .1, 'sine', .1),
-  ok: () => { seq([1047, 1319, 1568], .07, .2, 'triangle', .16); hiss(8000, 6000, .2, .15, .2); },
-  flip: () => { tone(190, .4, 'sawtooth', .22, 0, 50); for (let i = 0; i < 6; i++) hiss(2500 + Math.random() * 3500, 1500, .12, .4, .15 + i * .06, undefined, 6); },
-  warn: () => seq([660, 660, 660], .3, .15, 'square', .09), swap: () => { tone(300, .35, 'sine', .25, 0, 1400); tone(1400, .35, 'sine', .15, .1, 300); },
-  tick: () => tone(440, .12, 'square', .07), go: () => tone(780, .3), win: () => seq([523, 659, 784, 1047, 1319], .12, .3, 'triangle', .18), dead: () => { toot(2, .4); [392, 330, 262, 196].forEach((f, i) => tone(f, .25, 'triangle', .18, .3 + i * .2)); }
+  take: () => tone(520, .05, 'square', .06, 0, 1040), put: () => tone(360, .06, 'square', .06, 0, 180), plate: () => seq([988, 1319], .06, .1, 'square', .06),
+  chop: () => { hiss(3200, 1200, .04, .4); tone(240, .04, 'square', .08, 0, 90); }, wash: () => hiss(900 + Math.random() * 900, 2600, .12, .25, 0, undefined, 4),
+  done: () => seq([659, 988, 1319], .045, .08, 'square', .07), no: () => tone(110, .1, 'square', .09), wrong: () => seq([196, 185, 147], .1, .11, 'square', .1),
+  sizzle: () => hiss(5200, 3000, .7, .3), cooked: () => seq([1319, 1319, 1760], .08, .09, 'square', .07), smoke: () => seq([1047, 1047, 1047], .12, .06, 'square', .09),
+  fire: () => { hiss(300, 1800, .7, .6); seq([880, 587, 880, 587, 880, 587], .1, .1, 'square', .09); }, whoosh: () => hiss(400, 2600, .35, .5), pat: () => hiss(700, 200, .1, .5), out: () => hiss(4500, 700, .6, .35),
+  bin: () => { tone(300, .16, 'square', .08, 0, 50); hiss(600, 200, .12, .3); }, order: () => seq([784, 784, 1047], .08, .08, 'square', .07), back: () => tone(1400, .06, 'square', .05),
+  ok: () => seq([523, 659, 784, 1047, 1568], .05, .1, 'square', .08),
+  flip: () => { tone(220, .45, 'square', .14, 0, 40); for (let i = 0; i < 6; i++) hiss(2500 + Math.random() * 3500, 1500, .12, .4, .15 + i * .06, undefined, 6); },
+  warn: () => seq([740, 988, 740, 988, 740, 988], .15, .12, 'square', .07), swap: () => seq([262, 392, 523, 784, 1047, 1568], .04, .07, 'square', .1),
+  tick: () => tone(523, .1, 'square', .08), go: () => tone(1047, .3, 'square', .08), win: () => seq([523, 523, 523, 698, 880, 784, 880, 1047], .11, .13, 'square', .09), dead: () => { toot(2, .4); seq([440, 415, 392, 370, 349, 262], .15, .16, 'square', .09); }
 };
 const voice = i => { if (i) { tone(760, .09, 'sawtooth', .08, 0, 520); tone(700, .13, 'sawtooth', .08, .13, 430); } else { tone(300, .16, 'triangle', .2, 0, 460); tone(420, .14, 'triangle', .16, .17, 300); } };
-/* the tune: 8 bars of eighth notes in a five-note scale; -1 is a rest, numbers are semitones above the key */
-const TUNE = [0, -1, 4, 7, 9, -1, 7, 4, 2, -1, 4, 2, 0, -1, -3, -1, 0, 0, 4, 7, 9, 12, 9, 7, 4, -1, 2, 4, 2, -1, -1, 7, 12, -1, 9, 12, 14, -1, 12, 9, 7, -1, 9, 7, 4, -1, 2, 4, 0, 2, 4, 7, 9, 7, 4, 2, 0, -1, -3, 2, 0, -1, -1, -1];
-const BASS = [0, 7, 0, 7, 9, 0, 0, 7], KEYS = [60, 62, 57, 64, 59, 65];
+/* The tune: a minor-key chiptune for three "channels" and noise drums. 8 bars of sixteenths; . is a rest, numbers are semitones above the key. */
+const TUNE = `0 . 0 3 . 0 5 . 7 . 5 3 . 0 3 .  0 . 0 3 . 0 -2 . -5 . . . . . -2 .  0 . 0 3 . 5 8 . 7 . 5 3 . 5 . .  7 . 5 . 3 . 5 . 2 . . -2 . 2 5 7
+  12 . 12 10 . 7 10 . 12 . 10 7 . 5 7 .  5 . 3 0 . 3 5 . 7 . . . . 7 8 10  12 . 8 . 5 . 8 . 12 . 15 . 12 . 8 .  11 . 7 . 4 . 7 . 11 . 14 . 11 7 4 2`.trim().split(/\s+/).map(v => v === '.' ? null : +v);
+const ROOT = [0, 0, -4, -2, 0, 0, 5, 7], THIRD = [3, 3, 4, 4, 3, 3, 3, 4], KEYS = [69, 67, 71, 66, 72, 69], pulses = {};
+/* a narrow pulse wave, the sound of old game consoles */
+function pulse(f, len, duty, v, wait) {
+  const w = pulses[duty] ??= (() => { const n = 24, re = new Float32Array(n), im = new Float32Array(n); for (let k = 1; k < n; k++) re[k] = 2 / (k * Math.PI) * Math.sin(k * Math.PI * duty); return ac.createPeriodicWave(re, im); })();
+  const t = ac.currentTime + wait, o = ac.createOscillator(), g = ac.createGain(); o.setPeriodicWave(w); o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.linearRampToValueAtTime(v * .55, t + len * .8); g.gain.linearRampToValueAtTime(0, t + len); o.connect(g).connect(song); o.start(t); o.stop(t + len + .01);
+}
 setInterval(() => {
   if (!live() || level || document.hidden) { nextT = 0; return; }
-  const now = ac.currentTime, { on, hot, key } = mood(), len = 60 / (hot ? 172 : on ? 138 : 112) / 2; if (nextT < now) nextT = now + .05;
+  const now = ac.currentTime, { on, hot, key } = mood(), len = 60 / (hot ? 168 : on ? 140 : 104) / 4; if (nextT < now) nextT = now + .05;
   while (nextT < now + .25) {
-    const w = nextT - now, i = beat % 64, k = KEYS[key], n = TUNE[i], b = k + BASS[i >> 3], f = n > -1 || n < -1 ? hz(k + n + 12) : 0;
-    if (f) tone(f, .16, 'square', .045, w, f, song);
-    if (f && on) tone(f * 2, .08, 'sine', .05, w, f * 2, song);
-    if (i % 2 === 0) { const q = hz(b - 24 + (i % 4 ? 7 : 0)); tone(q, .2, 'triangle', .3, w, q, song); } else for (const c of [0, 4, 7]) tone(hz(b + c), .07, 'triangle', .04, w, hz(b + c), song);
-    if (on) { hiss(7000, 5000, .03, i % 2 ? .09 : .04, w, song); if (i % 8 === 4) hiss(1900, 900, .1, .16, w, song); if (i % 16 === 14) { tone(900, .05, 'sine', .12, w, 900, song); tone(1200, .05, 'sine', .12, w + len / 2, 1200, song); } }
+    const w = nextT - now, i = beat % 128, bar = i >> 4, s = i % 16, k = KEYS[key], n = TUNE[i], b = k + ROOT[bar];
+    if (n !== null && (on || beat % 256 > 127)) { pulse(hz(k + n), len * 1.7, .25, .11, w); if (on) pulse(hz(k + n), len * 1.2, .125, .035, w + len * 1.5); }
+    pulse(hz(b - 12 + [0, THIRD[bar], 7, 12][s % 4]), len * .8, .5, on ? .03 : .045, w);
+    if (on ? s % 4 !== 1 : s % 8 === 0) { const q = hz(b - 36 + (s % 4 === 2 ? 12 : s === 15 ? 10 : 0)); tone(q, len * (on ? 1.3 : 5), 'triangle', .42, w, q, song); }
+    if (on) { if (s % 8 === 0 || s === 10) tone(160, .09, 'square', .13, w, 42, song); if (s % 8 === 4) hiss(2600, 1400, .11, .32, w, song, .6); hiss(9000, 8000, s % 4 === 2 ? .06 : .025, .09, w, song); if (bar === 7 && s > 11) hiss(3000 - (s - 12) * 500, 900, .07, .3, w, song, .6); }
     beat++; nextT += len;
   }
 }, 80);

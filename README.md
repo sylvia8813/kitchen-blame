@@ -1,6 +1,6 @@
 # 廚房都你害的
 
-兩個人一起顧夜市小吃攤的手機遊戲。水豚和鴨鴨要切菜、煮麵、裝盤、上菜，客人等太久會翻桌。
+兩個人一起顧夜市小吃攤的手機遊戲。台灣黑熊和石虎要切菜、煮麵、裝盤、上菜，客人等太久會翻桌。
 
 **直接玩：** https://sylvia8813.github.io/kitchen-blame/
 
@@ -12,14 +12,14 @@
 - **一個人**：按「換人」輪流控制兩個角色。
 - 左邊拖曳走路，「拿」負責拿放、裝盤、上菜，「切」要連按（按住也可以），也用來洗碗和拍火。
 - 放屁會往前衝、把後面的隊友薰開；屁股對著爐子放，火會變大，煮得更快，也更容易燒焦。
-- 鍵盤：水豚 WASD＋F 拿、G 切、R 放屁；鴨鴨 方向鍵＋J、K、L。
+- 鍵盤：黑熊 WASD＋F 拿、G 切、R 放屁；石虎 方向鍵＋J、K、L。
 
 ## 檔案
 
 沒有建置步驟，整個資料夾放到 HTTPS 靜態空間即可。本機試玩：`python3 -m http.server 8000`
 
 - `sim.js`：規則與關卡（`LV`），可單獨在 Node 執行。
-- `art.js`：畫面。`sound.js`：音樂與音效，全部即時合成。
+- `art.js`：像素畫，全部由程式畫出來。`sound.js`：音樂與音效，全部即時合成。
 - `net.js`：兩支手機的連線（PeerJS／WebRTC）。要用自己的 PeerServer，先設定 `window.KIT_PEER`。
 - `index.html`：操作、介面、連線同步。改了任何 `.js`，記得同步更新裡面的 `?v=` 版號。
 
@@ -31,4 +31,4 @@
 
 ## 授權
 
-[MIT](LICENSE)。PeerJS 為 MIT；字型是 Google Fonts 的 LXGW Marker Gothic（OFL）。
+[MIT](LICENSE)。PeerJS 為 MIT；字型是 [Cubic 11 俐方體11號](https://github.com/ACh-K/Cubic-11)，授權見 `font/Cubic_11-LICENSE.txt`。

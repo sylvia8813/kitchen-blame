@@ -1,50 +1,51 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <title>廚房都你害的</title>
-<meta name="claude:search" content="A two-player co-op cooking game for phones, in Traditional Chinese. A capybara and a duck run a chaotic night-market kitchen: chop, fry, plate and serve before impatient animal customers flip the table. Six levels with split kitchens, sudden position swaps, dirty dishes, fires and fart boosts, in the spirit of co-op kitchen party games. Play on two phones by room code, or solo by switching cooks.">
+<meta name="claude:search" content="A two-player co-op cooking game for phones, in Traditional Chinese. A Formosan black bear and a leopard cat run a chaotic night-market kitchen in 8-bit pixel art: chop, fry, plate and serve before impatient animal customers flip the table. Six levels with split kitchens, sudden position swaps, dirty dishes, fires and fart boosts, in the spirit of co-op kitchen party games. Play on two phones by room code, or solo by switching cooks.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="icon" href="data:,">
-<link href="https://fonts.googleapis.com/css2?family=LXGW+Marker+Gothic&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--ink:#3b1018;--paper:#fff6e0;--red:#d3222a;--deep:#8f1f2d;--jade:#1f8072;--gold:#ffb627;--duck:#1f6fc0;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+@font-face{font-family:"Cubic 11";src:url(font/Cubic_11.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--ink:#150c26;--text:#fff4dc;--panel:#2c1c56;--deep:#150d30;--pink:#ff4f8b;--cyan:#3fe0d8;--gold:#ffd84a;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--deep)}
-body{font:17px/1.5 "LXGW Marker Gothic","PingFang TC","Noto Sans TC",sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;position:fixed;inset:0}
+body{font:16px/1.5 "Cubic 11","PingFang TC","Noto Sans TC",monospace;color:var(--text);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;position:fixed;inset:0}
 [hidden]{display:none!important}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-button{font:inherit;color:inherit;border:0;border-radius:14px;min-height:48px;padding:8px 14px;background:#fff;cursor:pointer;touch-action:manipulation}
-button:focus-visible,input:focus-visible{outline:3px solid var(--duck);outline-offset:2px}
-button:active{transform:translateY(2px)}
-#hud{position:absolute;top:calc(6px + var(--t));left:calc(10px + var(--l));right:calc(10px + var(--r));display:flex;gap:8px;align-items:center;color:#fff}
-#hud button{width:46px;min-height:44px;padding:0;background:#4a0d18;font-size:15px;flex:none}
-#mid{flex:1;background:#4a0d18;border-radius:14px;padding:4px 12px;display:flex;justify-content:space-between;align-items:center;min-height:44px;gap:8px;font-size:15px;line-height:1.2}
-#hp{color:#ff9aa8;white-space:nowrap;font-size:18px}
-#pad{position:absolute;left:0;right:0;bottom:0;padding:6px calc(10px + var(--r)) calc(10px + var(--b)) calc(10px + var(--l));display:flex;gap:10px;height:calc(178px + var(--b));touch-action:none;max-width:760px;margin:auto}
-#stick{flex:1;position:relative;touch-action:none;background:#4a0d1880;border-radius:26px;color:#ffd9c9;font-size:14px;text-align:center}
-#stick span{position:absolute;left:0;right:0;bottom:4px}
-#knob{position:absolute;left:50%;top:46%;width:104px;height:104px;margin:-52px;border-radius:50%;background:#ffffff1f;border:2px solid #ffffff40;pointer-events:none}
-#knob i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--paper);box-shadow:0 4px 0 #0005}
-#keys{flex:1.25;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1.7fr;gap:10px 8px}
-#keys button{touch-action:none;box-shadow:0 5px 0 #0004;border-radius:20px;font-size:17px;padding:2px}
-#keys button.on{transform:translateY(4px);box-shadow:0 1px 0 #0004}
-#keys .big{font-size:22px;line-height:1.1}
-#kw{background:var(--gold)}#kg{background:var(--paper)}#kf{background:#b7e36a}#ks{background:#ffc6b8}
-#keys .off{opacity:.55}
-.sheet{position:absolute;inset:auto 0 0;margin:auto;max-width:540px;max-height:100%;overflow:auto;touch-action:pan-y;background:var(--paper);border-radius:26px 26px 0 0;padding:18px 18px calc(18px + var(--b));display:grid;gap:11px}
-h1{margin:0;font-size:clamp(42px,14vw,72px);line-height:1.05;font-weight:400}h2{margin:0;font-size:30px;line-height:1.15;font-weight:400}p{margin:0}.s{font-size:15px;line-height:1.45}
-#title{position:absolute;top:calc(4vh + var(--t));left:16px;right:16px;text-align:center;color:#fff6e0;text-shadow:0 4px 0 #4a0d18}
-.go{background:var(--red);color:#fff;font-size:21px;min-height:58px;box-shadow:0 5px 0 #8a1219}
-input{font:inherit;font-size:22px;width:100%;min-height:48px;border:2px solid var(--ink);border-radius:14px;padding:4px 14px;background:#fff;color:var(--ink);text-transform:uppercase;user-select:text;-webkit-user-select:text}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#lv button{padding:6px 4px;font-size:15px;line-height:1.3}#lv small{display:block;font-size:13px}
-#lv [aria-pressed=true]{background:var(--jade);color:#fff}
-.menu{display:grid;gap:4px;background:#fff;border-radius:14px;padding:8px 12px;font-size:15px}
-.menu div{display:flex;align-items:center;gap:8px}.menu img{width:36px;height:36px;flex:none}
-table{border-collapse:collapse;width:100%;font-size:15px;background:#fff;border-radius:14px}td,th{padding:4px 12px;text-align:center;font-weight:400}td:first-child{text-align:left}th{color:var(--red)}th:last-child{color:var(--duck)}
-#msg{position:absolute;left:16px;right:16px;top:34%;text-align:center;color:#fff;font-size:38px;line-height:1.2;-webkit-text-stroke:7px #4a0d18;paint-order:stroke fill;pointer-events:none}
+/* stepped corners come from four hard shadows, plus an inner light and dark edge */
+button,#mid,.menu,table,input,#stick{border:0;border-radius:0;margin:3px;box-shadow:0 -3px 0 var(--ink),0 3px 0 var(--ink),-3px 0 0 var(--ink),3px 0 0 var(--ink)}
+button{font:inherit;color:var(--ink);min-height:44px;padding:8px 12px;background:#cfd9f2;cursor:pointer;touch-action:manipulation;box-shadow:0 -3px 0 var(--ink),0 3px 0 var(--ink),-3px 0 0 var(--ink),3px 0 0 var(--ink),inset 0 3px 0 #fff9,inset 0 -5px 0 #0003}
+button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+button:active,button.on{transform:translateY(3px);box-shadow:0 -3px 0 var(--ink),0 3px 0 var(--ink),-3px 0 0 var(--ink),3px 0 0 var(--ink),inset 0 4px 0 #0003}
+#hud{position:absolute;top:calc(6px + var(--t));left:calc(8px + var(--l));right:calc(8px + var(--r));display:flex;gap:6px;align-items:stretch}
+#hud button{width:46px;min-height:44px;padding:0;background:var(--panel);color:var(--text);flex:none}
+#mid{flex:1;background:var(--panel);padding:2px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;line-height:1.2}
+#hp{color:var(--pink);white-space:nowrap;font-size:20px}
+#pad{position:absolute;left:0;right:0;bottom:0;padding:6px calc(10px + var(--r)) calc(10px + var(--b)) calc(10px + var(--l));display:flex;gap:12px;height:calc(178px + var(--b));touch-action:none;max-width:760px;margin:auto}
+#stick{flex:1;position:relative;touch-action:none;background:#2c1c56d9;color:#c9b8f0;font-size:14px;text-align:center}
+#stick span{position:absolute;left:0;right:0;bottom:3px}
+#knob{position:absolute;left:50%;top:46%;width:108px;height:108px;margin:-54px;pointer-events:none;background:linear-gradient(#5a45a0,#5a45a0) center/36px 100% no-repeat,linear-gradient(#5a45a0,#5a45a0) center/100% 36px no-repeat}
+#knob i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;background:var(--pink);box-shadow:0 -3px 0 var(--ink),0 3px 0 var(--ink),-3px 0 0 var(--ink),3px 0 0 var(--ink),inset 0 5px 0 #ffa3c4,inset 0 -5px 0 #b3265c}
+#keys{flex:1.25;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1.7fr;gap:8px 6px}
+#keys button{touch-action:none;font-size:16px;padding:2px}#keys .big{font-size:24px;line-height:1.1}
+#kw{background:var(--gold)}#kg{background:var(--cyan)}#kf{background:#a5e04a}#ks{background:#c99bff}
+#keys .off{filter:saturate(.35) brightness(.62)}
+.sheet{position:absolute;inset:auto 0 0;margin:auto;max-width:540px;max-height:100%;overflow:auto;touch-action:pan-y;background:var(--panel);box-shadow:0 -4px 0 var(--ink),0 -8px 0 var(--pink),0 -12px 0 var(--ink);padding:16px 14px calc(16px + var(--b));display:grid;gap:9px}
+h1{margin:0;font-size:clamp(44px,14.4vw,72px);line-height:1.1;font-weight:400;color:#fff;text-shadow:3px 0 0 var(--pink),-3px 0 0 var(--pink),0 3px 0 var(--pink),0 -3px 0 var(--pink),0 7px 0 #7a1850,0 0 26px #ff4f8bcc}h2{margin:0;font-size:28px;line-height:1.2;font-weight:400;color:var(--gold)}p{margin:0 3px}.s{color:#d6c9f5}
+#title{position:absolute;top:calc(5vh + var(--t));left:12px;right:12px;text-align:center}#title p{display:inline-block;margin-top:12px;background:var(--ink);color:var(--cyan);padding:2px 12px}
+.go{background:var(--pink);color:#fff;font-size:20px;min-height:56px;text-shadow:0 2px 0 #7a1850}
+input{font:inherit;font-size:20px;min-height:44px;padding:4px 12px;background:#fff;color:var(--ink);text-transform:uppercase;user-select:text;-webkit-user-select:text}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#lv button{padding:6px 2px;line-height:1.3}#lv small{display:block;font-size:13px}
+#lv [aria-pressed=true]{background:var(--gold)}
+.menu{display:grid;gap:4px;background:var(--deep);padding:8px 10px;line-height:1.35}
+.menu div{display:flex;align-items:center;gap:10px}.menu img{width:48px;height:40px;flex:none;image-rendering:pixelated}
+table{border-collapse:collapse;width:calc(100% - 6px);background:var(--deep)}td,th{padding:3px 12px;text-align:center;font-weight:400}td:first-child{text-align:left}th{color:#ff8fa3}th:last-child{color:#6fe3f7}
+#msg{position:absolute;left:16px;right:16px;top:34%;text-align:center;color:var(--gold);font-size:44px;line-height:1.2;text-shadow:3px 0 0 var(--ink),-3px 0 0 var(--ink),0 3px 0 var(--ink),0 -3px 0 var(--ink),0 6px 0 var(--ink);pointer-events:none}
+[role=alert]{color:#ff9db3}
 @media(orientation:landscape) and (max-height:560px){#pad{max-width:none;pointer-events:none;height:auto;justify-content:space-between}#pad>*{pointer-events:auto;flex:none!important;width:24vw;height:170px}#title{top:6px}h1{font-size:36px}}
-@media(max-height:600px){.sheet{gap:8px;padding-top:12px}#pad{height:calc(158px + var(--b))}}
+@media(max-height:600px){.sheet{gap:6px;padding-top:10px}#pad{height:calc(158px + var(--b))}.menu img{width:36px;height:30px}}
 </style></head><body>
 <canvas id="c" aria-label="夜市廚房"></canvas>
 <div id="hud" hidden><button id="quit" aria-label="回到選關">選關</button><div id="mid"><span id="name"></span><span id="hp"></span></div><button id="snd" aria-label="切換：有聲、只有音效、靜音">有聲</button></div>
@@ -52,12 +53,12 @@ table{border-collapse:collapse;width:100%;font-size:15px;background:#fff;border-
 <div id="pad" hidden><div id="stick"><div id="knob"><i></i></div><span id="who"></span></div><div id="keys"><button id="kf">放屁</button><button id="ks">喊</button><button id="kw" class="big">切</button><button id="kg" class="big">拿</button></div></div>
 <div id="title"><h1>廚房都你害的</h1><p>一起煮飯，一起翻臉</p></div>
 <div id="sheet" class="sheet"></div>
-<script src="sim.js?v=1"></script><script src="sound.js?v=1"></script><script src="art.js?v=1"></script>
+<script src="sim.js?v=2"></script><script src="sound.js?v=2"></script><script src="art.js?v=2"></script>
 <script>
 {
 const $ = i => document.getElementById(i), { clamp, LV } = Sim, num = (v, d = 0) => Number.isFinite(v) ? v : d, int = (v, a, b) => clamp(Math.trunc(num(v)), a, b);
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('kit.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('kit.' + k, JSON.stringify(v)); } catch {} } };
-const NAME = ['水豚', '鴨鴨'], SHOUT = ['都你害的！', '快點啦！', '給我給我！', '我來我來！', '失火啦！', '沒盤子了！', '客人要翻桌了！'];
+const NAME = ['黑熊', '石虎'], SHOUT = ['都你害的！', '快點啦！', '給我給我！', '我來我來！', '失火啦！', '沒盤子了！', '客人要翻桌了！'];
 /* mode: menu, code, wait, net, solo. In solo one person plays both cooks and switches between them. */
 let mode = 'menu', S, pick = int(store.get('lv', 0), 0, 5), easy = store.get('easy', false) === true, done = store.get('done', {}), snd = int(store.get('snd', 0), 0, 2), paused = false, cur = 0;
 
@@ -152,16 +153,18 @@ function press(k, i = seat()) {
 let cycle = 0;
 function shout() { Sound.wake(); if (!playing()) return; const L = LV[S.lv]; act('say', Object.keys(S.fire).length ? 4 : S.orders.some(o => o.t < 14) ? 6 : L.plates != null && !S.clean && S.dirty ? 5 : cycle++ % 4, seat()); }
 
-/* ---------- drawing ---------- */
-const cv = $('c'), x = cv.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches; Art.use(x);
-let W = 0, H = 0, G = { u: 40, ox: 0, oy: 100, cy: 50 }, clock = 0, fx = [], shake = 0, dizzy = [0, 0], bub = [0, 0], cards = new Map(), oldEv = 0, oldFa = [0, 0], oldSn = [0, 0], tock = 0, flash = 0;
-const CARD = 82;
-function size() { const r = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; if (cv.width !== W * r || cv.height !== H * r) { cv.width = W * r; cv.height = H * r; } x.setTransform(r, 0, 0, r, 0, 0); place(); }
-/* fit the kitchen between whatever is above and below it */
+/* ---------- drawing: the kitchen is painted small (24 pixels a cell) and scaled up; words are drawn at full size ---------- */
+const cv = $('c'), x = cv.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, low = document.createElement('canvas'), k = low.getContext('2d'), PADX = 6, PADY = 16;
+low.width = 192 + PADX * 2; low.height = 192 + PADY * 2; Art.use(k);
+let W = 0, H = 0, dpr = 1, G = { u: 48, s: 2, ox: 0, oy: 100, cy: 50 }, bg = null, clock = 0, fx = [], shake = 0, dizzy = [0, 0], bub = [0, 0], cards = new Map(), oldEv = 0, oldFa = [0, 0], oldSn = [0, 0], tock = 0, flash = 0;
+const CARD = 82, BG = 3, font = s => `${s}px "Cubic 11","PingFang TC",monospace`;
+function size() { dpr = Math.min(devicePixelRatio || 1, 3); W = innerWidth; H = innerHeight; const w = Math.round(W * dpr), h = Math.round(H * dpr); if (cv.width !== w || cv.height !== h || !bg) { cv.width = w; cv.height = h; bg = Art.street(Math.ceil(W / BG), Math.ceil(H / BG)); } x.setTransform(dpr, 0, 0, dpr, 0, 0); x.imageSmoothingEnabled = false; place(); }
+/* fit the kitchen between whatever is above and below it, at a whole number of screen pixels per art pixel when that costs little */
 function place() {
-  const play = !$('pad').hidden, side = W > H && H <= 560, top = !$('title').hidden ? $('title').getBoundingClientRect().bottom + 16 : $('hud').hidden ? 12 : $('hud').getBoundingClientRect().bottom + 6;
-  const low = play ? (side ? H - 6 : $('pad').getBoundingClientRect().top - 4) : $('sheet').getBoundingClientRect().top - 12, cards = play ? CARD + 14 : 8, room = low - top - cards;
-  const u = clamp(room / 8.35, play ? 20 : 30, Math.min((side ? W * .5 : W - 8) / 8, 74)); G = { u, ox: (W - u * 8) / 2, oy: top + cards + Math.max(0, (room - u * 8.35) / 2) + u * .17, cy: top };
+  const play = !$('pad').hidden, side = W > H && H <= 560, top = !$('title').hidden ? $('title').getBoundingClientRect().bottom + 14 : $('hud').hidden ? 12 : $('hud').getBoundingClientRect().bottom + 6;
+  const end = play ? (side ? H - 6 : $('pad').getBoundingClientRect().top - 4) : $('sheet').getBoundingClientRect().top - 18, cards = play ? CARD + 16 : 10, room = end - top - cards;
+  let s = clamp(room / 8.5, play ? 20 : 30, Math.min((side ? W * .5 : W - 8) / 8, 74)) / 24 * dpr; const n = Math.floor(s); if (n / s > .85) s = n; s /= dpr;
+  const u = s * 24, snap = v => Math.round(v * dpr) / dpr; G = { u, s, ox: snap((W - u * 8) / 2), oy: snap(top + cards + Math.max(0, (room - u * 8.5) / 2) + u * .3), cy: top };
 }
 addEventListener('resize', size);
 const puff = (a, b, n, c, v = 2, r = 4, l = .7, up = 0) => { if (fx.length < 320) for (let i = 0; i < n; i++) { const t = Math.random() * 6.3, q = Math.random() * v; fx.push({ x: a, y: b, vx: Math.cos(t) * q, vy: Math.sin(t) * q - up, l: l * (.5 + Math.random() * .6), r: r * (.6 + Math.random() * .8), c: c[i % c.length] }); } };
@@ -197,48 +200,52 @@ function react() {
     if (k === 'win') for (let q = 0; q < 4; q++) puff(1 + q * 2, 3, 14, ['#ffb627', '#fff', '#ff9aa8', '#7cc05a'], 7, 5, 1.6);
   }
 }
+/* a box with stepped corners */
+const slab = (a, b, w, h, c, e = Art.INK) => { x.fillStyle = e; x.fillRect(a, b - 3, w, h + 6); x.fillRect(a - 3, b, w + 6, h); x.fillStyle = c; x.fillRect(a, b, w, h); };
+const pic = (c, a, b, s) => { s = Math.max(1, Math.floor(s * dpr + .35)) / dpr; x.drawImage(c, Math.round((a - c.width * s / 2) * dpr) / dpr, Math.round((b - c.height * s / 2) * dpr) / dpr, c.width * s, c.height * s); };
 /* waiting customers, each with an order card */
 function customers(dt) {
-  const w = Math.min(150, (W - 28) / 3), show = inGame() && ['play', 'dead', 'win'].includes(S.phase), left = (W - w * 3 - 12) / 2;
+  const w = Math.min(150, (W - 40) / 3), show = inGame() && ['play', 'dead', 'win'].includes(S.phase), left = (W - w * 3 - 20) / 2;
   for (const o of show && S.phase === 'play' ? S.orders : []) if (!cards.has(o.id)) { const used = [...cards.values()].map(c => c.slot); cards.set(o.id, { slot: [0, 1, 2].find(i => !used.includes(i)) ?? 0, a: 0 }); }
   for (const [id, c] of cards) {
     const o = S.orders.find(o => o.id === id); if (!show || (!o && !c.o) || (S.phase !== 'play' && o)) { cards.delete(id); continue; } if (o) c.o = o;
     if (!o && !c.end) { c.end = c.o.t < 1 ? 'flip' : 'ok'; c.k = 0; }
     c.a = Math.min(1, c.a + dt * 4); if (c.end && (c.k += dt * 1.4) >= 1) { cards.delete(id); continue; }
-    const k = c.k || 0, v = clamp(c.o.t / c.o.max, 0, 1), a = left + c.slot * (w + 6), b = G.cy + 6, hot = !c.end && v < .25;
-    x.save(); x.translate(a, b - (1 - c.a) * 110); if (c.end === 'ok') { x.globalAlpha = 1 - k; x.translate(0, -k * 40); } if (c.end === 'flip') { x.translate(w / 2, 40 + k * k * 420); x.rotate(k * 5); x.translate(-w / 2, -40); }
-    Art.box(0, 3, w, CARD, 12, '#4a0d18'); Art.box(0, 0, w, CARD, 12, hot && Math.sin(clock * 12) > 0 ? '#ffd2c4' : '#fff6e0');
-    Art.guest(id, 23, 31, .98, c.end === 'flip' ? 1 : c.end ? 0 : 1 - v, clock);
-    const p = [...c.o.r], s = Math.min(26, (w - 48) / p.length); p.forEach((q, i) => Art.item(q, 46 + s * (i + .5) + ((w - 48) - s * p.length) / 2, 26, s / 30));
-    x.fillStyle = '#3b1018'; x.font = '15px "LXGW Marker Gothic","PingFang TC",sans-serif'; x.textAlign = 'center'; x.fillText(Sim.RECIPES[c.o.r], w / 2, 64, w - 8);
-    Art.box(8, 71, w - 16, 6, 3, '#e8d2b4'); Art.box(8, 71, Math.max(5, (w - 16) * v), 6, 3, v > .5 ? '#2f9c5c' : v > .25 ? '#e89a00' : '#d3222a'); x.restore();
+    const q = c.k || 0, v = clamp(c.o.t / c.o.max, 0, 1), hot = !c.end && v < .25;
+    x.save(); x.translate(left + c.slot * (w + 10), G.cy + 7 - Math.round((1 - c.a) * 7) * 16); if (c.end === 'ok') { x.globalAlpha = 1 - q; x.translate(0, -q * 40); } if (c.end === 'flip') { x.translate(w / 2, 40 + q * q * 420); x.rotate(q * 5); x.translate(-w / 2, -40); }
+    slab(0, 0, w, CARD, hot && Math.sin(clock * 12) > 0 ? '#ffb3c4' : '#fff4dc'); x.fillStyle = '#e2cfae'; x.fillRect(0, CARD - 4, w, 4);
+    pic(Art.guest(id, c.end === 'flip' ? 2 : c.end ? 0 : v < .3 ? 2 : v < .55 ? 1 : 0), 22 + (hot ? Math.round(Math.sin(clock * 40)) * 2 : 0), 28, 1.6);
+    const p = [...c.o.r], s = Math.min(28, (w - 46) / p.length); p.forEach((f, i) => pic(Art.food(f), 44 + s * (i + .5) + ((w - 46) - s * p.length) / 2, 26, s / 19));
+    x.fillStyle = '#2a1740'; x.font = font(15); x.textAlign = 'center'; x.fillText(Sim.RECIPES[c.o.r], w / 2, 62, w - 6);
+    x.fillStyle = Art.INK; x.fillRect(6, 67, w - 12, 9); x.fillStyle = v > .5 ? '#2fd07a' : v > .25 ? '#ffb52e' : '#ff3b5c'; x.fillRect(8, 69, Math.max(3, Math.round((w - 16) * v / 3) * 3), 5); x.restore();
   }
 }
 function draw(dt) {
   clock += dt; shake = Math.max(0, shake - dt * 3); flash = Math.max(0, flash - dt * 2.5);
-  x.fillStyle = '#8f1f2d'; x.fillRect(0, 0, W, H); x.fillStyle = '#a02838'; for (let i = 0; i * 44 < W; i += 2) x.fillRect(i * 44, 0, 44, H);
-  const { u, ox, oy } = G; x.save(); x.translate(ox + Math.sin(clock * 70) * shake * 6, oy + Math.cos(clock * 83) * shake * 4); x.scale(u / 48, u / 48);
-  Art.box(-6, -14, 396, 412, 12, '#4a0d18'); Art.floor();
-  const tg = inGame() && S.phase === 'play' ? (net() ? [seat()] : [cur]).map(i => [i, Sim.target(S.lv, S.pl[i])]) : [], over = [];
+  const tg = inGame() && S.phase === 'play' ? Sim.target(S.lv, S.pl[seat()]) : -1, over = [];
+  k.clearRect(0, 0, low.width, low.height); k.save(); k.translate(PADX, PADY); Art.R(k, -5, -6, 202, 202, Art.INK); Art.R(k, -4, -5, 200, 200, '#ff4f8b'); Art.R(k, -2, -3, 196, 196, Art.INK); Art.floor();
   for (let r = 0; r < 8; r++) {
     for (let c = 0; c < 8; c++) {
-      const k = r * 8 + c, t = Sim.tile(S.lv, k); if (t === '.') continue; Art.station(S, t, c, r, clock, r === 7 || !Sim.solid(S.lv, c, r + 1));
-      const a = c * 48 + 24, b = r * 48 + 13; Art.item(S.cells[k], a, b, t === 'S' ? .82 : .95);
-      for (const [, g] of tg) if (g === k) { x.strokeStyle = '#fff'; x.lineWidth = 3; x.beginPath(); x.roundRect(c * 48 + 2, r * 48 - 6, 44, 43, 7); x.stroke(); }
-      const p = S.pr[k]; if (S.fire[k]) over.push(() => { Art.flame(a, b + 6, clock, .7 + S.fire[k] * .45); Art.meter(a, b + 24, S.fire[k], '#ff8b1f'); });
-      else if (p != null) over.push(() => { if (t !== 'S') Art.meter(a, b - 24, p, '#ffb627'); else if (p < 1) Art.meter(a, b + 21, p, '#ffb627'); else { const w = p - 1; Art.meter(a, b + 21, w, w > .55 && Math.sin(clock * 20) > 0 ? '#fff' : '#e4402f'); if (Math.random() < dt * (4 + w * 22)) fx.push({ x: a / 48, y: b / 48 - .2, vx: (Math.random() - .5) * .4, vy: -1, l: .8, r: 4 + w * 6, c: w > .5 ? '#5a5050' : '#fff', fog: 1 }); } });
+      const n = r * 8 + c, t = Sim.tile(S.lv, n); if (t === '.') continue; Art.station(S, t, c, r, clock, r === 7 || !Sim.solid(S.lv, c, r + 1));
+      const a = c * 24 + 12, b = r * 24 + 6; Art.item(S.cells[n], a, b); if (tg === n) Art.frame(c * 24, r * 24 - 4);
+      const p = S.pr[n]; if (S.fire[n]) over.push(() => { Art.flame(a, b + 4, clock, .75 + S.fire[n] * .5); Art.meter(a, b + 12, S.fire[n], '#ff8a1f'); });
+      else if (p != null) over.push(() => { if (t !== 'S') Art.meter(a, b - 11, p, '#ffd84a'); else if (p < 1) Art.meter(a, b + 11, p, '#ffd84a'); else { const w = p - 1; Art.meter(a, b + 11, w, w > .55 && Math.sin(clock * 20) > 0 ? '#fff' : '#ff3b5c'); if (Math.random() < dt * (4 + w * 22)) fx.push({ x: a / 24, y: b / 24 - .2, vx: (Math.random() - .5) * .4, vy: -1, l: .8, r: 4 + w * 6, c: w > .5 ? '#3a3142' : '#e8e4ff', fog: 1 }); } });
     }
-    for (const i of S.pl[0].y < S.pl[1].y ? [0, 1] : [1, 0]) { const p = S.pl[i]; if (Math.floor(p.y) === r) Art.cook(i, p.x * 48, p.y * 48, p, clock, { me: inGame() && i === seat(), dizzy: dizzy[i] > 0 }); }
+    for (const i of S.pl[0].y < S.pl[1].y ? [0, 1] : [1, 0]) { const p = S.pl[i]; if (Math.floor(p.y) === r) Art.cook(i, p.x * 24, p.y * 24, p, clock, { me: inGame() && i === seat(), dizzy: dizzy[i] > 0 }); }
   }
   over.forEach(f => f());
-  fx = fx.filter(f => (f.l -= dt) > 0); x.textAlign = 'center'; x.lineJoin = 'round';
-  for (const f of fx) { f.x += f.vx * dt; f.y += f.vy * dt; x.globalAlpha = Math.min(f.fog ? .7 : 1, f.l * 2.2); if (f.t) say(f.t, f.x * 48, f.y * 48, 24, f.c); else Art.disc(f.x * 48, f.y * 48, f.fog ? f.r * (1.5 - f.l * .5) : f.r, f.c); } x.globalAlpha = 1;
-  for (const i of [0, 1]) { dizzy[i] = Math.max(0, dizzy[i] - dt); if ((bub[i] -= dt) > 0) { const s = SHOUT[S.say[i]], p = S.pl[i]; x.font = '21px "LXGW Marker Gothic","PingFang TC",sans-serif'; const w = x.measureText(s).width + 22, a = clamp(p.x * 48, w / 2, 384 - w / 2), b = p.y * 48 - 58; Art.box(a - w / 2, b - 19, w, 36, 14, i ? '#cfe6fb' : '#ffe1d6'); x.beginPath(); x.moveTo(p.x * 48 - 7, b + 15); x.lineTo(p.x * 48, b + 27); x.lineTo(p.x * 48 + 7, b + 15); x.fill(); x.fillStyle = '#3b1018'; x.fillText(s, a, b + 7); } }
-  if (S.phase === 'play' && inGame() && LV[S.lv].swap && S.swapAt <= 3) say(Math.ceil(S.swapAt) + ' 秒後換班！', 192, 40, 32, Math.sin(clock * 14) > 0 ? '#fff' : '#ffe066');
+  fx = fx.filter(f => (f.l -= dt) > 0);
+  for (const f of fx) { f.x += f.vx * dt; f.y += f.vy * dt; if (f.t) continue; const q = Math.max(1, Math.round(f.r * (f.fog ? 1.2 - f.l * .4 : Math.min(1, f.l * 3)) / 2)), a = Math.round(f.x * 24), b = Math.round(f.y * 24); k.globalAlpha = f.fog ? Math.min(.75, f.l * 2) : 1; Art.R(k, a - q, b - q, q * 2, q * 2, f.c); if (f.fog && q > 2) { Art.R(k, a - q - 1, b - q + 1, q * 2 + 2, q * 2 - 2, f.c); } } k.globalAlpha = 1;
+  k.restore();
+  x.drawImage(bg, 0, 0, bg.width * BG, bg.height * BG); x.save(); x.scale(BG, BG); Art.bulbs(x, W / BG, G.cy / BG - 3, clock); x.restore();
+  const { u, s, ox, oy } = G, jx = Math.round(Math.sin(clock * 70) * shake * 2) * s, jy = Math.round(Math.cos(clock * 83) * shake * 2) * s; x.save(); x.translate(ox + jx, oy + jy); x.drawImage(low, -PADX * s, -PADY * s, low.width * s, low.height * s);
+  for (const f of fx) if (f.t) { x.globalAlpha = Math.min(1, f.l * 2.2); say(f.t, f.x * u, f.y * u, 20, f.c); } x.globalAlpha = 1;
+  for (const i of [0, 1]) { dizzy[i] = Math.max(0, dizzy[i] - dt); if ((bub[i] -= dt) > 0) { const t = SHOUT[S.say[i]], p = S.pl[i]; x.font = font(17); const w = Math.ceil(x.measureText(t).width) + 18, a = clamp(p.x * u, w / 2, u * 8 - w / 2), b = p.y * u - u * 1.35; slab(a - w / 2, b - 16, w, 28, i ? '#b8f4ff' : '#ffc4d0'); x.fillStyle = Art.INK; x.fillRect(p.x * u - 6, b + 15, 12, 3); x.fillRect(p.x * u - 3, b + 18, 6, 4); x.textAlign = 'center'; x.fillText(t, a, b + 4); } }
+  if (S.phase === 'play' && inGame() && LV[S.lv].swap && S.swapAt <= 3) { slab(u * 4 - 105, u * .25, 210, 40, Math.sin(clock * 14) > 0 ? '#fff' : '#ffd84a'); x.fillStyle = Art.INK; x.font = font(26); x.textAlign = 'center'; x.fillText(Math.ceil(S.swapAt) + ' 秒後換班！', u * 4, u * .25 + 29); }
   x.restore(); customers(dt);
   if (flash > 0) { x.globalAlpha = flash * .6; x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.globalAlpha = 1; }
 }
-function say(t, a, b, s, c) { x.font = s + 'px "LXGW Marker Gothic","PingFang TC",sans-serif'; x.textAlign = 'center'; x.lineJoin = 'round'; x.strokeStyle = '#4a0d18'; x.lineWidth = s / 4; x.strokeText(t, a, b); x.fillStyle = c; x.fillText(t, a, b); }
+function say(t, a, b, s, c) { x.font = font(s); x.textAlign = 'center'; x.fillStyle = Art.INK; for (const p of [-2, 0, 2]) for (const q of [-2, 0, 2, 4]) x.fillText(t, a + p, b + q); x.fillStyle = c; x.fillText(t, a, b); }
 
 /* ---------- interface ---------- */
 let key = ''; const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), set = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; };
@@ -252,12 +259,12 @@ function ui() {
   const play = inG && (ph === 'play' || ph === 'count'); $('title').hidden = mode !== 'menu' && mode !== 'code'; $('hud').hidden = !inG || ph === 'ready' || ph === 'sync'; $('pad').hidden = !play; set('ks', net() ? '喊' : '換人');
   const sh = $('sheet'); sh.hidden = play; let h = '';
   if (mode === 'menu') h = `<button class="go" data-a="net" ${WEB ? '' : 'disabled style="opacity:.5"'}>兩支手機連線玩</button><button data-a="solo">一個人先試（切換兩個角色）</button>${WEB ? '' : '<p class="s">這裡是試玩版，只能一個人玩。兩支手機連線要用網站版。</p>'}`;
-  else if (mode === 'code') { const inv = code.length === 5; h = `<h2>${inv ? '加入房間' : '兩支手機連線'}</h2>${err ? `<p role="alert" style="color:#a3141c">${esc(err)}</p>` : ''}${inv ? '' : '<button class="go" data-a="create">開新房間</button><label for="code">或輸入對方的房號</label>'}<div class="two"><input id="code" aria-label="房號" value="${esc(code)}" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"><button data-a="join" ${inv ? 'class="go"' : ''}>加入</button></div>${inv ? '<button data-a="create">改開新房間</button>' : ''}<button data-a="menu">返回</button>`; }
+  else if (mode === 'code') { const inv = code.length === 5; h = `<h2>${inv ? '加入房間' : '兩支手機連線'}</h2>${err ? `<p role="alert">${esc(err)}</p>` : ''}${inv ? '' : '<button class="go" data-a="create">開新房間</button><label for="code">或輸入對方的房號</label>'}<div class="two"><input id="code" aria-label="房號" value="${esc(code)}" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"><button data-a="join" ${inv ? 'class="go"' : ''}>加入</button></div>${inv ? '<button data-a="create">改開新房間</button>' : ''}<button data-a="menu">返回</button>`; }
   else if (mode === 'wait') h = `<h2>房號 ${esc(code)}</h2><p>${note ? esc(note) : '等對方進來。把連結傳給對方，或請對方輸入這個房號，誰先到都可以。'}</p><p class="s">可以切去 LINE 傳連結，傳完記得回到這個畫面。</p><button class="go" data-a="copy">複製邀請連結</button><button data-a="menu">返回</button>`;
   else if (ph === 'sync') h = '<h2>進廚房中…</h2>';
   else if (ph === 'ready') { const L = LV[S.lv]; h = `<h2>${net() ? `你是${NAME[seat()]}` : '選一間廚房'}</h2><div id="lv">${LV.map((l, i) => `<button data-a="pick" data-v="${i}" aria-pressed="${i === S.lv}">${l.n}<small>${done[i] ? '♥'.repeat(int(done[i], 1, 3)) + ' 過關' : '還沒過'}</small></button>`).join('')}</div><p class="s">${L.tip}</p><div class="menu">${[...new Set(L.r)].map(r => `<div><img alt="" src="${Art.icon('p' + r)}"><span>${Sim.RECIPES[r]}：${[...r].map(c => PART[c]).join('＋')}</span></div>`).join('')}</div><div class="two"><button data-a="menu">${net() ? '離開連線' : '返回'}</button><button data-a="easy" data-v="${S.easy ? 0 : 1}">客人：${S.easy ? '佛系' : '暴躁'}</button></div><button class="go" data-a="start" data-v="${S.lv}">開店</button>`; }
   else { const w = ph === 'win', rows = [['切菜', 'chop', '刀'], ['上菜', 'serve', '盤'], ['煮到失火', 'burn', '次'], ['丟掉食物', 'bin', '次'], ['放屁', 'gas', '個']];
-    h = `<h2>${w ? '打烊，賺到了！' : '客人翻桌，倒店了'}</h2><p>${w ? `${LV[S.lv].goal} 位客人都吃到了，剩 ${S.hp} 顆心。` : `上了 ${num(S.served)} 道菜，還差 ${num(LV[S.lv].goal - S.served)} 道。`}${w ? '' : blame()}</p><table><tr><td></td><th>水豚</th><th>鴨鴨</th></tr>${rows.map(([t, f, z]) => `<tr><td>${t}</td>${S.st.map(s => `<td>${num(s[f])} ${z}</td>`).join('')}</tr>`).join('')}</table>${w ? `<p class="s">硬要怪一個人的話，${blame()}</p>` : ''}${w && S.lv < 5 ? `<button class="go" data-a="start" data-v="${S.lv + 1}">下一間：${LV[S.lv + 1].n}</button><button data-a="start" data-v="${S.lv}">再玩一次</button>` : `<button class="go" data-a="start" data-v="${S.lv}">再來一次</button>`}<button data-a="lobby">選關</button>`; }
+    h = `<h2>${w ? '打烊，賺到了！' : '客人翻桌，倒店了'}</h2><p>${w ? `${LV[S.lv].goal} 位客人都吃到了，剩 ${S.hp} 顆心。` : `上了 ${num(S.served)} 道菜，還差 ${num(LV[S.lv].goal - S.served)} 道。`}${w ? '' : blame()}</p><table><tr><td></td><th>${NAME[0]}</th><th>${NAME[1]}</th></tr>${rows.map(([t, f, z]) => `<tr><td>${t}</td>${S.st.map(s => `<td>${num(s[f])} ${z}</td>`).join('')}</tr>`).join('')}</table>${w ? `<p class="s">硬要怪一個人的話，${blame()}</p>` : ''}${w && S.lv < 5 ? `<button class="go" data-a="start" data-v="${S.lv + 1}">下一間：${LV[S.lv + 1].n}</button><button data-a="start" data-v="${S.lv}">再玩一次</button>` : `<button class="go" data-a="start" data-v="${S.lv}">再來一次</button>`}<button data-a="lobby">選關</button>`; }
   sh.innerHTML = h; sh.scrollTop = 0; place();
 }
 document.addEventListener('click', e => {
