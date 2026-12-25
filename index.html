@@ -50,7 +50,7 @@ h1{margin:0;font-size:clamp(44px,calc(14.4 * var(--vw)),72px);line-height:1.1;fo
 #lv button{padding:6px 2px;line-height:1.3}#lv small{display:block;font-size:13px}
 #lv [aria-pressed=true]{background:var(--gold)}
 .menu{display:grid;gap:4px;background:var(--deep);padding:8px 10px;line-height:1.35}
-.menu div{display:flex;align-items:center;gap:10px}.menu img{width:48px;height:40px;flex:none;image-rendering:pixelated}
+.menu{grid-template-columns:repeat(2,minmax(0,1fr));font-size:13px}.menu b{font-weight:400;font-size:15px}.menu em{display:inline-block;white-space:nowrap;font-size:12px;line-height:16px;font-style:normal;background:var(--pink);color:#fff;padding:0 4px;margin-left:5px}.menu div{display:flex;align-items:center;gap:6px}.menu img{width:48px;height:40px;flex:none;image-rendering:pixelated}
 table{border-collapse:collapse;width:calc(100% - 6px);background:var(--deep)}td,th{padding:3px 12px;text-align:center;font-weight:400}td:first-child{text-align:left}th{color:#ff8fa3}th:last-child{color:#6fe3f7}
 .col{display:contents}
 #msg{position:absolute;left:16px;right:16px;top:34%;text-align:center;color:var(--gold);font-size:44px;line-height:1.2;text-shadow:3px 0 0 var(--ink),-3px 0 0 var(--ink),0 3px 0 var(--ink),0 -3px 0 var(--ink),0 6px 0 var(--ink);pointer-events:none}
@@ -63,7 +63,7 @@ table{border-collapse:collapse;width:calc(100% - 6px);background:var(--deep)}td,
 .wide #title{top:calc(3 * var(--vh) + var(--t));left:calc(8px + var(--l));right:52%}.wide #title p{margin-top:8px}.wide h1{font-size:clamp(34px,calc(6 * var(--vw)),84px)}.wide h2{font-size:24px}.wide #msg{top:38%}
 .wide #stick{width:calc(var(--col,240px) + 4px);overflow:hidden}
 .tiny #keys .big{flex-direction:row;font-size:19px}.tiny #keys .big i{width:28px;height:28px}
-.short .sheet{gap:6px}.short .menu img{width:36px;height:30px}.short .go{min-height:50px}.short .menu{font-size:15px;gap:2px;padding:6px 8px}
+.short .sheet{gap:6px}.short .menu img{width:36px;height:30px}.short .go{min-height:50px}.short .menu{gap:2px 6px;padding:6px 8px}
 #code{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#code b{font-weight:400;font-size:26px;line-height:42px;height:42px;text-align:center;background:var(--deep);color:var(--gold)}
 #abc{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}#abc button{padding:0;font-size:20px;min-height:46px;margin:2px}
 </style></head><body>
@@ -74,14 +74,14 @@ table{border-collapse:collapse;width:calc(100% - 6px);background:var(--deep)}td,
 <div id="pad" hidden><div id="keys"><button id="kf"><i></i><span>放屁</span></button><button id="ks"><i></i><span>喊</span></button><button id="kw" class="big"><i></i><span>切</span></button><button id="kg" class="big"><i></i><span>拿</span></button></div></div>
 <div id="title"><h1>廚房都你害的</h1><p>一起煮飯，一起翻臉</p></div>
 <div id="sheet" class="sheet"></div>
-<script src="sim.js?v=7"></script><script src="sound.js?v=7"></script><script src="art.js?v=7"></script>
+<script src="sim.js?v=9"></script><script src="sound.js?v=9"></script><script src="art.js?v=9"></script>
 <script>
 {
 const $ = i => document.getElementById(i), { clamp, LV } = Sim, num = (v, d = 0) => Number.isFinite(v) ? v : d, int = (v, a, b) => clamp(Math.trunc(num(v)), a, b);
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('kit.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('kit.' + k, JSON.stringify(v)); } catch {} } };
 const NAME = ['黑熊', '石虎'], SHOUT = ['都你害的！', '快點啦！', '給我給我！', '我來我來！', '失火啦！', '沒盤子了！', '客人要翻桌了！'];
 /* mode: menu, code, wait, net, solo. In solo there is one cook and one person. */
-let mode = 'menu', S, pick = int(store.get('lv', 0), 0, 5), easy = store.get('easy', false) === true, done = store.get('done', {}), snd = int(store.get('snd', 0), 0, 2), paused = false;
+let mode = 'menu', S, pick = int(store.get('lv', 0), 0, 5), done = store.get('done', {}), snd = int(store.get('snd', 0), 0, 2), paused = false;
 
 /* ---------- two phones: the first to arrive runs the kitchen, the other sends its moves ---------- */
 let room = null, me = null, mate = null, host = false, ready = 0, sentAt = 0, cn = 0, cmds = [], seen = 0, got = null, mateHid = false, heardAt = 0, online = true, far = null, lastQ = -1, seq = 0;
@@ -102,7 +102,7 @@ async function join(create) {
   err = note = '';
   if (create === true) code = Array.from(crypto.getRandomValues(new Uint8Array(5)), v => ABC[v % ABC.length]).join(''); 
   if (code.length < 5) { err = '房號是 5 個字。'; return ui(); }
-  mode = 'wait'; S = Sim.fresh(pick, easy); ui();
+  mode = 'wait'; S = Sim.fresh(pick); ui();
   try { await (lib ??= script('vendor/peerjs.min.js').then(() => script('net.js?v=1'))); } catch { lib = null; err = ERR.lib; mode = 'code'; return ui(); }
   if (mode !== 'wait') return;
   hangUp(); setHash(code); store.set('room', { code, tab: TAB, t: Date.now() }); online = true; cmds = []; ready = Date.now();
@@ -113,9 +113,9 @@ function peers(ps) {
   me = ps.find(p => p.sameTab) || me; if (!ready || !me) return;
   const list = ps.filter(p => num(p.presence.rd) > 0).sort((a, b) => a.presence.rd - b.presence.rd || (a.peer < b.peer ? -1 : 1)), i = list.findIndex(p => p.sameTab), m = list[1 - i];
   if (i < 0) return;
-  if (!m) { if (mode !== 'wait') { mode = 'wait'; mate = null; S = Sim.fresh(S.lv, easy); } return ui(); }
+  if (!m) { if (mode !== 'wait') { mode = 'wait'; mate = null; S = Sim.fresh(S.lv); } return ui(); }
   const p = m.presence; mateHid = p.hid === true; heardAt = performance.now();
-  if (mate !== m.peer || host !== (i === 0) || mode !== 'net') { mate = m.peer; host = i === 0; mode = 'net'; got = null; seen = 0; lastQ = -1; far = null; S = Sim.fresh(pick, easy); if (!host) S.phase = 'sync'; }
+  if (mate !== m.peer || host !== (i === 0) || mode !== 'net') { mate = m.peer; host = i === 0; mode = 'net'; got = null; seen = 0; lastQ = -1; far = null; S = Sim.fresh(pick); if (!host) S.phase = 'sync'; }
   if (host) fromGuest(p); else fromHost(p.g); ui();
 }
 /* host side: the guest owns where it stands, the host owns everything else */
@@ -137,7 +137,7 @@ function fromGuest(p) {
 const PH = ['ready', 'count', 'play', 'dead', 'win'], r2 = v => Math.round(v * 100) / 100;
 function pack() {
   const s = S, m = (o, f) => Object.entries(o).map(([k, v]) => [+k, f ? r2(v) : v]);
-  return { q: ++seq, p: PH.indexOf(s.phase), l: s.lv, ez: s.easy ? 1 : 0, v: [s.hp, r2(s.t), r2(s.pt), s.served, s.clean, s.dirty, r2(s.swapAt), s.ep, s.evn, s.tries, s.pots], ce: m(s.cells), pr: m(s.pr, 1), fi: m(s.fire, 1),
+  return { q: ++seq, p: PH.indexOf(s.phase), l: s.lv, v: [s.hp, r2(s.t), r2(s.pt), s.served, s.clean, s.dirty, r2(s.swapAt), s.ep, s.evn, s.tries, s.pots], ce: m(s.cells), pr: m(s.pr, 1), fi: m(s.fire, 1),
     or: s.orders.map(o => [o.id, o.r, r2(o.t), o.max]), ev: s.ev, h: s.pl.map(p => p.h), a: [r2(s.pl[0].x), r2(s.pl[0].y), r2(s.pl[0].dx), r2(s.pl[0].dy), s.pl[0].mv], b: [r2(s.pl[1].x), r2(s.pl[1].y)], fa: s.fa, sy: s.say, sn: s.sn, st: s.st.map(o => [o.chop, o.serve, o.burn, o.bin, o.gas]) };
 }
 /* guest side: everything read from the other phone is checked before use */
@@ -145,13 +145,13 @@ function fromHost(g) {
   if (!g || typeof g !== 'object' || num(g.q) === lastQ) return; lastQ = num(g.q);
   const arr = a => Array.isArray(a) ? a.slice(0, 64) : [], food = v => /^([ktmncKTMNBd]|o[ncNMx]?|p[BKMNT]{0,3})$/.test(v) ? v : '', cell = f => Object.fromEntries(arr(g[f]).filter(e => Array.isArray(e) && e[0] >= 0 && e[0] < 64).map(e => [int(e[0], 0, 63), f === 'ce' ? food(e[1]) : num(e[1])]));
   const v = i => num(g.v?.[i]), old = S, lv = int(g.l, 0, 5), two = (a, hi = 1e9) => [int(a?.[0], 0, hi), int(a?.[1], 0, hi)], a = i => num(g.a?.[i]);
-  const n = { ...Sim.fresh(lv, g.ez === 1), phase: PH[g.p] || 'ready', hp: int(v(0), 0, 3), t: v(1), pt: v(2), served: v(3), clean: int(v(4), 0, 9), dirty: int(v(5), 0, 9), swapAt: v(6), ep: v(7), evn: v(8), tries: v(9), pots: int(v(10), 0, 9), cells: cell('ce'), pr: cell('pr'), fire: cell('fi'),
+  const n = { ...Sim.fresh(lv), phase: PH[g.p] || 'ready', hp: int(v(0), 0, 3), t: v(1), pt: v(2), served: v(3), clean: int(v(4), 0, 9), dirty: int(v(5), 0, 9), swapAt: v(6), ep: v(7), evn: v(8), tries: v(9), pots: int(v(10), 0, 9), cells: cell('ce'), pr: cell('pr'), fire: cell('fi'),
     orders: arr(g.or).filter(o => Array.isArray(o) && Object.hasOwn(Sim.RECIPES, o[1])).slice(0, 4).map(o => ({ id: num(o[0]), r: o[1], t: num(o[2]), max: num(o[3], 1) || 1 })), ev: arr(g.ev).filter(Array.isArray).map(e => [num(e[0]), String(e[1]), int(e[2], -1, 1), int(e[3], -1, 63)]),
     fa: two(g.fa), say: two(g.sy, SHOUT.length - 1), sn: two(g.sn), st: [0, 1].map(i => { const q = arr(g.st?.[i]); return { chop: num(q[0]), serve: num(q[1]), burn: num(q[2]), bin: num(q[3]), gas: num(q[4]) }; }) };
   const jump = old.phase === 'sync' || n.ep !== old.ep || n.lv !== old.lv; n.pl = old.pl;
   far = { x: a(0), y: a(1) }; Object.assign(n.pl[0], { dx: a(2), dy: a(3), mv: a(4) ? 1 : 0 });
   if (jump) { Object.assign(n.pl[0], far); Object.assign(n.pl[1], { x: num(g.b?.[0], 5), y: num(g.b?.[1], 3), vx: 0, vy: 0 }); }
-  n.pl[0].h = food(g.h?.[0]); n.pl[1].h = food(g.h?.[1]); S = n; if (S.phase === 'ready') { pick = S.lv; easy = S.easy; }
+  n.pl[0].h = food(g.h?.[0]); n.pl[1].h = food(g.h?.[1]); S = n; if (S.phase === 'ready') pick = S.lv;
 }
 const where = () => { const p = S.pl[1]; put({ in: { ...mine, f: farts }, at: [r2(p.x), r2(p.y), r2(p.dx), r2(p.dy), p.mv, S.ep] }); sentAt = performance.now(); };
 
@@ -159,9 +159,8 @@ const where = () => { const p = S.pl[1]; put({ in: { ...mine, f: farts }, at: [r
 function act(k, v, who = 0) {
   if (guest()) { cmds.push({ n: ++cn, k, v }); cmds = cmds.slice(-5); return put({ cm: cmds }); }
   if (k === 'start') { Sim.start(S, int(v, 0, 5)); far = null; }
-  else if (k === 'lobby') { pick = S.lv; const old = S; S = Sim.fresh(pick, easy, old.solo); S.ep = old.ep + 1; S.evn = old.evn; S.fa = old.fa; S.sn = old.sn; S.say = old.say; }
-  else if (k === 'pick' && S.phase === 'ready') { S = Object.assign(Sim.fresh(int(v, 0, 5), easy, S.solo), { ep: S.ep + 1, evn: S.evn, fa: S.fa, sn: S.sn, say: S.say }); pick = S.lv; }
-  else if (k === 'easy' && S.phase === 'ready') { easy = S.easy = v === 1; store.set('easy', easy); }
+  else if (k === 'lobby') { pick = S.lv; const old = S; S = Sim.fresh(pick, old.solo); S.ep = old.ep + 1; S.evn = old.evn; S.fa = old.fa; S.sn = old.sn; S.say = old.say; }
+  else if (k === 'pick' && S.phase === 'ready') { S = Object.assign(Sim.fresh(int(v, 0, 5), S.solo), { ep: S.ep + 1, evn: S.evn, fa: S.fa, sn: S.sn, say: S.say }); pick = S.lv; }
   else if (k === 'say') { S.say[who] = int(v, 0, SHOUT.length - 1); S.sn[who]++; }
   sentAt = 0; ui();
 }
@@ -231,6 +230,7 @@ function react() {
     if (c >= 0 && ['put', 'plate', 'pot', 'done', 'cooked', 'sizzle'].includes(k)) pop[c] = 1;
     if (k === 'done') puff(a, b, 8, ['#fff', '#ffe066'], 3, 3, .5);
     if (k === 'nopot' && owns(i)) word('先放鍋子！', a, b + .2, '#ffd84a', 1.6);
+    if (k === 'noplate' && owns(i)) word('盤子先放桌上！', a, b + .2, '#ffd84a', 1.6);
     if (k === 'cooked') word('好了！', a, b - .5, '#fff');
     if (k === 'smoke') word('要焦了！', a, b - .5, '#ffe066');
     if (k === 'fire') { word('失火啦！', a, b - .7, '#ffe066', 1.8); shake = calm ? 0 : 1; try { navigator.vibrate?.(150); } catch {} }
@@ -241,8 +241,7 @@ function react() {
     if (k === 'ok') puff(a, b, 18, ['#ffb627', '#fff', '#ff9aa8'], 5, 4, .9);
     if (k === 'swap') { flash = calm ? .3 : 1; for (const p of S.pl) puff(p.x, p.y, 16, ['#fff', '#ffe066'], 5, 6, .7); }
     if (k === 'flip') { for (let q = 0; q < 9; q++) junk.push({ x: W * (.2 + Math.random() * .6), y: H * .3, vx: (Math.random() - .5) * 500, vy: -250 - Math.random() * 300, a: 0, w: (Math.random() - .5) * 14, c: q ? ['p', 'd', 'pNT', 'T', 'M'][q % 5] : 'table' }); shake = calm ? 0 : 1; try { navigator.vibrate?.(200); } catch {} }
-    if (k === 'win' && !S.easy) { done[S.lv] = Math.max(num(done[S.lv]), S.hp); store.set('done', done); }
-    if (k === 'win' && S.easy) { done[S.lv] = Math.max(num(done[S.lv]), 1); store.set('done', done); }
+    if (k === 'win') { done[S.lv] = Math.max(num(done[S.lv]), S.hp); store.set('done', done); }
     if (k === 'win') for (let q = 0; q < 4; q++) puff(1 + q * 2, 3, 14, ['#ffb627', '#fff', '#ff9aa8', '#7cc05a'], 7, 5, 1.6);
   }
 }
@@ -266,8 +265,20 @@ function customers(dt) {
     if (c.end === 'ok') for (let i = 0; i < 4; i++) { const a = 10 + i * 24, b = 20 - q * (50 + i * 16); x.fillStyle = '#ff4f8b'; x.fillRect(a, b, 6, 6); x.fillRect(a + 8, b, 6, 6); x.fillRect(a, b + 4, 14, 5); x.fillRect(a + 3, b + 9, 8, 3); }
     const p = [...c.o.r], s = Math.min(28, (w - 46) / p.length); p.forEach((f, i) => pic(Art.food(f), 44 + s * (i + .5) + ((w - 46) - s * p.length) / 2, 26, s / 19));
     x.fillStyle = '#2a1740'; x.font = font(15); x.textAlign = 'center'; x.fillText(Sim.RECIPES[c.o.r], w / 2, 62, w - 6);
-    x.fillStyle = Art.INK; x.fillRect(6, 67, w - 12, 9); x.fillStyle = v > .5 ? '#2fd07a' : v > .25 ? '#ffb52e' : '#ff3b5c'; x.fillRect(8, 69, Math.max(3, Math.round((w - 16) * v / 3) * 3), 5); x.restore();
+    x.fillStyle = Art.INK; x.fillRect(6, 67, w - 12, 9); x.fillStyle = v > .5 ? '#2fd07a' : v > .25 ? '#ffb52e' : '#ff3b5c'; x.fillRect(8, 69, Math.max(3, Math.round((w - 16) * v / 3) * 3), 5);
+    if (!c.end && v < .4 && (clock + id * 1.3) % 2.6 < 1.3) { const t = NAG[v < .15 ? 3 : (id + Math.floor(clock / 2.6)) % 3]; x.fillStyle = '#ff3b5c'; x.fillRect(4, 48, w - 8, 18); x.fillStyle = '#fff'; x.font = font(15); x.fillText(t, w / 2, 62, w - 12); }
+    x.restore();
   }
+}
+const NAG = ['快點啦！', '好餓喔！', '還沒好？', '我要走了！'];
+let urge = 0;
+/* 0 calm to 1 about to flip: drives the red edges, the ticking and the nagging */
+const heat = () => inGame() && S.phase === 'play' ? Math.max(0, ...S.orders.map(o => 1 - o.t / o.max / .3)) : 0;
+function pressure(dt) {
+  const h = Math.max(heat(), inGame() && S.phase === 'play' && S.hp === 1 ? .35 : 0); if (h <= 0) return;
+  if (!paused && heat() > 0 && (urge -= dt) < 0) { urge = 1.05 - heat() * .7; Sound.fx('urge'); }
+  const beat = calm ? .5 : .5 + .5 * Math.sin(clock * (5 + h * 9)), w = 6; x.fillStyle = '#ff2f4f';
+  for (let i = 0; i < 4; i++) { x.globalAlpha = h * (.2 + beat * .5) * (1 - i / 4); const a = i * w; x.fillRect(a, a, W - a * 2, w); x.fillRect(a, H - a - w, W - a * 2, w); x.fillRect(a, a + w, w, H - a * 2 - w * 2); x.fillRect(W - a - w, a + w, w, H - a * 2 - w * 2); } x.globalAlpha = 1;
 }
 function draw(dt) {
   clock += dt; shake = Math.max(0, shake - dt * 3); flash = Math.max(0, flash - dt * 2.5);
@@ -296,10 +307,10 @@ function draw(dt) {
   k.restore();
   x.drawImage(bg, 0, 0, bg.width * BG, bg.height * BG); x.save(); x.scale(BG, BG); Art.signs(x, W / BG, H / BG, clock); Art.crowd(x, W / BG, H / BG * (wide() ? .8 : .86), clock); Art.bulbs(x, W / BG, Math.max(2, G.cy / BG - 3), clock); x.restore();
   const { u, s, ox, oy } = G, jx = Math.round(Math.sin(clock * 70) * shake * 2) * s, jy = Math.round(Math.cos(clock * 83) * shake * 2) * s; x.save(); x.translate(ox + jx, oy + jy); x.drawImage(low, -PADX * s, -PADY * s, low.width * s, low.height * s);
-  for (const f of fx) if (f.t) { x.globalAlpha = Math.min(1, f.l * 2.2); say(f.t, f.x * u, f.y * u, 20, f.c); } x.globalAlpha = 1;
+  for (const f of fx) if (f.t) { x.globalAlpha = Math.min(1, f.l * 2.2); x.font = font(20); const q = x.measureText(f.t).width / 2 + 4; say(f.t, clamp(f.x * u, q, u * 8 - q), Math.max(18, f.y * u), 20, f.c); } x.globalAlpha = 1;
   for (const i of [0, 1]) { dizzy[i] = Math.max(0, dizzy[i] - dt); if ((bub[i] -= dt) > 0 && S.pl[i]) { const t = SHOUT[S.say[i]], p = S.pl[i]; x.font = font(17); const w = Math.ceil(x.measureText(t).width) + 18, a = clamp(p.x * u, w / 2, u * 8 - w / 2), b = p.y * u - u * 1.35; slab(a - w / 2, b - 16, w, 28, i ? '#b8f4ff' : '#ffc4d0'); x.fillStyle = Art.INK; x.fillRect(p.x * u - 6, b + 15, 12, 3); x.fillRect(p.x * u - 3, b + 18, 6, 4); x.textAlign = 'center'; x.fillText(t, a, b + 4); } }
   if (S.phase === 'play' && inGame() && LV[S.lv].swap && S.swapAt <= 3) { slab(u * 4 - 105, u * .25, 210, 40, Math.sin(clock * 14) > 0 ? '#fff' : '#ffd84a'); x.fillStyle = Art.INK; x.font = font(26); x.textAlign = 'center'; x.fillText(Math.ceil(S.swapAt) + (S.solo ? ' 秒後傳送！' : ' 秒後換班！'), u * 4, u * .25 + 29); }
-  x.restore(); customers(dt);
+  x.restore(); pressure(dt); customers(dt);
   for (let i = junk.length - 1; i >= 0; i--) { const j = junk[i]; j.vy += 900 * dt; j.x += j.vx * dt; j.y += j.vy * dt; j.a += j.w * dt; if (j.y > H + 80) { junk.splice(i, 1); continue; } const c = j.c === 'table' ? Art.table() : Art.food(j.c); x.save(); x.translate(j.x, j.y); x.rotate(Math.round(j.a * 4) / 4); x.drawImage(c, -c.width * 1.25, -c.height * 1.25, c.width * 2.5, c.height * 2.5); x.restore(); }
   if (flash > 0) { x.globalAlpha = flash * .6; x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.globalAlpha = 1; }
 }
@@ -312,21 +323,21 @@ const APPLE = /iPhone|iPad/.test(navigator.userAgent);
 const goFull = () => { if (!WEB || APPLE || !touch.matches || document.fullscreenElement) return; root.requestFullscreen?.({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); };
 const SIGN = { 上菜: 'up', 丟掉: 'bin', 切: 'knife', 洗: 'soap', 拍火: 'drop' }, label = (id, t) => { const b = $(id).lastElementChild; if (b.textContent === t && b.previousElementSibling.style.backgroundImage) return; b.textContent = t; b.previousElementSibling.style.backgroundImage = `url(${Art.mark(SIGN[t] || 'hand')})`; };
 $('kf').firstElementChild.style.backgroundImage = `url(${Art.mark('gas')})`; $('ks').firstElementChild.style.backgroundImage = `url(${Art.mark('horn')})`;
-const PART = { K: '黃瓜（切）', T: '番茄（切）', M: '肉（切、炒）', N: '麵（煮）', B: '刈包' };
+const PART = { K: '切黃瓜', T: '切番茄', M: '炒肉片', N: '煮麵', B: '刈包' };
 function blame() {
   if (S.solo) { const s = S.st[0]; return `這次沒有隊友可以怪${s.burn ? `，火也是你煮出來的，共 ${num(s.burn)} 次` : s.gas ? `，廚房裡那 ${num(s.gas)} 個屁也都是你放的` : ''}。`; }
   const q = S.st.map(s => s.burn * 4 + s.bin * 2 + s.gas * .12 - s.chop * .04 - s.serve), i = q[0] >= q[1] ? 0 : 1, s = S.st[i];
   return `兇手是${NAME[i]}：${s.burn ? `煮到失火 ${num(s.burn)} 次` : s.bin ? `丟掉食物 ${num(s.bin)} 次` : s.gas ? `在廚房放了 ${num(s.gas)} 個屁` : '太安靜了，一定有鬼'}。`;
 }
 function ui() {
-  const inG = inGame(), ph = S.phase, late = (ph === 'dead' || ph === 'win') && S.pt < 1.7, k = [late, wide(), mode, ph, S.lv, easy, S.easy, host, pick, err, note, code, S.ep * (ph === 'ready')].join(); if (k === key) return; key = k;
+  const inG = inGame(), ph = S.phase, late = (ph === 'dead' || ph === 'win') && S.pt < 1.7, k = [late, wide(), mode, ph, S.lv, S.solo, host, pick, err, note, code, S.ep * (ph === 'ready')].join(); if (k === key) return; key = k;
   const play = inG && (ph === 'play' || ph === 'count' || late); $('title').hidden = mode !== 'menu' && (mode !== 'code' || wide()); $('hud').hidden = !inG || ph === 'ready' || ph === 'sync'; $('pad').hidden = !play; $('stick').hidden = !play; $('ks').hidden = !net(); $('kf').classList.toggle('wide', !net());
   const sh = $('sheet'); sh.hidden = play; let h = '';
   if (mode === 'menu') h = `<div class="two"><button class="go" data-a="net" ${WEB ? '' : 'disabled style="opacity:.5"'}>兩支手機連線玩</button><button data-a="solo">一個人玩</button></div>${WEB ? (APPLE && !navigator.standalone ? '<p class="s">想要全螢幕：按瀏覽器的分享，再選「加入主畫面」，從主畫面打開。</p>' : '') : '<p class="s">這裡是試玩版，只能一個人玩。兩支手機連線要用網站版。</p>'}`;
   else if (mode === 'code') { const full = code.length === 5; h = `<div class="col"><h2>${full ? '加入房間' : '兩支手機連線'}</h2>${err ? `<p role="alert">${esc(err)}</p>` : ''}<button data-a="create" class="${full ? '' : 'go'}">${full ? '改開新房間' : '開新房間'}</button><p class="s">或輸入對方的房號：</p><div id="code" aria-label="房號 ${esc(code)}">${[0, 1, 2, 3, 4].map(i => `<b>${esc(code[i] || '')}</b>`).join('')}</div><div class="two"><button data-a="menu">返回</button><button data-a="join" ${full ? 'class="go"' : 'disabled style="opacity:.5"'}>加入</button></div></div><div class="col"><div id="abc">${[...ABC].map(c => `<button data-a="key" data-k="${c}">${c}</button>`).join('')}<button data-a="key" data-k="" aria-label="刪除">←</button></div></div>`; }
   else if (mode === 'wait') h = `<h2>房號 ${esc(code)}</h2><p>${note ? esc(note) : '等對方進來。把連結傳給對方，或請對方輸入這個房號，誰先到都可以。'}</p><p class="s">可以切去 LINE 傳連結，傳完記得回到這個畫面。</p><button class="go" data-a="copy">複製邀請連結</button><button data-a="menu">返回</button>`;
   else if (ph === 'sync') h = '<h2>進廚房中…</h2>';
-  else if (ph === 'ready') { const L = LV[S.lv]; h = `<div class="col"><h2>${net() ? `你是${NAME[seat()]}` : '選一間廚房'}</h2><div id="lv">${LV.map((l, i) => `<button data-a="pick" data-v="${i}" aria-pressed="${i === S.lv}">${l.n}<small>${done[i] ? '♥'.repeat(int(done[i], 1, 3)) + ' 過關' : '還沒過'}</small></button>`).join('')}</div><p class="s">${S.solo && L.tip1 || L.tip}</p><div class="two"><button data-a="menu">${net() ? '離開連線' : '返回'}</button><button data-a="easy" data-v="${S.easy ? 0 : 1}">客人：${S.easy ? '佛系' : '暴躁'}</button></div></div><div class="col"><div class="menu">${[...new Set(L.r)].map(r => `<div><img alt="" src="${Art.icon('p' + r)}"><span>${Sim.RECIPES[r]}：${[...r].map(c => PART[c]).join('＋')}</span></div>`).join('')}</div><button class="go" data-a="start" data-v="${S.lv}">開店</button></div>`; }
+  else if (ph === 'ready') { const L = LV[S.lv]; h = `<div class="col"><h2>${net() ? `你是${NAME[seat()]}` : '選一間廚房'}</h2><div id="lv">${LV.map((l, i) => `<button data-a="pick" data-v="${i}" aria-pressed="${i === S.lv}">${l.n}<small>${done[i] ? '♥'.repeat(int(done[i], 1, 3)) + ' 過關' : '還沒過'}</small></button>`).join('')}</div><p class="s">${S.solo && L.tip1 || L.tip}</p><button data-a="menu">${net() ? '離開連線' : '返回'}</button></div><div class="col"><div class="menu">${[...new Set(L.r)].map(r => `<div><img alt="" src="${Art.icon('p' + r)}"><span><b>${Sim.RECIPES[r]}</b>${S.lv && r === L.r.at(-1) ? '<em>新菜</em>' : ''}<br>${[...r].map(c => PART[c]).join('＋')}</span></div>`).join('')}</div><button class="go" data-a="start" data-v="${S.lv}">開店</button></div>`; }
   else { const w = ph === 'win', rows = [['切菜', 'chop', '刀'], ['上菜', 'serve', '盤'], ['煮到失火', 'burn', '次'], ['丟掉食物', 'bin', '次'], ['放屁', 'gas', '個']];
     h = `<div class="col"><h2>${w ? '打烊，賺到了！' : '客人翻桌，倒店了'}</h2><p>${w ? `${LV[S.lv].goal} 位客人都吃到了，剩 ${S.hp} 顆心。` : `上了 ${num(S.served)} 道菜，還差 ${num(LV[S.lv].goal - S.served)} 道。`}${w ? '' : blame()}</p>${w ? `<p class="s">${S.solo ? '' : '硬要怪一個人的話，'}${blame()}</p>` : ''}</div><div class="col"><table>${S.solo ? '' : `<tr><td></td><th>${NAME[0]}</th><th>${NAME[1]}</th></tr>`}${rows.map(([t, f, z]) => `<tr><td>${t}</td>${S.st.slice(0, S.pl.length).map(s => `<td>${num(s[f])} ${z}</td>`).join('')}</tr>`).join('')}</table>${w && S.lv < 5 ? `<button class="go" data-a="start" data-v="${S.lv + 1}">下一間：${LV[S.lv + 1].n}</button><button data-a="start" data-v="${S.lv}">再玩一次</button>` : `<button class="go" data-a="start" data-v="${S.lv}">再來一次</button>`}<button data-a="lobby">選關</button></div>`; }
   sh.classList.toggle('one', !h.includes('class="col"')); sh.innerHTML = h; sh.scrollTop = 0; place();
@@ -338,7 +349,7 @@ document.addEventListener('click', e => {
   else if (a === 'create' || a === 'join') return void join(a === 'create');
   else if (a === 'key') { type(b.dataset.k); return; }
   else if (a === 'copy') { const u = location.origin + location.pathname + '?openExternalBrowser=1#' + code; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { b.textContent = '已複製，貼給對方吧'; }, () => { b.textContent = '複製失敗，請直接告訴對方房號'; }); return; }
-  else if (a === 'solo') { mode = 'solo'; S = Sim.fresh(pick, easy, true); }
+  else if (a === 'solo') { mode = 'solo'; S = Sim.fresh(pick, true); }
   else if (a === 'menu') { if (ready) put({ rd: null, g: null }); hangUp(); store.set('room', null); setHash(''); code = err = note = ''; mode = 'menu'; demo(); }
   else if (a === 'start' && S.phase === 'dead' && S.pt < .6) return;
   else act(a, v, seat());
@@ -382,7 +393,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { Sou
 
 /* ---------- the scene behind the menu ---------- */
 let goals = [];
-function demo() { S = Sim.fresh(1, false); S.cells = { 27: 'pNT', 28: 'T', 35: 'pK', 36: 'T', 8: 'K', 57: 'on', 58: 'oN', 61: 'o' }; S.pots = 0; S.pr = { 57: .5 }; S.pl[0].h = 'pKT'; S.pl[1].h = 'n'; goals = [null, null]; }
+function demo() { S = Sim.fresh(1); S.cells = { 27: 'pNT', 28: 'T', 35: 'pK', 36: 'T', 8: 'K', 57: 'on', 58: 'oN', 61: 'o' }; S.pots = 0; S.pr = { 57: .5 }; S.pl[0].h = 'pKT'; S.pl[1].h = 'n'; goals = [null, null]; }
 function wander(dt) {
   S.pl.forEach((p, i) => { let g = goals[i]; if (!g || Math.hypot(g.x - p.x, g.y - p.y) < .2 || (g.l -= dt) < 0) { const f = [...Array(64).keys()].filter(c => Sim.tile(S.lv, c) === '.'), c = f[Math.floor(Math.random() * f.length)]; g = goals[i] = { x: (c & 7) + .5, y: (c >> 3) + .5, l: 2.5 }; if (Math.random() < .4) { S.fa[i]++; Sim.shove(p, p.dx * 8, p.dy * 8); } } Sim.walk(S.lv, p, (g.x - p.x) * 2, (g.y - p.y) * 2, dt, S.pl[1 - i]); });
 }

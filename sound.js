@@ -46,7 +46,7 @@ const FX = {
   ok: () => seq([523, 659, 784, 1047, 1568], .05, .1, 'square', .08),
   flip: () => { tone(220, .45, 'square', .14, 0, 40); for (let i = 0; i < 6; i++) hiss(2500 + Math.random() * 3500, 1500, .12, .4, .15 + i * .06, undefined, 6); },
   warn: () => seq([740, 988, 740, 988, 740, 988], .15, .12, 'square', .07), swap: () => seq([262, 392, 523, 784, 1047, 1568], .04, .07, 'square', .1),
-  tick: () => tone(523, .1, 'square', .08), go: () => tone(1047, .3, 'square', .08), win: () => seq([523, 523, 523, 698, 880, 784, 880, 1047], .11, .13, 'square', .09), dead: () => { toot(2, .4); seq([440, 415, 392, 370, 349, 262], .15, .16, 'square', .09); }
+  urge: () => { tone(880, .05, 'square', .07); tone(110, .09, 'triangle', .3, 0, 60); }, tick: () => tone(523, .1, 'square', .08), go: () => tone(1047, .3, 'square', .08), win: () => seq([523, 523, 523, 698, 880, 784, 880, 1047], .11, .13, 'square', .09), dead: () => { toot(2, .4); seq([440, 415, 392, 370, 349, 262], .15, .16, 'square', .09); }
 };
 const voice = i => { if (i) { tone(760, .09, 'sawtooth', .08, 0, 520); tone(700, .13, 'sawtooth', .08, .13, 430); } else { tone(300, .16, 'triangle', .2, 0, 460); tone(420, .14, 'triangle', .16, .17, 300); } };
 /* The tune: a minor-key chiptune for three "channels" and noise drums. 8 bars of sixteenths; . is a rest, numbers are semitones above the key. */

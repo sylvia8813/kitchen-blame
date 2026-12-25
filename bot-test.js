@@ -3,7 +3,7 @@ const S=require('./sim.js');
 const DT=1/60;
 const PAUSE=+process.argv[2]||.3;
 function run(lv,seed,solo,pause=PAUSE){let a=seed;const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
- const s=S.fresh(lv,false,solo);S.start(s,lv);const ids=s.pl.map((_,i)=>i);const tick=()=>{S.step(s,DT,rnd);if(s.phase==='dead'||s.phase==='win'||s.t>900)throw s.phase};
+ const s=S.fresh(lv,solo);S.start(s,lv);const ids=s.pl.map((_,i)=>i);const tick=()=>{S.step(s,DT,rnd);if(s.phase==='dead'||s.phase==='win'||s.t>900)throw s.phase};
  const adj=c=>[c-8,c+8,c-1,c+1].filter(n=>n>=0&&n<64&&Math.abs((n&7)-(c&7))<2);
  const cellOf=i=>Math.floor(s.pl[i].y)*8+Math.floor(s.pl[i].x);
  const bfs=i=>{const st=cellOf(i),d={[st]:null},q=[st];for(const c of q)for(const n of adj(c))if(!(n in d)&&S.tile(lv,n)==='.'){d[n]=c;q.push(n)}return d};
@@ -24,12 +24,16 @@ function run(lv,seed,solo,pause=PAUSE){let a=seed;const rnd=()=>{a|=0;a=a+0x6D2B
  const T=t=>()=>cells(c=>S.tile(lv,c)===t&&!s.cells[c]);
  const mash=(c,k)=>{while(S.work(s,c)===k){const i=ids.find(i=>stand(i,c));if(!go(i,c))continue;const ep=s.ep;while(S.work(s,c)===k&&s.ep===ep){S.act(s,i,c);wait(.16)}}};
  const chopped=k=>{const i=pick(T(k)),[,c]=carry(i,T('C'));mash(c,'切');return pick(()=>[c])};
- try{for(;;){if(!s.orders.length){tick();continue}const o=s.orders[0].r;const spots=[];
-  for(const p of o){if(p==='B')continue;let i;if(p==='K'||p==='T'){i=chopped(p.toLowerCase());const[,c]=carry(i,plain);spots.push(c)}else{i=p==='M'?chopped('m'):pick(T('n'));if(!cells(c=>S.tile(lv,c)==='S'&&s.cells[c]==='o').length){drop(i);const j=pick(T('G'));carry(j,T('S'));i=pick(()=>cells(c=>s.cells[c]===(p==='M'?'c':'n')&&S.tile(lv,c)!=='S'))}const[,c]=carry(i,()=>cells(c=>S.tile(lv,c)==='S'&&s.cells[c]==='o'));spots.push(c)}}
+ try{for(;;){if(!s.orders.length){tick();continue}const o=s.orders[0].r;
   while(S.LV[lv].plates!=null&&!s.clean){const i=pick(()=>s.dirty?T('R')():[]);const[,c]=carry(i,T('W'));mash(c,'洗');const j=pick(()=>[c]);carry(j,T('P'))}
-  let i=pick(T('P'));
-  for(const c of spots){while(!s.cells[c]||S.COOK[s.cells[c][1]])tick();if(s.cells[c]==='ox')throw'burnt';[i]=carry(i,()=>[c])}
-  if(o.includes('B'))[i]=carry(i,T('b'));
+  let i=pick(T('P')),dish;[i,dish]=carry(i,plain);const onto=i=>carry(i,()=>[dish]);
+  for(const p of [...o].sort((a,b)=>'KTBMN'.indexOf(a)-'KTBMN'.indexOf(b))){
+   if(p==='B'){onto(pick(T('b')));continue}
+   if(p==='K'||p==='T'){onto(chopped(p.toLowerCase()));continue}
+   let j=p==='M'?chopped('m'):pick(T('n'));const pots=()=>cells(c=>S.tile(lv,c)==='S'&&s.cells[c]==='o');
+   if(!pots().length){drop(j);const q=pick(T('G'));carry(q,T('S'));j=pick(()=>cells(c=>s.cells[c]===(p==='M'?'c':'n')&&S.tile(lv,c)!=='S'))}
+   const[,st]=carry(j,pots);while(S.COOK[s.cells[st][1]])tick();if(s.cells[st]==='ox')throw 'burnt';[j]=onto(pick(()=>[st]));if(s.pl[j].h!=='o')throw 'pour '+s.pl[j].h;carry(j,T('S'))}
+  i=pick(()=>[dish]);
   if(s.orders.some(q=>q.r===o)){[i]=carry(i,T('O'))}else{[i]=carry(i,T('X'));[i]=carry(i,T('P'))}
  }}catch(e){if(e instanceof Error)throw e;return{r:e,hp:s.hp,served:s.served,t:Math.round(s.t)}}}
 for(const solo of[false,true])for(let lv=0;lv<6;lv++)console.log(solo?'solo':'pair',lv+1,[1,2,3,4,5].map(k=>{const r=run(lv,k*77,solo);return `${r.r}:${r.served}♥${r.hp}@${r.t}`}).join('  '));
