@@ -24,16 +24,23 @@ function hiss(f, to, len, v, wait = 0, bus = out, Q = 1) {
   if (!live()) return; const t = ac.currentTime + wait, s = ac.createBufferSource(), b = ac.createBiquadFilter(); s.buffer = noise; b.type = 'bandpass'; b.Q.value = Q;
   b.frequency.setValueAtTime(f, t); b.frequency.exponentialRampToValueAtTime(to, t + len); s.connect(b); b.connect(env(v, t, len, bus)); s.start(t, Math.random() * .4); s.stop(t + len + .02);
 }
-/* flavours: [length, start pitch, end pitch, flutter start, flutter end, filter] */
-const GASES = [[.5, 120, 70, 26, 14, 700], [.28, 210, 330, 34, 46, 1500], [1, 95, 58, 22, 9, 520], [.7, 150, 85, 12, 30, 900], [.42, 80, 130, 18, 38, 620], [.2, 300, 180, 50, 30, 1800]];
-function toot(i, v = .5) {
+/* Short, soft and round: each flavour is a few little puffs of [start time, length, start pitch, end pitch, breath] */
+const GASES = [
+  [[0, .13, 390, 150, 1]],                                                                               // 噗
+  [[0, .07, 240, 640, .25]],                                                                             // 啵
+  [[0, .07, 400, 230, .8], [.07, .05, 330, 210, .4], [.13, .05, 300, 190, .4], [.19, .05, 270, 170, .3], [.25, .08, 250, 130, .3]], // 噗嚕嚕
+  [[0, .08, 360, 190, .9], [.13, .11, 420, 160, .9]],                                                    // 噗噗
+  [[0, .06, 220, 480, .2], [.09, .06, 270, 590, .2], [.18, .07, 330, 740, .2]],                          // 啵啵啵
+  [[0, .1, 370, 200, 1], [.12, .09, 420, 860, .1]]                                                       // 噗啾
+];
+let puffing = null;
+/* A new one cuts the last one off, so mashing the button never piles up into a roar. */
+function toot(i, v = .1) {
   if (!live()) return;
-  const [len, a, b, fa, fb, cut] = GASES[i % GASES.length], t = ac.currentTime + .01, j = .9 + Math.random() * .2, lp = ac.createBiquadFilter(), flap = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(), g = ac.createGain(), all = [l];
-  for (const [type, k] of [['sawtooth', 1], ['square', .503]]) { const q = ac.createOscillator(); q.type = type; q.frequency.setValueAtTime(a * j * k, t); q.frequency.exponentialRampToValueAtTime(b * j * k, t + len); q.connect(lp); all.push(q); }
-  lp.type = 'lowpass'; lp.Q.value = 5; lp.frequency.setValueAtTime(cut * 1.5, t); lp.frequency.exponentialRampToValueAtTime(cut * .6, t + len);
-  flap.gain.value = .5; l.type = 'square'; l.frequency.setValueAtTime(fa * j, t); l.frequency.linearRampToValueAtTime(fb * j, t + len); lg.gain.value = .45; l.connect(lg).connect(flap.gain);
-  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .02); g.gain.setValueAtTime(v, t + len * .7); g.gain.exponentialRampToValueAtTime(.001, t + len);
-  lp.connect(flap).connect(g).connect(out); for (const q of all) { q.start(t); q.stop(t + len + .02); }
+  const t = ac.currentTime, j = .88 + Math.random() * .26, bus = ac.createGain(), soft = ac.createBiquadFilter();
+  if (puffing) puffing.gain.setTargetAtTime(0, t, .012);
+  puffing = bus; soft.type = 'lowpass'; soft.frequency.value = 1500; bus.connect(soft).connect(out);
+  for (const [at, len, a, b, air] of GASES[i % GASES.length]) { tone(a * j, len, 'triangle', v, at, b * j, bus); hiss(900 * j, 350, len * .9, v * air, at, bus, .8); }
 }
 const seq = (ns, gap, len, type, v) => ns.forEach((n, i) => tone(n, len, type, v, i * gap));
 const FX = {
@@ -46,7 +53,7 @@ const FX = {
   ok: () => seq([523, 659, 784, 1047, 1568], .05, .1, 'square', .08),
   flip: () => { tone(220, .45, 'square', .14, 0, 40); for (let i = 0; i < 6; i++) hiss(2500 + Math.random() * 3500, 1500, .12, .4, .15 + i * .06, undefined, 6); },
   warn: () => seq([740, 988, 740, 988, 740, 988], .15, .12, 'square', .07), swap: () => seq([262, 392, 523, 784, 1047, 1568], .04, .07, 'square', .1),
-  urge: () => { tone(880, .05, 'square', .07); tone(110, .09, 'triangle', .3, 0, 60); }, tick: () => tone(523, .1, 'square', .08), go: () => tone(1047, .3, 'square', .08), win: () => seq([523, 523, 523, 698, 880, 784, 880, 1047], .11, .13, 'square', .09), dead: () => { toot(2, .4); seq([440, 415, 392, 370, 349, 262], .15, .16, 'square', .09); }
+  urge: () => { tone(880, .05, 'square', .07); tone(110, .09, 'triangle', .3, 0, 60); }, tick: () => tone(523, .1, 'square', .08), go: () => tone(1047, .3, 'square', .08), win: () => seq([523, 523, 523, 698, 880, 784, 880, 1047], .11, .13, 'square', .09), dead: () => { toot(2); seq([440, 415, 392, 370, 349, 262], .15, .16, 'square', .09); }
 };
 const voice = i => { if (i) { tone(760, .09, 'sawtooth', .08, 0, 520); tone(700, .13, 'sawtooth', .08, .13, 430); } else { tone(300, .16, 'triangle', .2, 0, 460); tone(420, .14, 'triangle', .16, .17, 300); } };
 /* The tune: a minor-key chiptune for three "channels" and noise drums. 8 bars of sixteenths; . is a rest, numbers are semitones above the key. */

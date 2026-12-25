@@ -190,9 +190,10 @@ const MARK = {
   horn(g) { for (let i = 0; i < 8; i++) R(g, 4 + i, 7 - (i >> 1), 1, 4 + (i >> 1) * 2, '#fff'); R(g, 5, 11, 3, 4, '#fff'); for (const [a, b] of [[14, 4], [15, 8], [14, 12]]) R(g, a, b, 2, 1, '#fff'); }
 };
 const mark = k => sprite('mark' + k, 18, 18, g => MARK[k](g)).toDataURL();
+const face = (i, happy) => cookSprite(i, 'd', 0, false, happy ? 'j' : '', false).toDataURL();
 const icons = {};
 const icon = code => icons[code] ??= food(code).toDataURL();
 /* a bouncing arrow over the thing you need next */
 const point = (a, b, clock) => { const h = Math.floor(clock * 5) % 3; for (const [q, c] of [[1, INK], [0, '#ffd84a']]) { R(x, a - 2 - q, b - 12 + h - q, 4 + q * 2, 5 + q, c); for (let i = 0; i < 5; i++) R(x, a - 5 + i - q, b - 7 + h + i, 10 - i * 2 + q * 2, 1 + q, c); } };
-return { use: c => { x = c; x.imageSmoothingEnabled = false; }, R, item, food, cook, guest, floor, station, flame, meter, frame, street, crowd, signs, bulbs, table, icon, point, stick, mark, INK };
+return { use: c => { x = c; x.imageSmoothingEnabled = false; }, R, item, food, cook, guest, floor, station, face, flame, meter, frame, street, crowd, signs, bulbs, table, icon, point, stick, mark, INK };
 })();
