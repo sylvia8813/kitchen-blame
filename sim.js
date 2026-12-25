@@ -1,26 +1,27 @@
 /* Rules of the kitchen. No drawing and no network here, so this file also runs in Node for tests.
    Items are short strings. Raw: k cucumber, t tomato, m meat, n noodles. Half done: c sliced raw meat.
-   Ready for a plate: K, T, M (fried), N (boiled), B (bun). x burnt, d dirty plate, p + ready parts = plate. */
+   Ready for a plate: K, T, M (fried), N (boiled), B (bun). d dirty plate, p + ready parts = plate,
+   o = pot, o + n or c = cooking, o + N or M = done, ox = burnt. Nothing cooks without a pot. */
 const Sim = (() => {
 const COLS = 8, ROWS = 8, SPEED = 4.2, BODY = .31;
 const CHOP = { k: 'K', t: 'T', m: 'c' }, COOK = { c: 'M', n: 'N' }, READY = 'BKMNT';
 const RECIPES = {
   K: '涼拌小黃瓜', KT: '番茄黃瓜盤', NT: '番茄麵', MN: '肉片麵', BKM: '黃瓜刈包'
 };
-/* Map: 1 2 start spots, k t m n b crates, C board, S stove, P plates, R dirty plates come back, W sink, O serving window, X bin */
+/* Map: 1 2 start spots, k t m n b crates, C board, S stove, G pot rack, P plates, R dirty plates come back, W sink, O serving window, X bin */
 const LV = [
   { n: '第一天擺攤', tip: '切好、裝盤、端到窗口。', goal: 5, gap: 17, wait: 75, r: ['K', 'KT', 'KT'],
     m: ['###OO###', 'k......P', 'k.1..2.P', '#......#', 't..##..C', 't..##..C', '#......#', '###X####'] },
-  { n: '誰在顧火', tip: '麵煮太久會燒起來，要有人盯著。', goal: 6, gap: 17, wait: 80, r: ['NT', 'NT', 'KT'],
-    m: ['#P#OO#P#', 'C......k', 'C.1..2.t', '#..##..#', 'n..##..#', 'n......#', '#......X', '#SS##SS#'] },
-  { n: '一人一半', tip: '廚房被隔開了，東西放在中間的檯子傳過去。', goal: 7, gap: 19, wait: 90, door: 1, tip1: '中間的檯子擋路，只有一個缺口可以走。', r: ['NT', 'MN', 'MN'],
-    m: ['###X#OO#', 'm...#..P', 'm.1.#..P', 't...#..#', 'n...#.2S', 'C...#..X', 'C...#..#', '#####SS#'] },
-  { n: '突然換班', tip: '每隔一陣子，兩人會突然對調位置。', goal: 7, gap: 21, wait: 100, swap: 28, door: 1, tip1: '每隔一陣子，你會突然被傳送到另一邊。', r: ['BKM', 'NT', 'MN'],
-    m: ['##X##OO#', 'k...#..P', 't.1.#..P', 'm...#..b', 'n...#.2#', 'C...#..S', 'C...#..S', '######X#'] },
-  { n: '洗碗地獄', tip: '盤子只有 3 個，用完要洗。', goal: 8, gap: 19, wait: 95, plates: 3, r: ['KT', 'MN', 'BKM'],
-    m: ['#R#OO#P#', 'W......k', 'W.1..2.t', '#..##..m', 'C..##..n', 'C......#', '#......b', '#SSS#X##'] },
-  { n: '尖峰時間', tip: '隔開、換班、洗碗，全部一起來。', goal: 9, gap: 23, wait: 120, plates: 3, swap: 32, door: 1, tip1: '繞路、傳送、洗碗，全部一起來。', r: ['NT', 'MN', 'BKM', 'KT'],
-    m: ['#X###OR#', 'k...#..P', 'm.1.#..t', '#...#..n', 'W...#..b', 'S...#.2C', 'S...#..C', '##SS##X#'] }
+  { n: '誰在顧火', tip: '先拿鍋子放上爐子，再把麵下鍋。煮太久會燒起來。', goal: 6, gap: 17, wait: 80, r: ['NT', 'NT', 'KT'],
+    m: ['#P#OO#P#', 'C......k', 'C.1..2.t', '#..##..#', 'n..##..#', 'n......G', '#......X', '#SS##SS#'] },
+  { n: '一人一半', tip: '廚房被隔開了，東西放在中間的檯子傳過去。', goal: 7, gap: 19, wait: 102, door: 1, tip1: '中間的檯子擋路，只有一個缺口可以走。', r: ['NT', 'MN', 'MN'],
+    m: ['###X#OO#', 'm...#..P', 'm.1.#..P', 't...#..G', 'n...#.2S', 'C...#..X', 'C...#..#', '#####SS#'] },
+  { n: '突然換班', tip: '每隔一陣子，兩人會突然對調位置。', goal: 7, gap: 21, wait: 112, swap: 28, door: 1, tip1: '每隔一陣子，你會突然被傳送到另一邊。', r: ['BKM', 'NT', 'MN'],
+    m: ['##X##OO#', 'k...#..P', 't.1.#..P', 'm...#..b', 'n...#.2G', 'C...#..S', 'C...#..S', '######X#'] },
+  { n: '洗碗地獄', tip: '盤子只有 3 個，用完要洗。', goal: 8, gap: 19, wait: 107, plates: 3, r: ['KT', 'MN', 'BKM'],
+    m: ['#R#OO#P#', 'W......k', 'W.1..2.t', '#..##..m', 'C..##..n', 'C......G', '#......b', '#SSS#X##'] },
+  { n: '尖峰時間', tip: '隔開、換班、洗碗，全部一起來。', goal: 9, gap: 23, wait: 132, plates: 3, swap: 32, door: 1, tip1: '繞路、傳送、洗碗，全部一起來。', r: ['NT', 'MN', 'BKM', 'KT'],
+    m: ['#X###OR#', 'k...#..P', 'm.1.#..t', 'G...#..n', 'W...#..b', 'S...#.2C', 'S...#..C', '##SS##X#'] }
 ];
 /* One cook alone gets a doorway through the kitchens that are split in two. */
 let alone = false;
@@ -34,7 +35,7 @@ const spawn = lv => ['1', '2'].map(k => { const y = LV[lv].m.findIndex(r => r.in
 function fresh(lv, easy, solo) {
   alone = !!solo;
   return { phase: 'ready', lv, easy: !!easy, solo: alone, hp: 3, t: 0, pt: 0, served: 0, cells: {}, pr: {}, fire: {}, by: {}, orders: [], next: 0, oid: 0, last: '',
-    clean: LV[lv].plates ?? 0, dirty: 0, back: [], swapAt: LV[lv].swap ?? 0, ep: 0, evn: 0, ev: [], tries: 0,
+    clean: LV[lv].plates ?? 0, pots: 3, dirty: 0, back: [], swapAt: LV[lv].swap ?? 0, ep: 0, evn: 0, ev: [], tries: 0,
     pl: spawn(lv).slice(0, solo ? 1 : 2).map(p => ({ ...p, dx: 0, dy: 1, vx: 0, vy: 0, h: '', mv: 0 })),
     st: [0, 1].map(() => ({ chop: 0, serve: 0, burn: 0, bin: 0, gas: 0 })), fa: [0, 0], say: [0, 0], sn: [0, 0] };
 }
@@ -74,7 +75,7 @@ function target(lv, p) {
   return best;
 }
 /* ---------- hands ---------- */
-const isPlate = h => h?.[0] === 'p', isReady = h => h?.length === 1 && READY.includes(h);
+const isPlate = h => h?.[0] === 'p', isPot = h => h?.[0] === 'o', done = h => isPot(h) && READY.includes(h[1] || '?'), isReady = h => h?.length === 1 && READY.includes(h);
 function join(lv, plate, part) {
   if (!isPlate(plate) || !isReady(part) || plate.includes(part)) return '';
   const set = [...plate.slice(1), part].sort().join('');
@@ -85,7 +86,11 @@ function plan(s, i, c) {
   if (c < 0) return null;
   const p = s.pl[i], h = p.h, t = tile(s.lv, c), on = s.cells[c] || '', put = v => { if (v) s.cells[c] = v; else delete s.cells[c]; };
   if (t === 'O') { if (!isPlate(h) || h === 'p') return null; return ['上菜', () => serve(s, i, c)]; }
-  if (t === 'X') return !h || h === 'p' || h === 'd' ? null : ['丟掉', () => { p.h = isPlate(h) ? 'p' : ''; s.st[i].bin++; event(s, 'bin', i, c); }];
+  if (t === 'X') return !h || h === 'p' || h === 'd' || h === 'o' ? null : ['丟掉', () => { p.h = isPlate(h) ? 'p' : isPot(h) ? 'o' : ''; s.st[i].bin++; event(s, 'bin', i, c); }];
+  if (t === 'G') {
+    if (!h) return s.pots > 0 ? ['拿鍋子', () => { s.pots--; p.h = 'o'; event(s, 'pot', i, c); }] : null;
+    return h === 'o' ? ['放回', () => { s.pots++; p.h = ''; event(s, 'pot', i, c); }] : null;
+  }
   if (t === 'R') return !h && s.dirty > 0 ? ['收盤子', () => { s.dirty--; p.h = 'd'; event(s, 'take', i, c); }] : null;
   if (t === 'P') {
     const some = LV[s.lv].plates == null || s.clean > 0, use = () => { if (LV[s.lv].plates != null) s.clean--; };
@@ -97,16 +102,21 @@ function plan(s, i, c) {
     const g = t === 'b' ? 'B' : t;
     if (!h) return ['拿', () => { p.h = g; event(s, 'take', i, c); }];
     if (h === g) return ['放回', () => { p.h = ''; event(s, 'put', i, c); }];
+    if (h === 'o' && COOK[g]) return ['下鍋', () => { p.h = 'o' + g; event(s, 'put', i, c); }];
     const j = join(s.lv, h, g); return j ? ['裝盤', () => { p.h = j; event(s, 'plate', i, c); }] : null;
   }
   if (s.fire[c]) return null;
-  if (t === 'S') {
-    if (!on) return COOK[h] ? ['下鍋', () => { put(h); s.pr[c] = 0; s.by[c] = i; p.h = ''; event(s, 'sizzle', i, c); }] : null;
-    const off = () => { put(''); delete s.pr[c]; delete s.by[c]; };
-    if (on === 'x') return h ? null : ['拿走', () => { off(); p.h = 'x'; event(s, 'take', i, c); }];
-    if (!isReady(on)) return null;
-    if (!h) return ['拿', () => { off(); p.h = on; event(s, 'take', i, c); }];
-    const j = join(s.lv, h, on); return j ? ['裝盤', () => { off(); p.h = j; event(s, 'plate', i, c); }] : null;
+  /* pots work the same on a stove and on a counter, except that only a stove heats them */
+  const heat = v => { put(v); delete s.pr[c]; delete s.by[c]; if (t === 'S' && v.length > 1 && v !== 'ox') { s.pr[c] = done(v) ? 1 : 0; s.by[c] = i; event(s, 'sizzle', i, c); } };
+  if (t === 'S' && !on) return isPot(h) ? ['放鍋子', () => { heat(h); p.h = ''; event(s, 'pot', i, c); }] : COOK[h] ? ['缺鍋子', () => event(s, 'nopot', i, c)] : null;
+  if (isPot(on)) {
+    if (!h) return on.length > 1 && COOK[on[1]] && t === 'S' ? null : ['拿鍋子', () => { heat(''); p.h = on; event(s, 'pot', i, c); }];
+    if (on === 'o' && COOK[h]) return ['下鍋', () => { p.h = ''; heat('o' + h); event(s, 'put', i, c); }];
+    const j = done(on) && join(s.lv, h, on[1]); return j ? ['裝盤', () => { heat('o'); p.h = j; event(s, 'plate', i, c); }] : null;
+  }
+  if (isPot(h) && on) {
+    if (h === 'o' && COOK[on]) return ['下鍋', () => { put(''); delete s.pr[c]; p.h = 'o' + on; event(s, 'put', i, c); }];
+    const j = done(h) && join(s.lv, on, h[1]); return j ? ['倒出來', () => { put(j); p.h = 'o'; event(s, 'plate', i, c); }] : null;
   }
   /* counter, board, sink */
   if (!h) return on ? ['拿', () => { put(''); delete s.pr[c]; p.h = on; event(s, 'take', i, c); }] : null;
@@ -136,13 +146,13 @@ function act(s, i, c) {
 function fart(s, i) {
   if (s.phase !== 'play') return;
   const p = s.pl[i]; s.fa[i]++; s.st[i].gas++;
-  for (let c = 0; c < 64; c++) if (tile(s.lv, c) === 'S' && s.cells[c] && !s.fire[c] && s.cells[c] !== 'x' && downwind(p, (c & 7) + .5, (c >> 3) + .5, 1.8)) { s.pr[c] += s.pr[c] < 1 ? .2 : .1; s.by[c] = i; event(s, 'whoosh', i, c); }
+  for (let c = 0; c < 64; c++) if (tile(s.lv, c) === 'S' && s.pr[c] != null && !s.fire[c] && downwind(p, (c & 7) + .5, (c >> 3) + .5, 1.8)) { s.pr[c] += s.pr[c] < 1 ? .2 : .1; s.by[c] = i; event(s, 'whoosh', i, c); }
 }
 /* ---------- time ---------- */
 function order(s, rnd) {
   const all = LV[s.lv].r; let r = all[Math.floor(rnd() * all.length)];
   if (r === s.last && rnd() < .6) r = all[Math.floor(rnd() * all.length)];
-  s.last = r; const max = LV[s.lv].wait * (s.easy ? 1.8 : 1) * (s.solo ? 1.5 : 1);
+  s.last = r; const max = (LV[s.lv].wait + (s.oid || !s.pots || s.lv < 1 ? 0 : 15)) * (s.easy ? 1.8 : 1) * (s.solo ? 1.5 : 1);
   s.orders.push({ id: ++s.oid, r, t: max, max }); event(s, 'order');
 }
 function step(s, dt, rnd = Math.random) {
@@ -158,11 +168,11 @@ function step(s, dt, rnd = Math.random) {
   }
   while (s.back.length && s.back[0] <= s.t) { s.back.shift(); s.dirty++; event(s, 'back'); }
   for (const k in s.cells) {
-    const c = +k; if (tile(s.lv, c) !== 'S' || s.cells[c] === 'x') continue;
-    const was = s.pr[c]; s.pr[c] += dt / (was < 1 ? 8 : (s.easy ? 18 : 11) * (s.solo ? 1.5 : 1));
-    if (was < 1 && s.pr[c] >= 1 || COOK[s.cells[c]] && s.pr[c] >= 1) { s.cells[c] = COOK[s.cells[c]] || s.cells[c]; event(s, 'cooked', -1, c); }
+    const c = +k; if (tile(s.lv, c) !== 'S' || s.pr[c] == null) continue;
+    const was = s.pr[c]; s.pr[c] += dt / (was < 1 ? 8 : (s.easy ? 20 : 14) * (s.solo ? 1.5 : 1));
+    if (s.pr[c] >= 1 && COOK[s.cells[c][1]]) { s.cells[c] = 'o' + COOK[s.cells[c][1]]; event(s, 'cooked', -1, c); }
     if (was < 1.55 && s.pr[c] >= 1.55) event(s, 'smoke', -1, c);
-    if (s.pr[c] >= 2) { s.cells[c] = 'x'; delete s.pr[c]; s.fire[c] = 1; s.st[s.by[c] ?? 0].burn++; event(s, 'fire', s.by[c] ?? 0, c); }
+    if (s.pr[c] >= 2) { s.cells[c] = 'ox'; delete s.pr[c]; s.fire[c] = 1; s.st[s.by[c] ?? 0].burn++; event(s, 'fire', s.by[c] ?? 0, c); }
   }
   if (L.swap) {
     const was = s.swapAt; s.swapAt -= dt;
@@ -170,6 +180,6 @@ function step(s, dt, rnd = Math.random) {
     if (s.swapAt <= 0) { const [a, b = spawn(s.lv).sort((p, q) => Math.hypot(q.x - a.x, q.y - a.y) - Math.hypot(p.x - a.x, p.y - a.y))[0]] = s.pl; [a.x, b.x] = [b.x, a.x]; [a.y, b.y] = [b.y, a.y]; a.vx = a.vy = b.vx = b.vy = 0; s.ep++; s.swapAt = L.swap; event(s, 'swap'); }
   }
 }
-return { LV, RECIPES, CHOP, COOK, clamp, tile, solid, fresh, start, walk, shove, downwind, target, plan, grab, work, act, fart, step, event, isPlate };
+return { LV, RECIPES, CHOP, COOK, clamp, tile, solid, fresh, start, walk, shove, downwind, target, plan, grab, work, act, fart, step, event, isPlate, isPot };
 })();
 if (typeof module !== 'undefined') module.exports = Sim;

@@ -37,7 +37,16 @@ const BIT = {
   K(g, a, b) { for (const q of [-2, 2]) { E(g, a + q, b - (q > 0 ? 1 : 0), 2.5, 2.5, '#1f8a3f'); E(g, a + q, b - (q > 0 ? 1 : 0), 1.5, 1.5, '#c9f59a'); } },
   T(g, a, b) { for (const q of [-2, 2]) { E(g, a + q, b - (q > 0 ? 1 : 0), 2.5, 2.5, '#e01f3a'); E(g, a + q, b - (q > 0 ? 1 : 0), 1.3, 1.3, '#ff8a70'); } }
 };
+/* a pot from above, with whatever is in it */
+const pot = code => sprite('f' + code, 26, 22, g => {
+  R(g, 19, 9, 7, 3, '#7a3f1e'); R(g, 19, 9, 7, 1, '#b9793a'); R(g, 1, 9, 3, 3, '#5a6390');
+  E(g, 11.5, 12.5, 9.5, 7.5, '#5a6390'); E(g, 11.5, 10.5, 9.5, 7.5, '#c3cfec'); E(g, 11.5, 10.5, 7.8, 5.9, '#39406b'); const q = code[1];
+  if (q === 'n' || q === 'N') { E(g, 11.5, 11, 7.2, 5, '#7fc8ee'); if (q === 'n') for (const a of [6, 9, 12, 15]) R(g, a, 6, 2, 9, a % 2 ? '#ffe07a' : '#e0a63a'); else BIT.N(g, 11.5, 11); }
+  if (q === 'c' || q === 'M') for (const [a, b] of [[5, 8], [11, 7], [8, 12]]) slab(g, a, b, ...(q === 'c' ? ['#ff6f91', '#b83258', '#ffe3e3'] : ['#a8562a', '#5b2a18', '#ffb35c']));
+  if (q === 'x') { E(g, 11.5, 10, 6.5, 4.6, '#1c1524'); E(g, 9, 8, 3, 2.4, '#3b3142'); P(g, '#ff7a2e', [8, 10], [13, 11], [11, 8]); P(g, '#ffd84a', [10, 11]); }
+});
 function food(code) {
+  if (code[0] === 'o') return pot(code);
   if (code[0] !== 'p' && code !== 'd') return sprite('f' + code, 18, 18, g => FOOD[code]?.(g));
   return sprite('f' + code, 24, 20, g => {
     E(g, 12, 13, 10, 5.8, '#8fa6c8'); E(g, 12, 12, 10, 5.6, '#f4f8ff'); E(g, 12, 12, 7, 3.6, '#d3deef');
@@ -120,6 +129,7 @@ function top(t, open) {
     if (tub) { R(g, 2, 2, 20, 17, INK); R(g, 3, 3, 18, 15, tub[1]); const f = food(t === 'b' ? 'B' : t); g.drawImage(f, -1, -2); g.drawImage(f, 7, -1); g.drawImage(f, 3, 3); R(g, 0, 18, 24, 3, tub[0]); for (let i = 0; i < 5; i++) R(g, 2 + i * 5, 19, 2, 1, tub[1]); }
     if (t === 'C') { R(g, 2, 3, 20, 16, INK); R(g, 3, 4, 18, 14, '#f2bf74'); R(g, 3, 16, 18, 2, '#b9793a'); R(g, 5, 7, 8, 1, '#d89a50'); R(g, 7, 12, 9, 1, '#d89a50'); R(g, 14, 1, 8, 6, INK); R(g, 15, 2, 6, 4, '#eef6ff'); R(g, 15, 5, 6, 1, '#9db4d4'); R(g, 20, 6, 2, 5, '#7a3f1e'); }
     if (t === 'S') { E(g, 12, 10.5, 10, 8.5, INK); }
+    if (t === 'G') { R(g, 1, 2, 22, 17, INK); R(g, 2, 3, 20, 15, '#6b4aa8'); for (let i = 0; i < 5; i++) R(g, 2 + i * 4, 3, 2, 15, '#8d74d8'); }
     if (t === 'R') { R(g, 2, 2, 20, 17, INK); R(g, 3, 3, 18, 15, '#c43a5c'); R(g, 5, 5, 14, 11, '#7a1f3e'); }
     if (t === 'W') { R(g, 1, 2, 22, 17, INK); R(g, 2, 3, 20, 15, '#eef6ff'); R(g, 4, 5, 16, 11, '#1f9fe0'); R(g, 4, 5, 16, 2, '#1273b0'); R(g, 11, 0, 3, 7, '#7d8cb0'); R(g, 11, 0, 1, 7, '#dfe9fb'); }
     if (t === 'X') { E(g, 12, 15, 8, 5, INK); R(g, 4, 6, 16, 9, INK); R(g, 5, 7, 14, 9, '#2fae7a'); E(g, 12, 15, 7, 4, '#2fae7a'); R(g, 6, 9, 2, 7, '#86ecc0'); E(g, 12, 6.5, 8.5, 4, INK); E(g, 12, 6.5, 7.5, 3, '#54d69c'); E(g, 12, 6.5, 5.5, 2, INK); }
@@ -128,7 +138,8 @@ function top(t, open) {
 const sheet = {}; for (const t of '#CSRWXOktmnbP') sheet[t] = 1;
 function station(S, t, c, r, clock, open) {
   const a = c * 24, b = r * 24 - 4, m = a + 12; x.drawImage(top(t, open), a, b);
-  if (t === 'S') { const k = Math.floor(clock * 8); for (let i = 0; i < 10; i++) { const q = i * .628, h = (i + k) % 3; R(x, Math.round(m - 1 + Math.cos(q) * 8.5), Math.round(b + 9 + Math.sin(q) * 7) - h, 2, 2 + h, h ? '#3fd8ff' : '#2a7dff'); } E(x, m, b + 10, 7.6, 6.2, '#7884ad'); E(x, m, b + 10, 6.4, 5, '#4c5480'); R(x, a + 18, b + 13, 6, 3, '#7a3f1e'); }
+  if (t === 'S') { const k = Math.floor(clock * 8); for (let i = 0; i < 10; i++) { const q = i * .628, h = (i + k) % 3; R(x, Math.round(m - 1 + Math.cos(q) * 8.5), Math.round(b + 9 + Math.sin(q) * 7) - h, 2, 2 + h, h ? '#3fd8ff' : '#2a7dff'); } E(x, m, b + 10, 6.5, 5.2, '#23243a'); for (const d of [-1, 1]) { R(x, m - 1, b + 10 + d * 5 - 1, 2, 3, '#7884ad'); R(x, m + d * 6 - 1, b + 9, 3, 2, '#7884ad'); } }
+  if (t === 'G') { for (let i = 0; i < S.pots; i++) item('o', m, b + 11 - i * 4); if (!S.pots) R(x, m - 5, b + 9, 10, 2, '#4a3480'); }
   if (t === 'P') { const some = Sim.LV[S.lv].plates == null, n = some ? 4 : S.clean; for (let i = 0; i < n; i++) item('p', m, b + 12 - i * 3); if (!n) for (let i = 0; i < 12; i += 2) R(x, Math.round(m - 1 + Math.cos(i * .524) * 8), Math.round(b + 11 + Math.sin(i * .524) * 5), 2, 1, '#7d8cb0'); }
   if (t === 'R') for (let i = 0; i < Math.min(5, S.dirty); i++) item('d', m, b + 9 - i * 3);
   if (t === 'W') for (let i = 0; i < 7; i++) { const h = (clock * 3 + i * 1.7) % 6; R(x, a + 5 + (i * 5) % 14, Math.round(b + 14 - h), i % 3 ? 2 : 3, i % 3 ? 2 : 3, i % 2 ? '#fff' : '#bfeaff'); }
@@ -167,7 +178,21 @@ function bulbs(g, w, y, clock) { for (let a = 0; a < w; a++) R(g, a, Math.round(
 const stick = k => (k ? sprite('knob', 21, 21, g => { E(g, 10.5, 10.5, 9.5, 9.5, '#b3265c'); E(g, 10.5, 9.8, 9.2, 8.6, '#ff4f8b'); E(g, 10, 7, 6, 3.6, '#ff9cc0'); })
   : sprite('base', 44, 44, g => { E(g, 22, 22, 21, 21, '#8d74d8'); E(g, 22, 22, 19, 19, '#2c1c56'); E(g, 22, 22, 13, 13, '#3d2a72'); for (let i = 0; i < 4; i++) for (const [a, b, w, h] of [[21 - i, 5 + i, 2 + i * 2, 1], [21 - i, 38 - i, 2 + i * 2, 1], [5 + i, 21 - i, 1, 2 + i * 2], [38 - i, 21 - i, 1, 2 + i * 2]]) R(g, a, b, w, h, '#c9b8f0'); })).toDataURL();
 const table = () => sprite('table', 40, 24, g => { R(g, 2, 4, 36, 5, '#c4763a'); R(g, 2, 4, 36, 2, '#f2bf74'); R(g, 6, 9, 3, 13, '#7a3f1e'); R(g, 31, 9, 3, 13, '#7a3f1e'); });
+/* pictures for the buttons, 18 x 18 */
+const MARK = {
+  hand(g) { const c = '#fff4dc'; for (const [a, b, h] of [[4, 4, 7], [7, 2, 9], [10, 3, 8], [13, 5, 6]]) R(g, a, b, 2, h, c); R(g, 4, 9, 11, 6, c); R(g, 2, 9, 2, 3, c); R(g, 6, 15, 7, 1, c); R(g, 5, 13, 9, 1, '#e3b98c'); },
+  knife(g) { for (let i = 0; i < 8; i++) R(g, 8 + i, 2 + i * 0 + (8 - i), 2, 3 + (i > 5 ? -1 : 0), '#eef6ff'); for (let i = 0; i < 8; i++) R(g, 5 + i, 10 - i, 5, 2, '#eef6ff'); for (let i = 0; i < 4; i++) R(g, 2 + i, 14 - i, 3, 2, '#7a3f1e'); },
+  soap(g) { R(g, 3, 8, 12, 7, '#ffd84a'); R(g, 3, 13, 12, 2, '#d8942c'); for (const [a, b, q] of [[6, 5, 2.5], [11, 4, 3], [14, 8, 2]]) E(g, a, b, q, q, '#dff6ff'); },
+  drop(g) { R(g, 8, 2, 2, 3, '#3fb8ff'); R(g, 7, 4, 4, 3, '#3fb8ff'); E(g, 9, 10.5, 5, 5, '#3fb8ff'); R(g, 6, 9, 2, 4, '#c8f0ff'); },
+  up(g) { for (let i = 0; i < 6; i++) R(g, 8 - i, 3 + i, 2 + i * 2, 1, '#fff'); R(g, 7, 9, 4, 6, '#fff'); },
+  bin(g) { R(g, 3, 4, 12, 2, '#fff'); R(g, 7, 2, 4, 2, '#fff'); R(g, 4, 7, 10, 9, '#fff'); for (const a of [6, 9, 12]) R(g, a, 9, 1, 5, '#6b7ba4'); },
+  gas(g) { E(g, 6, 10, 4.5, 4, '#f4ffe0'); E(g, 11, 7, 4.5, 4, '#f4ffe0'); E(g, 12.5, 12, 4, 3, '#f4ffe0'); R(g, 5, 9, 3, 1, '#8dc43a'); R(g, 11, 6, 3, 1, '#8dc43a'); R(g, 10, 12, 3, 1, '#8dc43a'); },
+  horn(g) { for (let i = 0; i < 8; i++) R(g, 4 + i, 7 - (i >> 1), 1, 4 + (i >> 1) * 2, '#fff'); R(g, 5, 11, 3, 4, '#fff'); for (const [a, b] of [[14, 4], [15, 8], [14, 12]]) R(g, a, b, 2, 1, '#fff'); }
+};
+const mark = k => sprite('mark' + k, 18, 18, g => MARK[k](g)).toDataURL();
 const icons = {};
 const icon = code => icons[code] ??= food(code).toDataURL();
-return { use: c => { x = c; x.imageSmoothingEnabled = false; }, R, item, food, cook, guest, floor, station, flame, meter, frame, street, crowd, signs, bulbs, table, icon, stick, INK };
+/* a bouncing arrow over the thing you need next */
+const point = (a, b, clock) => { const h = Math.floor(clock * 5) % 3; for (const [q, c] of [[1, INK], [0, '#ffd84a']]) { R(x, a - 2 - q, b - 12 + h - q, 4 + q * 2, 5 + q, c); for (let i = 0; i < 5; i++) R(x, a - 5 + i - q, b - 7 + h + i, 10 - i * 2 + q * 2, 1 + q, c); } };
+return { use: c => { x = c; x.imageSmoothingEnabled = false; }, R, item, food, cook, guest, floor, station, flame, meter, frame, street, crowd, signs, bulbs, table, icon, point, stick, mark, INK };
 })();

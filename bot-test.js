@@ -25,10 +25,10 @@ function run(lv,seed,solo,pause=PAUSE){let a=seed;const rnd=()=>{a|=0;a=a+0x6D2B
  const mash=(c,k)=>{while(S.work(s,c)===k){const i=ids.find(i=>stand(i,c));if(!go(i,c))continue;const ep=s.ep;while(S.work(s,c)===k&&s.ep===ep){S.act(s,i,c);wait(.16)}}};
  const chopped=k=>{const i=pick(T(k)),[,c]=carry(i,T('C'));mash(c,'切');return pick(()=>[c])};
  try{for(;;){if(!s.orders.length){tick();continue}const o=s.orders[0].r;const spots=[];
-  for(const p of o){if(p==='B')continue;let i;if(p==='K'||p==='T'){i=chopped(p.toLowerCase());const[,c]=carry(i,plain);spots.push(c)}else{i=p==='M'?chopped('m'):pick(T('n'));const[,c]=carry(i,T('S'));spots.push(c)}}
+  for(const p of o){if(p==='B')continue;let i;if(p==='K'||p==='T'){i=chopped(p.toLowerCase());const[,c]=carry(i,plain);spots.push(c)}else{i=p==='M'?chopped('m'):pick(T('n'));if(!cells(c=>S.tile(lv,c)==='S'&&s.cells[c]==='o').length){drop(i);const j=pick(T('G'));carry(j,T('S'));i=pick(()=>cells(c=>s.cells[c]===(p==='M'?'c':'n')&&S.tile(lv,c)!=='S'))}const[,c]=carry(i,()=>cells(c=>S.tile(lv,c)==='S'&&s.cells[c]==='o'));spots.push(c)}}
   while(S.LV[lv].plates!=null&&!s.clean){const i=pick(()=>s.dirty?T('R')():[]);const[,c]=carry(i,T('W'));mash(c,'洗');const j=pick(()=>[c]);carry(j,T('P'))}
   let i=pick(T('P'));
-  for(const c of spots){while(!s.cells[c]||S.COOK[s.cells[c]])tick();if(s.cells[c]==='x')throw'burnt';[i]=carry(i,()=>[c])}
+  for(const c of spots){while(!s.cells[c]||S.COOK[s.cells[c][1]])tick();if(s.cells[c]==='ox')throw'burnt';[i]=carry(i,()=>[c])}
   if(o.includes('B'))[i]=carry(i,T('b'));
   if(s.orders.some(q=>q.r===o)){[i]=carry(i,T('O'))}else{[i]=carry(i,T('X'));[i]=carry(i,T('P'))}
  }}catch(e){if(e instanceof Error)throw e;return{r:e,hp:s.hp,served:s.served,t:Math.round(s.t)}}}

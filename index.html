@@ -3,40 +3,48 @@
 <title>廚房都你害的</title>
 <meta name="claude:search" content="A two-player co-op cooking game for phones, in Traditional Chinese. A Formosan black bear and a leopard cat run a chaotic night-market kitchen in 8-bit pixel art: chop, fry, plate and serve before impatient animal customers flip the table. Six levels with split kitchens, sudden position swaps, dirty dishes, fires and fart boosts, in the spirit of co-op kitchen party games. Play on two phones by room code, or solo by switching cooks.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<link rel="icon" href="data:,">
+<link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="廚房都你害的"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#150d30">
 <style>
 @font-face{font-family:"Cubic 11";src:url(font/Cubic_11.woff2) format("woff2");font-display:swap}
-:root{color-scheme:dark;--ink:#150c26;--text:#fff4dc;--panel:#2c1c56;--deep:#150d30;--pink:#ff4f8b;--cyan:#3fe0d8;--gold:#ffd84a;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+:root{color-scheme:dark;--ink:#150c26;--text:#fff4dc;--panel:#2c1c56;--deep:#150d30;--pink:#ff4f8b;--cyan:#3fe0d8;--gold:#ffd84a;--vw:1vw;--vh:1vh;
+--et:env(safe-area-inset-top,0px);--eb:env(safe-area-inset-bottom,0px);--el:env(safe-area-inset-left,0px);--er:env(safe-area-inset-right,0px);--t:var(--et);--b:var(--eb);--l:var(--el);--r:var(--er)}
+/* an upright phone gets the page turned a quarter; boxed: the browser already keeps the page clear of the notch */
+:root.boxed{--l:0px;--r:0px}:root.turned{--l:var(--et);--r:var(--eb);--t:var(--er);--b:var(--el)}:root.turned.boxed{--l:0px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--deep)}
-body{font:16px/1.5 "Cubic 11","PingFang TC","Noto Sans TC",monospace;color:var(--text);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;position:fixed;inset:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+/* same bands as the street, so a strip beside the page blends in */
+html{background:linear-gradient(#150d30 11%,#1f1242 0 22%,#331a56 0 33%,#1c1036 0 62%,#241640 0) fixed}
+body{font:16px/1.5 "Cubic 11","PingFang TC","Noto Sans TC",monospace;color:var(--text);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;position:fixed;left:0;top:0;width:100%;transform-origin:0 0}
 [hidden]{display:none!important}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 /* stepped corners come from four hard shadows, plus an inner light and dark edge */
-button,#mid,.menu,table,input{border:0;border-radius:0;margin:3px;box-shadow:0 -3px 0 var(--ink),0 3px 0 var(--ink),-3px 0 0 var(--ink),3px 0 0 var(--ink)}
+button,#mid,.menu,table{border:0;border-radius:0;margin:3px;box-shadow:0 -3px 0 var(--ink),0 3px 0 var(--ink),-3px 0 0 var(--ink),3px 0 0 var(--ink)}
 button{font:inherit;color:var(--ink);min-height:44px;padding:8px 12px;background:#cfd9f2;cursor:pointer;touch-action:manipulation;box-shadow:0 -3px 0 var(--ink),0 3px 0 var(--ink),-3px 0 0 var(--ink),3px 0 0 var(--ink),inset 0 3px 0 #fff9,inset 0 -5px 0 #0003}
-button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+button:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
 button:active,button.on{transform:translateY(3px);box-shadow:0 -3px 0 var(--ink),0 3px 0 var(--ink),-3px 0 0 var(--ink),3px 0 0 var(--ink),inset 0 4px 0 #0003}
 #hud{position:absolute;top:calc(6px + var(--t));left:calc(8px + var(--l));right:calc(8px + var(--r));display:flex;gap:6px;align-items:stretch}
 #hud button{width:46px;min-height:44px;padding:0;background:var(--panel);color:var(--text);flex:none}
 #mid{flex:1;background:var(--panel);padding:2px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;line-height:1.2}
-#hp{color:var(--pink);white-space:nowrap;font-size:20px}
+#name{white-space:nowrap}#hp{color:var(--pink);white-space:nowrap;font-size:20px}
 /* the thumb may land anywhere on the left half; the stick jumps to it */
 #stick{position:absolute;left:0;top:0;bottom:0;width:50%;touch-action:none}
 #base{position:absolute;left:25%;top:calc(100% - 94px - var(--b));width:132px;height:132px;margin:-66px;opacity:.75;pointer-events:none;background:center/100% no-repeat;image-rendering:pixelated}
 #base i{position:absolute;left:50%;top:50%;width:63px;height:63px;margin:-31.5px;background:center/100% no-repeat;image-rendering:pixelated}
 #base.on{opacity:1}
 #pad{position:absolute;right:0;bottom:0;width:54%;max-width:400px;padding:6px calc(10px + var(--r)) calc(10px + var(--b)) 0;display:flex;height:calc(178px + var(--b));touch-action:none}
-#keys{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1.7fr;gap:8px 6px}
-#keys button{touch-action:none;font-size:16px;padding:2px}#keys .big{font-size:24px;line-height:1.1}
+#keys{flex:1;display:grid;grid-template-columns:1fr 1.12fr;grid-template-rows:1fr 1.75fr;gap:12px 10px}
+#keys button{touch-action:none;font-size:17px;line-height:1.1;padding:2px;display:flex;align-items:center;justify-content:center;gap:7px}#keys .big{font-size:22px;flex-direction:column;gap:4px}
+#keys i{width:26px;height:26px;background:center/contain no-repeat;image-rendering:pixelated;flex:none}#keys .big i{width:44px;height:44px}
 #kw{background:var(--gold)}#kg{background:var(--cyan)}#kf{background:#a5e04a}#ks{background:#c99bff}
+/* bright with a white rim: pressing it does something here */
+#keys .off{filter:saturate(.5) brightness(.55)}#keys .big:not(.off){outline:3px solid #fff;outline-offset:-3px}
 #kf.wide{grid-column:1/-1}
 #keys .off{filter:saturate(.35) brightness(.62)}
-.sheet{position:absolute;inset:auto 0 0;margin:auto;max-width:540px;max-height:100%;overflow:auto;touch-action:pan-y;background:var(--panel);box-shadow:0 -4px 0 var(--ink),0 -8px 0 var(--pink),0 -12px 0 var(--ink);padding:16px 14px calc(16px + var(--b));display:grid;gap:9px}
-h1{margin:0;font-size:clamp(44px,14.4vw,72px);line-height:1.1;font-weight:400;color:#fff;text-shadow:3px 0 0 var(--pink),-3px 0 0 var(--pink),0 3px 0 var(--pink),0 -3px 0 var(--pink),0 7px 0 #7a1850,0 0 26px #ff4f8bcc}h2{margin:0;font-size:28px;line-height:1.2;font-weight:400;color:var(--gold)}p{margin:0 3px}.s{color:#d6c9f5}
-#title{position:absolute;top:calc(5vh + var(--t));left:12px;right:12px;text-align:center}#title p{display:inline-block;margin-top:12px;background:var(--ink);color:var(--cyan);padding:2px 12px}
+.sheet{position:absolute;inset:auto 0 0;margin:auto;max-width:540px;max-height:100%;overflow:auto;touch-action:pan-x pan-y;background:var(--panel);box-shadow:0 -4px 0 var(--ink),0 -8px 0 var(--pink),0 -12px 0 var(--ink);padding:16px 14px calc(16px + var(--b));display:grid;gap:9px}
+h1{margin:0;font-size:clamp(44px,calc(14.4 * var(--vw)),72px);line-height:1.1;font-weight:400;color:#fff;text-shadow:3px 0 0 var(--pink),-3px 0 0 var(--pink),0 3px 0 var(--pink),0 -3px 0 var(--pink),0 7px 0 #7a1850,0 0 26px #ff4f8bcc}h2{margin:0;font-size:28px;line-height:1.2;font-weight:400;color:var(--gold)}p{margin:0 3px}.s{color:#d6c9f5}
+#title{position:absolute;top:calc(5 * var(--vh) + var(--t));left:12px;right:12px;text-align:center}#title p{display:inline-block;margin-top:12px;background:var(--ink);color:var(--cyan);padding:2px 12px}
 .go{background:var(--pink);color:#fff;font-size:20px;min-height:56px;text-shadow:0 2px 0 #7a1850}
-input{font:inherit;font-size:20px;min-height:44px;padding:4px 12px;background:#fff;color:var(--ink);text-transform:uppercase;user-select:text;-webkit-user-select:text}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 #lv button{padding:6px 2px;line-height:1.3}#lv small{display:block;font-size:13px}
@@ -44,25 +52,29 @@ input{font:inherit;font-size:20px;min-height:44px;padding:4px 12px;background:#f
 .menu{display:grid;gap:4px;background:var(--deep);padding:8px 10px;line-height:1.35}
 .menu div{display:flex;align-items:center;gap:10px}.menu img{width:48px;height:40px;flex:none;image-rendering:pixelated}
 table{border-collapse:collapse;width:calc(100% - 6px);background:var(--deep)}td,th{padding:3px 12px;text-align:center;font-weight:400}td:first-child{text-align:left}th{color:#ff8fa3}th:last-child{color:#6fe3f7}
-.col{display:contents}.land{display:none}
+.col{display:contents}
 #msg{position:absolute;left:16px;right:16px;top:34%;text-align:center;color:var(--gold);font-size:44px;line-height:1.2;text-shadow:3px 0 0 var(--ink),-3px 0 0 var(--ink),0 3px 0 var(--ink),0 -3px 0 var(--ink),0 6px 0 var(--ink);pointer-events:none}
 [role=alert]{color:#ff9db3}
-@media(min-aspect-ratio:23/20){
-#hud{justify-content:space-between}#mid{flex:none;width:calc(var(--col,240px) - 76px - var(--l));padding:2px 8px;margin-right:auto}
-#pad{width:calc(var(--col,240px) - 14px);max-width:330px;height:min(208px,56vh);padding-left:0}#base{left:calc(var(--l) + 112px);top:calc(100% - 88px - var(--b))}
-.por{display:none}.land{display:block}
-.sheet{max-width:880px;grid-template-columns:1fr 1fr;align-items:start;column-gap:18px;padding:12px calc(16px + var(--r)) calc(12px + var(--b)) calc(16px + var(--l))}.col{display:grid;gap:7px}.sheet.one{max-width:560px;grid-template-columns:1fr}
-#title{top:calc(3vh + var(--t))}h1{font-size:clamp(40px,13vh,72px)}h2{font-size:24px}#msg{top:38%}}
-@media(max-height:600px){.sheet{gap:6px;padding-top:10px}.menu img{width:36px;height:30px}}
+.wide #hud{justify-content:space-between}.wide #mid{flex:none;width:calc(var(--col,240px) - 76px - var(--l));padding:2px 8px;margin-right:auto}
+.wide #pad{width:calc(var(--col,240px) - 14px - var(--r));max-width:330px;height:min(212px,calc(58 * var(--vh)),var(--room,212px));padding:6px 0 calc(8px + var(--b));right:calc(10px + var(--r))}.wide #base{left:calc(var(--l) + 112px);top:calc(100% - 88px - var(--b))}
+/* sideways, a page of choices fills the screen; the title page keeps to the left so the kitchen stays in view */
+.wide .sheet{inset:0;max-width:none;grid-template-columns:1fr 1fr;align-items:start;align-content:center;column-gap:20px;box-shadow:none;padding:10px max(16px + var(--r),50% - 430px) calc(10px + var(--b)) max(16px + var(--l),50% - 430px)}.wide .col{display:grid;gap:7px}
+.wide .sheet.one{inset:auto auto calc(8px + var(--b)) calc(12px + var(--l));margin:0;width:calc(47% - var(--l));grid-template-columns:1fr;padding:10px;box-shadow:0 -4px 0 var(--ink),0 4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink)}.wide .sheet.one .two{grid-template-columns:1fr}
+.wide #title{top:calc(3 * var(--vh) + var(--t));left:calc(8px + var(--l));right:52%}.wide #title p{margin-top:8px}.wide h1{font-size:clamp(34px,calc(6 * var(--vw)),84px)}.wide h2{font-size:24px}.wide #msg{top:38%}
+.wide #stick{width:calc(var(--col,240px) + 4px);overflow:hidden}
+.tiny #keys .big{flex-direction:row;font-size:19px}.tiny #keys .big i{width:28px;height:28px}
+.short .sheet{gap:6px}.short .menu img{width:36px;height:30px}.short .go{min-height:50px}.short .menu{font-size:15px;gap:2px;padding:6px 8px}
+#code{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#code b{font-weight:400;font-size:26px;line-height:42px;height:42px;text-align:center;background:var(--deep);color:var(--gold)}
+#abc{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}#abc button{padding:0;font-size:20px;min-height:46px;margin:2px}
 </style></head><body>
 <canvas id="c" aria-label="夜市廚房"></canvas>
 <div id="stick" hidden><div id="base"><i></i></div></div>
 <div id="hud" hidden><button id="quit" aria-label="回到選關">選關</button><div id="mid"><span id="name"></span><span id="hp"></span></div><button id="snd" aria-label="切換：有聲、只有音效、靜音">有聲</button></div>
 <div id="msg" role="status"></div>
-<div id="pad" hidden><div id="keys"><button id="kf">放屁</button><button id="ks">喊</button><button id="kw" class="big">切</button><button id="kg" class="big">拿</button></div></div>
+<div id="pad" hidden><div id="keys"><button id="kf"><i></i><span>放屁</span></button><button id="ks"><i></i><span>喊</span></button><button id="kw" class="big"><i></i><span>切</span></button><button id="kg" class="big"><i></i><span>拿</span></button></div></div>
 <div id="title"><h1>廚房都你害的</h1><p>一起煮飯，一起翻臉</p></div>
 <div id="sheet" class="sheet"></div>
-<script src="sim.js?v=4"></script><script src="sound.js?v=4"></script><script src="art.js?v=4"></script>
+<script src="sim.js?v=7"></script><script src="sound.js?v=7"></script><script src="art.js?v=7"></script>
 <script>
 {
 const $ = i => document.getElementById(i), { clamp, LV } = Sim, num = (v, d = 0) => Number.isFinite(v) ? v : d, int = (v, a, b) => clamp(Math.trunc(num(v)), a, b);
@@ -88,7 +100,7 @@ function hangUp() { room?.close(); room = null; ready = 0; mate = null; }
 function put(o) { room?.presence(o).catch(() => {}); }
 async function join(create) {
   err = note = '';
-  if (create === true) code = Array.from(crypto.getRandomValues(new Uint8Array(5)), v => ABC[v % ABC.length]).join(''); else if (create === false) code = clean($('code').value);
+  if (create === true) code = Array.from(crypto.getRandomValues(new Uint8Array(5)), v => ABC[v % ABC.length]).join(''); 
   if (code.length < 5) { err = '房號是 5 個字。'; return ui(); }
   mode = 'wait'; S = Sim.fresh(pick, easy); ui();
   try { await (lib ??= script('vendor/peerjs.min.js').then(() => script('net.js?v=1'))); } catch { lib = null; err = ERR.lib; mode = 'code'; return ui(); }
@@ -125,15 +137,15 @@ function fromGuest(p) {
 const PH = ['ready', 'count', 'play', 'dead', 'win'], r2 = v => Math.round(v * 100) / 100;
 function pack() {
   const s = S, m = (o, f) => Object.entries(o).map(([k, v]) => [+k, f ? r2(v) : v]);
-  return { q: ++seq, p: PH.indexOf(s.phase), l: s.lv, ez: s.easy ? 1 : 0, v: [s.hp, r2(s.t), r2(s.pt), s.served, s.clean, s.dirty, r2(s.swapAt), s.ep, s.evn, s.tries], ce: m(s.cells), pr: m(s.pr, 1), fi: m(s.fire, 1),
+  return { q: ++seq, p: PH.indexOf(s.phase), l: s.lv, ez: s.easy ? 1 : 0, v: [s.hp, r2(s.t), r2(s.pt), s.served, s.clean, s.dirty, r2(s.swapAt), s.ep, s.evn, s.tries, s.pots], ce: m(s.cells), pr: m(s.pr, 1), fi: m(s.fire, 1),
     or: s.orders.map(o => [o.id, o.r, r2(o.t), o.max]), ev: s.ev, h: s.pl.map(p => p.h), a: [r2(s.pl[0].x), r2(s.pl[0].y), r2(s.pl[0].dx), r2(s.pl[0].dy), s.pl[0].mv], b: [r2(s.pl[1].x), r2(s.pl[1].y)], fa: s.fa, sy: s.say, sn: s.sn, st: s.st.map(o => [o.chop, o.serve, o.burn, o.bin, o.gas]) };
 }
 /* guest side: everything read from the other phone is checked before use */
 function fromHost(g) {
   if (!g || typeof g !== 'object' || num(g.q) === lastQ) return; lastQ = num(g.q);
-  const arr = a => Array.isArray(a) ? a.slice(0, 64) : [], food = v => /^([ktmncKTMNBxd]|p[BKMNT]{0,3})$/.test(v) ? v : '', cell = f => Object.fromEntries(arr(g[f]).filter(e => Array.isArray(e) && e[0] >= 0 && e[0] < 64).map(e => [int(e[0], 0, 63), f === 'ce' ? food(e[1]) : num(e[1])]));
+  const arr = a => Array.isArray(a) ? a.slice(0, 64) : [], food = v => /^([ktmncKTMNBd]|o[ncNMx]?|p[BKMNT]{0,3})$/.test(v) ? v : '', cell = f => Object.fromEntries(arr(g[f]).filter(e => Array.isArray(e) && e[0] >= 0 && e[0] < 64).map(e => [int(e[0], 0, 63), f === 'ce' ? food(e[1]) : num(e[1])]));
   const v = i => num(g.v?.[i]), old = S, lv = int(g.l, 0, 5), two = (a, hi = 1e9) => [int(a?.[0], 0, hi), int(a?.[1], 0, hi)], a = i => num(g.a?.[i]);
-  const n = { ...Sim.fresh(lv, g.ez === 1), phase: PH[g.p] || 'ready', hp: int(v(0), 0, 3), t: v(1), pt: v(2), served: v(3), clean: int(v(4), 0, 9), dirty: int(v(5), 0, 9), swapAt: v(6), ep: v(7), evn: v(8), tries: v(9), cells: cell('ce'), pr: cell('pr'), fire: cell('fi'),
+  const n = { ...Sim.fresh(lv, g.ez === 1), phase: PH[g.p] || 'ready', hp: int(v(0), 0, 3), t: v(1), pt: v(2), served: v(3), clean: int(v(4), 0, 9), dirty: int(v(5), 0, 9), swapAt: v(6), ep: v(7), evn: v(8), tries: v(9), pots: int(v(10), 0, 9), cells: cell('ce'), pr: cell('pr'), fire: cell('fi'),
     orders: arr(g.or).filter(o => Array.isArray(o) && Object.hasOwn(Sim.RECIPES, o[1])).slice(0, 4).map(o => ({ id: num(o[0]), r: o[1], t: num(o[2]), max: num(o[3], 1) || 1 })), ev: arr(g.ev).filter(Array.isArray).map(e => [num(e[0]), String(e[1]), int(e[2], -1, 1), int(e[3], -1, 63)]),
     fa: two(g.fa), say: two(g.sy, SHOUT.length - 1), sn: two(g.sn), st: [0, 1].map(i => { const q = arr(g.st?.[i]); return { chop: num(q[0]), serve: num(q[1]), burn: num(q[2]), bin: num(q[3]), gas: num(q[4]) }; }) };
   const jump = old.phase === 'sync' || n.ep !== old.ep || n.lv !== old.lv; n.pl = old.pl;
@@ -168,24 +180,36 @@ low.width = 192 + PADX * 2; low.height = 192 + PADY * 2; Art.use(k);
 let W = 0, H = 0, dpr = 1, G = { u: 48, s: 2, ox: 0, oy: 100, cy: 50 }, bg = null, clock = 0, fx = [], shake = 0, dizzy = [0, 0], bub = [0, 0], cards = new Map(), oldEv = 0, oldFa = [0, 0], oldSn = [0, 0], tock = 0, flash = 0;
 const anim = [0, 1].map(() => ({ gas: 0, joy: 0, work: 0, tool: '', step: 0 })), pop = {}, junk = [];
 const CARD = 82, BG = 3, font = s => `${s}px "Cubic 11","PingFang TC",monospace`;
-function size() { dpr = Math.min(devicePixelRatio || 1, 3); W = innerWidth; H = innerHeight; const w = Math.round(W * dpr), h = Math.round(H * dpr); if (cv.width !== w || cv.height !== h || !bg) { cv.width = w; cv.height = h; bg = Art.street(Math.ceil(W / BG), Math.ceil(H / BG)); } x.setTransform(dpr, 0, 0, dpr, 0, 0); x.imageSmoothingEnabled = false; place(); }
+/* The game is always sideways. A phone held upright, or locked upright, gets the whole page turned a quarter clockwise,
+   so page coordinates go through spot() and rect() instead of being read straight from the browser. */
+const root = document.documentElement, touch = matchMedia('(pointer:coarse)'); let turned = false, IW = 0;
+const spot = e => turned ? [e.clientY, IW - e.clientX] : [e.clientX, e.clientY];
+const rect = id => { const r = $(id).getBoundingClientRect(); return turned ? { left: r.top, right: r.bottom, top: IW - r.right, bottom: IW - r.left } : r; };
+function size() {
+  dpr = Math.min(devicePixelRatio || 1, 3); IW = innerWidth; const ih = innerHeight; turned = touch.matches && ih > IW; W = turned ? ih : IW; H = turned ? IW : ih;
+  const b = document.body.style; b.width = W + 'px'; b.height = H + 'px'; b.transform = turned ? `translateX(${IW}px) rotate(90deg)` : 'none'; root.style.setProperty('--vw', W / 100 + 'px'); root.style.setProperty('--vh', H / 100 + 'px');
+  for (const [c, v] of [['turned', turned], ['wide', wide()], ['short', H <= 600], ['tiny', H < 330], ['boxed', W < Math.max(screen.width, screen.height) - 1]]) root.classList.toggle(c, v);
+  if (ready !== undefined && S) ui();
+  const w = Math.round(W * dpr), h = Math.round(H * dpr); if (cv.width !== w || cv.height !== h || !bg) { cv.width = w; cv.height = h; bg = Art.street(Math.ceil(W / BG), Math.ceil(H / BG)); } x.setTransform(dpr, 0, 0, dpr, 0, 0); x.imageSmoothingEnabled = false; place(); }
 /* Upright: orders on top, kitchen, then controls. Sideways: the kitchen takes the full height, with orders and controls on both sides.
    Art pixels map to a whole number of screen pixels when that costs little. */
 const wide = () => W / H >= 1.15;
 function place() {
-  const play = !$('pad').hidden, side = wide(), top = !$('title').hidden ? $('title').getBoundingClientRect().bottom + 14 : $('hud').hidden ? 12 : $('hud').getBoundingClientRect().bottom + 6;
+  const play = !$('pad').hidden, side = wide(), top = !$('title').hidden ? rect('title').bottom + 14 : $('hud').hidden ? 12 : rect('hud').bottom + 6;
   const snap = v => Math.round(v * dpr) / dpr, fit = u => { let s = u / 24 * dpr; const n = Math.floor(s); if (n / s > .85) s = n; return s / dpr; };
-  if (side && play) {
-    const s = fit(clamp(Math.min((H - 12) / 8.55, (W - 400) / 8), 20, 90)), u = s * 24, ox = snap((W - u * 8) / 2);
+  if (side && !play) { const s = fit(clamp(Math.min((H - 12) / 8.55, W * .46 / 8), 16, 90)), u = s * 24; G = { u, s, ox: snap(W * .5 + (W * .5 - u * 8) / 2), oy: snap((H - u * 8) / 2 + u * .17), cy: 0, w: 100, slots: [[0, 0], [0, 0], [0, 0]] }; return; }
+  if (side) {
+    const s = fit(clamp(Math.min((H - 12) / 8.55, (W - 400) / 8), 16, 90)), u = s * 24, ox = snap((W - u * 8) / 2);
     G = { u, s, ox, oy: snap((H - u * 8) / 2 + u * .17), cy: 0 }; document.body.style.setProperty('--col', ox - 6 + 'px');
-    const l = $('quit').getBoundingClientRect().left, r = $('snd').getBoundingClientRect().right, w = Math.min(150, (ox - l - 28) / 2), y = $('hud').getBoundingClientRect().bottom + 9;
-    G.slots = [[l, y], [l + w + 10, y], [Math.max(r - w, ox + u * 8 + 14), y]]; G.w = w; return;
+    const l = rect('quit').left + 3, r = rect('snd').right - 3, room = ox - l - 14, y = rect('hud').bottom + 9, tall = H - y >= CARD * 2 + 160, w = Math.min(150, tall ? room : (room - 10) / 2);
+    G.slots = [[l, y], tall ? [l, y + CARD + 10] : [l + w + 10, y], [Math.max(r - w, ox + u * 8 + 14), y]]; G.w = w; G.low = Math.max(G.slots[0][1], G.slots[1][1]) + CARD; document.body.style.setProperty('--room', H - y - CARD - 14 + 'px'); return;
   }
-  const end = play ? $('pad').getBoundingClientRect().top - 4 : $('sheet').getBoundingClientRect().top - 18, cards = play ? CARD + 16 : 10, room = end - top - cards;
+  const end = play ? rect('pad').top - 4 : rect('sheet').top - 18, cards = play ? CARD + 16 : 10, room = end - top - cards;
   const s = fit(clamp(room / 8.5, play ? 20 : 30, Math.min((W - 8) / 8, 74))), u = s * 24, w = Math.min(150, (W - 40) / 3), left = (W - w * 3 - 20) / 2;
   G = { u, s, ox: snap((W - u * 8) / 2), oy: snap(top + cards + Math.max(0, (room - u * 8.5) / 2) + u * .3), cy: top, w, slots: [0, 1, 2].map(i => [left + i * (w + 10), top + 7]) };
 }
-for (const t of ['resize', 'orientationchange']) addEventListener(t, () => { size(); setTimeout(size, 250); });
+for (const t of ['resize', 'orientationchange']) addEventListener(t, () => { size(); setTimeout(size, 250); setTimeout(size, 700); });
+touch.addEventListener?.('change', size);
 const puff = (a, b, n, c, v = 2, r = 4, l = .7, up = 0) => { if (fx.length < 320) for (let i = 0; i < n; i++) { const t = Math.random() * 6.3, q = Math.random() * v; fx.push({ x: a, y: b, vx: Math.cos(t) * q, vy: Math.sin(t) * q - up, l: l * (.5 + Math.random() * .6), r: r * (.6 + Math.random() * .8), c: c[i % c.length] }); } };
 const at = c => [(c & 7) + .5, (c >> 3) + .35];
 function chips(c, w) { const [a, b] = at(c), on = S.cells[c]; puff(a, b, 5, w === '洗' ? ['#fff', '#bfe9fa'] : w === '拍火' ? ['#ddd', '#ff8b1f'] : on === 'k' ? ['#7cc05a', '#cdeb9a'] : on === 't' ? ['#e4402f', '#ff8d76'] : ['#ef8193', '#fff0ea'], 3, 3, .4, 1); Sound.fx(w === '洗' ? 'wash' : w === '拍火' ? 'pat' : 'chop'); }
@@ -204,8 +228,9 @@ function react() {
     if (k === 'chop' || k === 'wash' || k === 'pat') { anim[i].work = 1; anim[i].tool = k === 'chop' ? '切' : k === 'wash' ? '洗' : '拍'; if (!(guest() && i === 1)) chips(c, k === 'chop' ? '切' : k === 'wash' ? '洗' : '拍火'); continue; }
     if (k === 'no') { if (owns(i)) Sound.fx('no'); continue; }
     Sound.fx(k);
-    if (c >= 0 && ['put', 'plate', 'done', 'cooked', 'sizzle'].includes(k)) pop[c] = 1;
+    if (c >= 0 && ['put', 'plate', 'pot', 'done', 'cooked', 'sizzle'].includes(k)) pop[c] = 1;
     if (k === 'done') puff(a, b, 8, ['#fff', '#ffe066'], 3, 3, .5);
+    if (k === 'nopot' && owns(i)) word('先放鍋子！', a, b + .2, '#ffd84a', 1.6);
     if (k === 'cooked') word('好了！', a, b - .5, '#fff');
     if (k === 'smoke') word('要焦了！', a, b - .5, '#ffe066');
     if (k === 'fire') { word('失火啦！', a, b - .7, '#ffe066', 1.8); shake = calm ? 0 : 1; try { navigator.vibrate?.(150); } catch {} }
@@ -261,6 +286,10 @@ function draw(dt) {
     for (const i of S.pl[0].y < S.pl[1]?.y ? [0, 1] : [1, 0]) { const p = S.pl[i]; if (!p) continue; if (Math.floor(p.y) === r) Art.cook(i, p.x * 24, p.y * 24, p, clock, { me: inGame() && i === seat(), dizzy: dizzy[i] > 0, scared: burning, ...anim[i] }); }
   }
   over.forEach(f => f());
+  /* carrying something to cook with no pot waiting: show where the pots are */
+  const hand = inGame() && S.phase === 'play' ? S.pl[seat()].h : '', spots = [...Array(64).keys()];
+  if (Sim.COOK[hand] && !spots.some(c => S.cells[c] === 'o' && Sim.tile(S.lv, c) === 'S')) { const c = S.pots > 0 ? spots.find(c => Sim.tile(S.lv, c) === 'G') : spots.find(c => S.cells[c] === 'o'); if (c >= 0) Art.point((c & 7) * 24 + 12, (c >> 3) * 24 - 4, clock); }
+  if (hand[0] === 'o' && hand[1] !== 'x' && !Object.values(S.cells).includes(hand)) for (const c of spots) if (Sim.tile(S.lv, c) === 'S' && !S.cells[c]) { Art.point((c & 7) * 24 + 12, (c >> 3) * 24 - 4, clock); break; }
   if (burning) { k.globalAlpha = .1 + Math.sin(clock * 19) * .04; Art.R(k, 0, -4, 192, 196, '#ff8a1f'); k.globalAlpha = 1; }
   fx = fx.filter(f => (f.l -= dt) > 0);
   for (const f of fx) { f.x += f.vx * dt; f.y += f.vy * dt; if (f.t) continue; const q = Math.max(1, Math.round(f.r * (f.fog ? 1.2 - f.l * .4 : Math.min(1, f.l * 3)) / 2)), a = Math.round(f.x * 24), b = Math.round(f.y * 24); k.globalAlpha = f.fog ? Math.min(.75, f.l * 2) : 1; Art.R(k, a - q, b - q, q * 2, q * 2, f.c); if (f.fog && q > 2) { Art.R(k, a - q - 1, b - q + 1, q * 2 + 2, q * 2 - 2, f.c); } } k.globalAlpha = 1;
@@ -278,29 +307,36 @@ function say(t, a, b, s, c) { x.font = font(s); x.textAlign = 'center'; x.fillSt
 
 /* ---------- interface ---------- */
 let key = ''; const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), set = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; };
-const PART = { K: '黃瓜（切）', T: '番茄（切）', M: '肉（切、煎）', N: '麵（煮）', B: '刈包' };
+const APPLE = /iPhone|iPad/.test(navigator.userAgent);
+/* Android can go full screen and stay sideways; iPhones only do so from the home screen */
+const goFull = () => { if (!WEB || APPLE || !touch.matches || document.fullscreenElement) return; root.requestFullscreen?.({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); };
+const SIGN = { 上菜: 'up', 丟掉: 'bin', 切: 'knife', 洗: 'soap', 拍火: 'drop' }, label = (id, t) => { const b = $(id).lastElementChild; if (b.textContent === t && b.previousElementSibling.style.backgroundImage) return; b.textContent = t; b.previousElementSibling.style.backgroundImage = `url(${Art.mark(SIGN[t] || 'hand')})`; };
+$('kf').firstElementChild.style.backgroundImage = `url(${Art.mark('gas')})`; $('ks').firstElementChild.style.backgroundImage = `url(${Art.mark('horn')})`;
+const PART = { K: '黃瓜（切）', T: '番茄（切）', M: '肉（切、炒）', N: '麵（煮）', B: '刈包' };
 function blame() {
   if (S.solo) { const s = S.st[0]; return `這次沒有隊友可以怪${s.burn ? `，火也是你煮出來的，共 ${num(s.burn)} 次` : s.gas ? `，廚房裡那 ${num(s.gas)} 個屁也都是你放的` : ''}。`; }
   const q = S.st.map(s => s.burn * 4 + s.bin * 2 + s.gas * .12 - s.chop * .04 - s.serve), i = q[0] >= q[1] ? 0 : 1, s = S.st[i];
   return `兇手是${NAME[i]}：${s.burn ? `煮到失火 ${num(s.burn)} 次` : s.bin ? `丟掉食物 ${num(s.bin)} 次` : s.gas ? `在廚房放了 ${num(s.gas)} 個屁` : '太安靜了，一定有鬼'}。`;
 }
 function ui() {
-  const inG = inGame(), ph = S.phase, k = [mode, ph, S.lv, easy, S.easy, host, pick, err, note, code, S.ep * (ph === 'ready')].join(); if (k === key) return; key = k;
-  const play = inG && (ph === 'play' || ph === 'count'); $('title').hidden = mode !== 'menu' && mode !== 'code'; $('hud').hidden = !inG || ph === 'ready' || ph === 'sync'; $('pad').hidden = !play; $('stick').hidden = !play; $('ks').hidden = !net(); $('kf').classList.toggle('wide', !net());
+  const inG = inGame(), ph = S.phase, late = (ph === 'dead' || ph === 'win') && S.pt < 1.7, k = [late, wide(), mode, ph, S.lv, easy, S.easy, host, pick, err, note, code, S.ep * (ph === 'ready')].join(); if (k === key) return; key = k;
+  const play = inG && (ph === 'play' || ph === 'count' || late); $('title').hidden = mode !== 'menu' && (mode !== 'code' || wide()); $('hud').hidden = !inG || ph === 'ready' || ph === 'sync'; $('pad').hidden = !play; $('stick').hidden = !play; $('ks').hidden = !net(); $('kf').classList.toggle('wide', !net());
   const sh = $('sheet'); sh.hidden = play; let h = '';
-  if (mode === 'menu') h = `<button class="go" data-a="net" ${WEB ? '' : 'disabled style="opacity:.5"'}>兩支手機連線玩</button><button data-a="solo">一個人玩</button>${WEB ? '' : '<p class="s">這裡是試玩版，只能一個人玩。兩支手機連線要用網站版。</p>'}`;
-  else if (mode === 'code') { const inv = code.length === 5; h = `<h2>${inv ? '加入房間' : '兩支手機連線'}</h2>${err ? `<p role="alert">${esc(err)}</p>` : ''}${inv ? '' : '<button class="go" data-a="create">開新房間</button><label for="code">或輸入對方的房號</label>'}<div class="two"><input id="code" aria-label="房號" value="${esc(code)}" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"><button data-a="join" ${inv ? 'class="go"' : ''}>加入</button></div>${inv ? '<button data-a="create">改開新房間</button>' : ''}<button data-a="menu">返回</button>`; }
+  if (mode === 'menu') h = `<div class="two"><button class="go" data-a="net" ${WEB ? '' : 'disabled style="opacity:.5"'}>兩支手機連線玩</button><button data-a="solo">一個人玩</button></div>${WEB ? (APPLE && !navigator.standalone ? '<p class="s">想要全螢幕：按瀏覽器的分享，再選「加入主畫面」，從主畫面打開。</p>' : '') : '<p class="s">這裡是試玩版，只能一個人玩。兩支手機連線要用網站版。</p>'}`;
+  else if (mode === 'code') { const full = code.length === 5; h = `<div class="col"><h2>${full ? '加入房間' : '兩支手機連線'}</h2>${err ? `<p role="alert">${esc(err)}</p>` : ''}<button data-a="create" class="${full ? '' : 'go'}">${full ? '改開新房間' : '開新房間'}</button><p class="s">或輸入對方的房號：</p><div id="code" aria-label="房號 ${esc(code)}">${[0, 1, 2, 3, 4].map(i => `<b>${esc(code[i] || '')}</b>`).join('')}</div><div class="two"><button data-a="menu">返回</button><button data-a="join" ${full ? 'class="go"' : 'disabled style="opacity:.5"'}>加入</button></div></div><div class="col"><div id="abc">${[...ABC].map(c => `<button data-a="key" data-k="${c}">${c}</button>`).join('')}<button data-a="key" data-k="" aria-label="刪除">←</button></div></div>`; }
   else if (mode === 'wait') h = `<h2>房號 ${esc(code)}</h2><p>${note ? esc(note) : '等對方進來。把連結傳給對方，或請對方輸入這個房號，誰先到都可以。'}</p><p class="s">可以切去 LINE 傳連結，傳完記得回到這個畫面。</p><button class="go" data-a="copy">複製邀請連結</button><button data-a="menu">返回</button>`;
   else if (ph === 'sync') h = '<h2>進廚房中…</h2>';
-  else if (ph === 'ready') { const L = LV[S.lv]; h = `<div class="col"><h2>${net() ? `你是${NAME[seat()]}` : '選一間廚房'}</h2><div id="lv">${LV.map((l, i) => `<button data-a="pick" data-v="${i}" aria-pressed="${i === S.lv}">${l.n}<small>${done[i] ? '♥'.repeat(int(done[i], 1, 3)) + ' 過關' : '還沒過'}</small></button>`).join('')}</div><p class="s">${S.solo && L.tip1 || L.tip}<span class="por">手機轉橫，廚房會更大。</span></p></div><div class="col"><div class="menu">${[...new Set(L.r)].map(r => `<div><img alt="" src="${Art.icon('p' + r)}"><span>${Sim.RECIPES[r]}：${[...r].map(c => PART[c]).join('＋')}</span></div>`).join('')}</div><div class="two"><button data-a="menu">${net() ? '離開連線' : '返回'}</button><button data-a="easy" data-v="${S.easy ? 0 : 1}">客人：${S.easy ? '佛系' : '暴躁'}</button></div><button class="go" data-a="start" data-v="${S.lv}">開店</button></div>`; }
+  else if (ph === 'ready') { const L = LV[S.lv]; h = `<div class="col"><h2>${net() ? `你是${NAME[seat()]}` : '選一間廚房'}</h2><div id="lv">${LV.map((l, i) => `<button data-a="pick" data-v="${i}" aria-pressed="${i === S.lv}">${l.n}<small>${done[i] ? '♥'.repeat(int(done[i], 1, 3)) + ' 過關' : '還沒過'}</small></button>`).join('')}</div><p class="s">${S.solo && L.tip1 || L.tip}</p><div class="two"><button data-a="menu">${net() ? '離開連線' : '返回'}</button><button data-a="easy" data-v="${S.easy ? 0 : 1}">客人：${S.easy ? '佛系' : '暴躁'}</button></div></div><div class="col"><div class="menu">${[...new Set(L.r)].map(r => `<div><img alt="" src="${Art.icon('p' + r)}"><span>${Sim.RECIPES[r]}：${[...r].map(c => PART[c]).join('＋')}</span></div>`).join('')}</div><button class="go" data-a="start" data-v="${S.lv}">開店</button></div>`; }
   else { const w = ph === 'win', rows = [['切菜', 'chop', '刀'], ['上菜', 'serve', '盤'], ['煮到失火', 'burn', '次'], ['丟掉食物', 'bin', '次'], ['放屁', 'gas', '個']];
     h = `<div class="col"><h2>${w ? '打烊，賺到了！' : '客人翻桌，倒店了'}</h2><p>${w ? `${LV[S.lv].goal} 位客人都吃到了，剩 ${S.hp} 顆心。` : `上了 ${num(S.served)} 道菜，還差 ${num(LV[S.lv].goal - S.served)} 道。`}${w ? '' : blame()}</p>${w ? `<p class="s">${S.solo ? '' : '硬要怪一個人的話，'}${blame()}</p>` : ''}</div><div class="col"><table>${S.solo ? '' : `<tr><td></td><th>${NAME[0]}</th><th>${NAME[1]}</th></tr>`}${rows.map(([t, f, z]) => `<tr><td>${t}</td>${S.st.slice(0, S.pl.length).map(s => `<td>${num(s[f])} ${z}</td>`).join('')}</tr>`).join('')}</table>${w && S.lv < 5 ? `<button class="go" data-a="start" data-v="${S.lv + 1}">下一間：${LV[S.lv + 1].n}</button><button data-a="start" data-v="${S.lv}">再玩一次</button>` : `<button class="go" data-a="start" data-v="${S.lv}">再來一次</button>`}<button data-a="lobby">選關</button></div>`; }
   sh.classList.toggle('one', !h.includes('class="col"')); sh.innerHTML = h; sh.scrollTop = 0; place();
 }
+const type = c => { code = c ? clean(code + c) : code.slice(0, -1); err = ''; ui(); };
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; Sound.wake(); const a = b.dataset.a, v = +b.dataset.v || 0;
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; Sound.wake(); const a = b.dataset.a; if (['net', 'solo', 'join', 'create', 'start'].includes(a)) goFull(); const v = +b.dataset.v || 0;
   if (a === 'net') { err = ''; mode = 'code'; }
   else if (a === 'create' || a === 'join') return void join(a === 'create');
+  else if (a === 'key') { type(b.dataset.k); return; }
   else if (a === 'copy') { const u = location.origin + location.pathname + '?openExternalBrowser=1#' + code; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { b.textContent = '已複製，貼給對方吧'; }, () => { b.textContent = '複製失敗，請直接告訴對方房號'; }); return; }
   else if (a === 'solo') { mode = 'solo'; S = Sim.fresh(pick, easy, true); }
   else if (a === 'menu') { if (ready) put({ rd: null, g: null }); hangUp(); store.set('room', null); setHash(''); code = err = note = ''; mode = 'menu'; demo(); }
@@ -318,12 +354,12 @@ Sound.mood = () => ({ on: inGame() && S.phase === 'play', hot: inGame() && S.pha
 const st = { x: 0, y: 0, id: null, ox: 0, oy: 0 }, base = $('base'), knob = base.firstElementChild, REACH = 46;
 base.style.backgroundImage = `url(${Art.stick(0)})`; knob.style.backgroundImage = `url(${Art.stick(1)})`;
 const stickTo = e => {
-  let a = e.clientX - st.ox, b = e.clientY - st.oy, z = Math.hypot(a, b);
+  const [px, py] = spot(e); let a = px - st.ox, b = py - st.oy, z = Math.hypot(a, b);
   if (z > REACH * 1.5) { const k = 1 - REACH * 1.5 / z; st.ox += a * k; st.oy += b * k; a *= 1 - k; b *= 1 - k; z = REACH * 1.5; }
   const on = z > 9, k = Math.min(1, REACH / (z || 1)); st.x = on ? a / z : 0; st.y = on ? b / z : 0;
-  base.style.left = st.ox + 'px'; base.style.top = st.oy + 'px'; knob.style.transform = `translate(${a * k}px,${b * k}px)`;
+  const edge = wide() ? Math.max(66, G.ox - 74) : W; base.style.left = Math.min(st.ox, edge) + 'px'; base.style.top = Math.max(Math.min(st.oy, H - 66), Math.min(wide() ? G.low + 68 : 0, H - 66)) + 'px'; knob.style.transform = `translate(${a * k}px,${b * k}px)`;
 };
-$('stick').addEventListener('pointerdown', e => { e.preventDefault(); if (st.id !== null) return; Sound.wake(); st.id = e.pointerId; $('stick').setPointerCapture(e.pointerId); st.ox = e.clientX; st.oy = e.clientY; base.classList.add('on'); stickTo(e); });
+$('stick').addEventListener('pointerdown', e => { e.preventDefault(); if (st.id !== null) return; Sound.wake(); st.id = e.pointerId; $('stick').setPointerCapture(e.pointerId); [st.ox, st.oy] = spot(e); base.classList.add('on'); stickTo(e); });
 $('stick').addEventListener('pointermove', e => { if (e.pointerId === st.id) stickTo(e); });
 const letGo = e => { if (e && e.pointerId !== st.id) return; st.id = null; st.x = st.y = 0; base.classList.remove('on'); knob.style.transform = base.style.left = base.style.top = ''; };
 for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) $('stick').addEventListener(t, letGo);
@@ -336,7 +372,7 @@ for (const id of ['pad', 'stick']) for (const t of ['touchstart', 'touchmove', '
 document.addEventListener('touchmove', e => { if (!e.target.closest?.('.sheet')) e.preventDefault(); }, { passive: false }); document.addEventListener('gesturestart', e => e.preventDefault());
 /* keyboard: WASD or arrows to walk; F or J take, G or K work, R or L fart */
 const down = new Set(), KEY = { KeyF: 'g', KeyG: 'a', KeyR: 'f', KeyJ: 'g', KeyK: 'a', KeyL: 'f' }, DIR = [['KeyA', 'KeyD', 'KeyW', 'KeyS'], ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']];
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') { if (e.key === 'Enter') join(false); return; } if (e.metaKey || e.ctrlKey) return; down.add(e.code); if (!playing()) return; if (e.code.startsWith('Arrow')) e.preventDefault(); const k = KEY[e.code]; if (k && (!e.repeat || k === 'a')) press(k); });
+addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey) return; if (mode === 'code') { if (e.key === 'Enter' && code.length === 5 && e.target.tagName !== 'BUTTON') join(); else if (e.key === 'Backspace') type(''); else if (e.key.length === 1 && ABC.includes(e.key.toUpperCase())) type(e.key); return; } down.add(e.code); if (!playing()) return; if (e.code.startsWith('Arrow')) e.preventDefault(); const k = KEY[e.code]; if (k && (!e.repeat || k === 'a')) press(k); });
 addEventListener('keyup', e => down.delete(e.code)); addEventListener('blur', () => { down.clear(); letGo(); stopHold(); });
 function input(i) {
   let a = 0, b = 0; for (const j of [0, 1]) { const d = DIR[j].map(k => down.has(k) ? 1 : 0); a += d[1] - d[0]; b += d[3] - d[2]; }
@@ -346,7 +382,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { Sou
 
 /* ---------- the scene behind the menu ---------- */
 let goals = [];
-function demo() { S = Sim.fresh(1, false); S.cells = { 27: 'pNT', 28: 'T', 35: 'pK', 36: 'N', 8: 'K', 49: 'N' }; S.pl[0].h = 'pKT'; S.pl[1].h = 'n'; goals = [null, null]; }
+function demo() { S = Sim.fresh(1, false); S.cells = { 27: 'pNT', 28: 'T', 35: 'pK', 36: 'T', 8: 'K', 57: 'on', 58: 'oN', 61: 'o' }; S.pots = 0; S.pr = { 57: .5 }; S.pl[0].h = 'pKT'; S.pl[1].h = 'n'; goals = [null, null]; }
 function wander(dt) {
   S.pl.forEach((p, i) => { let g = goals[i]; if (!g || Math.hypot(g.x - p.x, g.y - p.y) < .2 || (g.l -= dt) < 0) { const f = [...Array(64).keys()].filter(c => Sim.tile(S.lv, c) === '.'), c = f[Math.floor(Math.random() * f.length)]; g = goals[i] = { x: (c & 7) + .5, y: (c >> 3) + .5, l: 2.5 }; if (Math.random() < .4) { S.fa[i]++; Sim.shove(p, p.dx * 8, p.dy * 8); } } Sim.walk(S.lv, p, (g.x - p.x) * 2, (g.y - p.y) * 2, dt, S.pl[1 - i]); });
 }
@@ -359,14 +395,14 @@ function tick(now) {
     if (mode === 'menu' || mode === 'code') { wander(DT); continue; }
     if (!inGame()) continue;
     if (S.phase === 'play') for (const i of S.pl.keys()) if (owns(i)) Sim.walk(S.lv, S.pl[i], ...input(i), DT, S.pl[1 - i]);
-    if (!guest()) { const ep = S.ep; Sim.step(S, DT); if (S.ep !== ep) far = null; /* a swap makes the last reported spot stale */ } else if (S.phase === 'play' || S.phase === 'count') { S.pt += DT; if (S.phase === 'play') { S.swapAt -= DT; for (const o of S.orders) o.t = Math.max(.01, o.t - DT); } } } }
+    if (!guest()) { const ep = S.ep; Sim.step(S, DT); if (S.ep !== ep) far = null; /* a swap makes the last reported spot stale */ } else if (S.phase !== 'ready' && S.phase !== 'sync') { S.pt += DT; if (S.phase === 'play') { S.swapAt -= DT; for (const o of S.orders) o.t = Math.max(.01, o.t - DT); } } } }
   if (net() && far) { const p = S.pl[1 - seat()], k = Math.min(1, dt * 16); if (Math.hypot(far.x - p.x, far.y - p.y) > 2.5) Object.assign(p, far); else { p.x += (far.x - p.x) * k; p.y += (far.y - p.y) * k; } }
   if (net()) { const gap = S.phase === 'play' || S.phase === 'count' ? 50 : 250; if (now - sentAt > gap) { if (host) { sentAt = now; put({ g: pack() }); } else if (S.phase !== 'sync') where(); } }
   react(); draw(dt); ui();
   if (inGame()) {
     const c = S.phase === 'play' ? Sim.target(S.lv, S.pl[seat()]) : -1, g = Sim.plan(S, seat(), c)?.[0], w = Sim.work(S, c);
-    set('kg', g || '拿'); $('kg').classList.toggle('off', !g); set('kw', w || '切'); $('kw').classList.toggle('off', !w);
-    set('name', `${LV[S.lv].n}　${num(S.served)}/${LV[S.lv].goal}`); set('hp', '♥'.repeat(S.hp) + '♡'.repeat(3 - S.hp));
+    label('kg', g || '拿'); $('kg').classList.toggle('off', !g); label('kw', w || '切'); $('kw').classList.toggle('off', !w);
+    set('name', `${num(S.served)}/${LV[S.lv].goal} 道`); set('hp', '♥'.repeat(S.hp) + '♡'.repeat(3 - S.hp));
   }
   set('msg', !inGame() ? '' : paused ? '等對方回來…' : S.phase === 'count' ? String(Math.max(1, 3 - Math.floor(S.pt / .8))) : S.phase === 'play' && S.t < 1.3 ? '開店！' : '');
   requestAnimationFrame(tick);
