@@ -83,7 +83,7 @@ table{border-collapse:collapse;width:calc(100% - 6px);background:var(--deep)}td,
 <div id="pad" hidden><div id="keys"><button id="kf"><i></i><span>放屁</span></button><button id="ks"><i></i><span>喊</span></button><button id="kw" class="big"><i></i><span>切</span></button><button id="kg" class="big"><i></i><span>拿</span></button></div></div>
 <div id="title"><h1>廚房都你害的</h1><p>一起煮飯，一起翻臉</p></div>
 <div id="sheet" class="sheet"></div>
-<script src="sim.js?v=12"></script><script src="sound.js?v=12"></script><script src="art.js?v=12"></script>
+<script src="sim.js?v=13"></script><script src="sound.js?v=13"></script><script src="art.js?v=13"></script>
 <script>
 {
 const $ = i => document.getElementById(i), { clamp, LV, COLS, ROWS } = Sim, CELLS = COLS * ROWS, num = (v, d = 0) => Number.isFinite(v) ? v : d, int = (v, a, b) => clamp(Math.trunc(num(v)), a, b);
@@ -120,7 +120,7 @@ async function join(create) {
   if (create === true) code = Array.from(crypto.getRandomValues(new Uint8Array(5)), v => ABC[v % ABC.length]).join(''); 
   if (code.length < 5) { err = '房號是 5 個字。'; return ui(); }
   const w = store.get('who', null); my = w?.code === code ? int(w.v, -1, 1) : -1; cast = [-1, -1]; mode = 'wait'; S = Sim.fresh(pick); ui();
-  try { await (lib ??= script('vendor/peerjs.min.js').then(() => script('net.js?v=4'))); } catch { lib = null; err = ERR.lib; mode = 'code'; return ui(); }
+  try { await (lib ??= script('vendor/peerjs.min.js').then(() => script('net.js?v=5'))); } catch { lib = null; err = ERR.lib; mode = 'code'; return ui(); }
   if (mode !== 'wait') return;
   hangUp(); setHash(code); store.set('room', { code, tab: TAB, t: Date.now() }); online = true; cmds = []; ready = Date.now();
   const r = room = KitNet.open({ code, onStatus: k => { if (room === r) { note = NOTE[k] || ''; ui(); } }, onError: e => { if (room !== r) return; hangUp(); store.set('room', null); err = ERR[e] || ERR.network; mode = 'code'; ui(); } });
@@ -157,7 +157,7 @@ function fromGuest(p) {
 const PH = ['ready', 'count', 'play', 'dead', 'win'], r2 = v => Math.round(v * 100) / 100;
 function pack() {
   const s = S, m = (o, f) => Object.entries(o).map(([k, v]) => [+k, f ? r2(v) : v]);
-  return { q: ++seq, w: cast, sc: [s.score, s.combo, ...s.sum], pi: Object.entries(s.pile).map(([k, v]) => [+k, v]), fl: s.fly.map(f => [f.h, r2(f.x), r2(f.y), r2(f.tx), r2(f.ty), r2(f.t), r2(f.len)]), ra: s.rats.map(r => [r.id, r2(r.x), r2(r.y), r.dx, r.h, r.a]), p: PH.indexOf(s.phase), l: s.lv, v: [s.hp, r2(s.t), r2(s.pt), s.served, s.clean, s.dirty, r2(s.swapAt), s.ep, s.evn, s.tries, s.pots], ce: m(s.cells), pr: m(s.pr, 1), fi: m(s.fire, 1),
+  return { q: ++seq, w: cast, sc: [s.score, s.combo, ...s.sum], pi: Object.entries(s.pile).map(([k, v]) => [+k, v]), fl: s.fly.map(f => [f.id, f.roll, f.h, r2(f.x), r2(f.y), r2(f.tx), r2(f.ty), r2(f.t), r2(f.len)]), ra: s.rats.map(r => [r.id, r2(r.x), r2(r.y), r.dx, r.h, r.a]), p: PH.indexOf(s.phase), l: s.lv, v: [s.hp, r2(s.t), r2(s.pt), s.served, s.clean, s.dirty, r2(s.swapAt), s.ep, s.evn, s.tries, s.pots], ce: m(s.cells), pr: m(s.pr, 1), fi: m(s.fire, 1),
     or: s.orders.map(o => [o.id, o.r, r2(o.t), o.max]), ev: s.ev, h: s.pl.map(p => p.h), a: [r2(s.pl[0].x), r2(s.pl[0].y), r2(s.pl[0].dx), r2(s.pl[0].dy), s.pl[0].mv], b: [r2(s.pl[1].x), r2(s.pl[1].y)], fa: s.fa, sy: s.say, sn: s.sn, st: s.st.map(o => [o.chop, o.serve, o.burn, o.bin, o.gas]) };
 }
 /* guest side: everything read from the other phone is checked before use */
@@ -167,7 +167,7 @@ function fromHost(g) {
   const arr = a => Array.isArray(a) ? a.slice(0, CELLS) : [], food = v => /^([ktmncKTMNBd]|o[ncNMx]?|p[BKMNT]{0,3})$/.test(v) ? v : '', cell = f => Object.fromEntries(arr(g[f]).filter(e => Array.isArray(e) && e[0] >= 0 && e[0] < CELLS).map(e => [int(e[0], 0, CELLS - 1), f === 'ce' ? food(e[1]) : num(e[1])]));
   const v = i => num(g.v?.[i]), old = S, lv = int(g.l, 0, 5), two = (a, hi = 1e9) => [int(a?.[0], 0, hi), int(a?.[1], 0, hi)], a = i => num(g.a?.[i]);
   const n = { ...Sim.fresh(lv), phase: PH[g.p] || 'ready', hp: int(v(0), 0, 3), t: v(1), pt: v(2), served: v(3), clean: int(v(4), 0, 9), dirty: int(v(5), 0, 9), swapAt: v(6), ep: v(7), evn: v(8), tries: v(9), pots: int(v(10), 0, 9), cells: cell('ce'), pr: cell('pr'), fire: cell('fi'),
-    score: num(g.sc?.[0]), combo: num(g.sc?.[1]), sum: [2, 3, 4, 5].map(i => num(g.sc?.[i])), pile: Object.fromEntries(arr(g.pi).filter(e => Array.isArray(e) && e[0] >= 0 && e[0] < CELLS && /^[ktm]{1,4}$/.test(e[1])).map(e => [int(e[0], 0, CELLS - 1), e[1]])), fly: arr(g.fl).filter(Array.isArray).slice(0, 9).map(f => ({ h: food(f[0]), x: num(f[1]), y: num(f[2]), tx: num(f[3]), ty: num(f[4]), t: num(f[5]), len: num(f[6], 1) || 1 })), rats: arr(g.ra).filter(Array.isArray).slice(0, 4).map(r => ({ id: num(r[0]), x: num(r[1]), y: num(r[2]), dx: num(r[3], 1) < 0 ? -1 : 1, h: food(r[4]), a: r[5] === 'eat' ? 'eat' : 'go' })),
+    score: num(g.sc?.[0]), combo: num(g.sc?.[1]), sum: [2, 3, 4, 5].map(i => num(g.sc?.[i])), pile: Object.fromEntries(arr(g.pi).filter(e => Array.isArray(e) && e[0] >= 0 && e[0] < CELLS && /^[ktm]{1,4}$/.test(e[1])).map(e => [int(e[0], 0, CELLS - 1), e[1]])), fly: arr(g.fl).filter(Array.isArray).slice(0, 9).map(f => ({ id: num(f[0]), roll: f[1] ? 1 : 0, h: food(f[2]), x: num(f[3]), y: num(f[4]), tx: num(f[5]), ty: num(f[6]), t: num(f[7]), len: num(f[8], 1) || 1 })), rats: arr(g.ra).filter(Array.isArray).slice(0, 4).map(r => ({ id: num(r[0]), x: num(r[1]), y: num(r[2]), dx: num(r[3], 1) < 0 ? -1 : 1, h: food(r[4]), a: r[5] === 'eat' ? 'eat' : 'go' })),
     orders: arr(g.or).filter(o => Array.isArray(o) && Object.hasOwn(Sim.RECIPES, o[1])).slice(0, 4).map(o => ({ id: num(o[0]), r: o[1], t: num(o[2]), max: num(o[3], 1) || 1 })), ev: arr(g.ev).filter(Array.isArray).map(e => [num(e[0]), String(e[1]), int(e[2], -1, 1), int(e[3], -1, CELLS - 1)]),
     fa: two(g.fa), say: two(g.sy, SHOUT.length - 1), sn: two(g.sn), st: [0, 1].map(i => { const q = arr(g.st?.[i]); return { chop: num(q[0]), serve: num(q[1]), burn: num(q[2]), bin: num(q[3]), gas: num(q[4]) }; }) };
   const jump = old.phase === 'sync' || n.ep !== old.ep || n.lv !== old.lv; n.pl = old.pl;
@@ -188,7 +188,7 @@ function act(k, v, who = 0) {
 }
 const playing = () => inGame() && S.phase === 'play' && !paused;
 function press(k, i = seat()) {
-  Sound.wake(); if (!playing()) return; const p = S.pl[i], c = Sim.target(S.lv, p);
+  Sound.wake(); if (!playing()) return; const p = S.pl[i], c = Sim.reach(S, i);
   if (k === 'f' && Sim.prey(S, p)) { if (guest()) { mine.h++; anim[1].work = 1; anim[1].tool = '打'; where(); } else Sim.whack(S, i); return; }
   if (k === 'f') { Sim.shove(p, p.dx * 9, p.dy * 9); if (guest()) { farts++; gas(1); where(); } else Sim.fart(S, i); return; }
   if (k === 'a' && !Sim.work(S, c)) { const to = Sim.aim(S, i); if (to === -1) return; if (guest()) { mine.o++; mine.to = to; where(); } else Sim.toss(S, i, to); return; }
@@ -309,12 +309,12 @@ function pressure(dt) {
 }
 function draw(dt) {
   clock += dt; shake = Math.max(0, shake - dt * 3); flash = Math.max(0, flash - dt * 2.5);
-  const tg = inGame() && S.phase === 'play' ? Sim.target(S.lv, S.pl[seat()]) : -1, over = [], burning = Object.keys(S.fire).length > 0;
+  const tg = inGame() && S.phase === 'play' ? Sim.reach(S, seat()) : -1, over = [], burning = Object.keys(S.fire).length > 0;
   for (const [i, q] of anim.entries()) { q.gas -= dt; q.joy -= dt; q.work = Math.max(0, q.work - dt * 7); const p = S.pl[i]; if (p?.mv && (q.step -= dt) < 0) { q.step = .16; fx.push({ x: p.x - p.dx * .3, y: p.y + .3, vx: -p.dx * .7, vy: -.3 - p.dy * .4, l: .35, r: 3, c: '#c9c2ea', fog: 1 }); } }
   k.clearRect(0, 0, low.width, low.height); k.save(); k.translate(PADX, PADY); Art.R(k, -5, -6, KW + 10, KH + 10, Art.INK); Art.R(k, -4, -5, KW + 8, KH + 8, '#ff4f8b'); Art.R(k, -2, -3, KW + 4, KH + 4, Art.INK); Art.floor(); if (LV[S.lv].rats) for (const h of [62, 50]) Art.hole((h % COLS) * 24 + 12, Math.floor(h / COLS) * 24 + 8);
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
-      const n = r * COLS + c, t = Sim.tile(S.lv, n); if (t === '.') continue; Art.station(S, t, c, r, clock, r === ROWS - 1 || !Sim.solid(S.lv, c, r + 1));
+      const n = r * COLS + c, t = Sim.tile(S.lv, n); if (t === '.') { if (S.cells[n]) { k.globalAlpha = .35; Art.R(k, c * 24 + 6, r * 24 + 17, 12, 3, Art.INK); k.globalAlpha = 1; Art.item(S.cells[n], c * 24 + 12, r * 24 + 12); if (tg === n) Art.frame(c * 24, r * 24); } continue; } Art.station(S, t, c, r, clock, r === ROWS - 1 || !Sim.solid(S.lv, c, r + 1));
       const a = c * 24 + 12, b = r * 24 + 6, wok = t === 'S' && S.pr[n] != null; if (pop[n] > 0) pop[n] -= dt * 4; for (const [j, v] of [...(S.pile[n] || '')].entries()) Art.item(v, a + (j % 2 ? 7 : -7), b - 7 - (j >> 1) * 5); Art.item(S.cells[n], a + (wok && Math.sin(clock * 26 + n) > .6 ? 1 : 0), b - Math.round(Math.sin(Math.max(0, pop[n] || 0) * Math.PI) * 5));
       if (wok && Math.random() < dt * 5) fx.push({ x: a / 24 + (Math.random() - .5) * .5, y: b / 24 - .1, vx: Math.sin(clock * 2) * .3, vy: -.9, l: .9, r: 4, c: '#ffffff', fog: 1 });
       if (S.fire[n] && Math.random() < dt * 14) fx.push({ x: a / 24 + (Math.random() - .5) * .6, y: b / 24 - .5, vx: (Math.random() - .5) * 1.5, vy: -2.2, l: .9, r: 2, c: Math.random() < .5 ? '#ffe14a' : '#ff8a1f' }); if (tg === n) Art.frame(c * 24, r * 24 - 4);
@@ -325,7 +325,6 @@ function draw(dt) {
     for (const i of S.pl[0].y < S.pl[1]?.y ? [0, 1] : [1, 0]) { const p = S.pl[i]; if (!p) continue; if (Math.floor(p.y) === r) Art.cook(cookOf(i), p.x * 24, p.y * 24, p, clock, { me: inGame() && i === seat(), dizzy: dizzy[i] > 0, scared: burning, ...anim[i] }); }
   }
   over.forEach(f => f());
-  for (const f of S.fly) { const q = f.t / f.len, a = (f.x + (f.tx - f.x) * q) * 24, b = (f.y + (f.ty - f.y) * q) * 24; k.globalAlpha = .3; Art.R(k, Math.round(a) - 4, Math.round(b) + 4, 8, 3, Art.INK); k.globalAlpha = 1; Art.item(f.h, a, b - 8 - Math.sin(q * Math.PI) * 26); }
   const goal = inGame() && tg >= -1 && !(tg >= 0 && Sim.work(S, tg)) ? Sim.aim(S, seat()) : -1; if (goal >= 0 && goal !== tg) { k.globalAlpha = .4 + Math.sin(clock * 8) * .2; Art.frame((goal % COLS) * 24, Math.floor(goal / COLS) * 24 - 4); k.globalAlpha = 1; }
   /* carrying something to cook with no pot waiting: show where the pots are */
   const hand = inGame() && S.phase === 'play' ? S.pl[seat()].h : '', spots = [...Array(CELLS).keys()];
@@ -338,12 +337,27 @@ function draw(dt) {
   k.restore();
   x.drawImage(bg, 0, 0, bg.width * BG, bg.height * BG); x.save(); x.scale(BG, BG); Art.signs(x, W / BG, H / BG, clock); Art.crowd(x, W / BG, H / BG * (wide() ? .8 : .86), clock); Art.bulbs(x, W / BG, Math.max(2, G.cy / BG - 3), clock); x.restore();
   const { u, s, ox, oy } = G, jx = Math.round(Math.sin(clock * 70) * shake * 2) * s, jy = Math.round(Math.cos(clock * 83) * shake * 2) * s; x.save(); x.translate(ox + jx, oy + jy); x.drawImage(low, -PADX * s, -PADY * s, low.width * s, low.height * s);
+  flights(dt, u, s);
   for (const f of fx) if (f.t) { x.globalAlpha = Math.min(1, f.l * 2.2); x.font = font(20); const q = x.measureText(f.t).width / 2 + 4; say(f.t, clamp(f.x * u, q, u * COLS - q), Math.max(18, f.y * u), 20, f.c); } x.globalAlpha = 1;
   for (const i of [0, 1]) { dizzy[i] = Math.max(0, dizzy[i] - dt); if ((bub[i] -= dt) > 0 && S.pl[i]) { const t = SHOUT[S.say[i]], p = S.pl[i]; x.font = font(17); const w = Math.ceil(x.measureText(t).width) + 18, a = clamp(p.x * u, w / 2, u * COLS - w / 2), b = p.y * u - u * 1.35; slab(a - w / 2, b - 16, w, 28, cookOf(i) ? '#b8f4ff' : '#ffc4d0'); x.fillStyle = Art.INK; x.fillRect(p.x * u - 6, b + 15, 12, 3); x.fillRect(p.x * u - 3, b + 18, 6, 4); x.textAlign = 'center'; x.fillText(t, a, b + 4); } }
   if (S.phase === 'play' && inGame() && LV[S.lv].swap && S.swapAt <= 3) { slab(u * COLS / 2 - 105, u * .25, 210, 40, Math.sin(clock * 14) > 0 ? '#fff' : '#ffd84a'); x.fillStyle = Art.INK; x.font = font(26); x.textAlign = 'center'; x.fillText(Math.ceil(S.swapAt) + (S.solo ? ' 秒後傳送！' : ' 秒後換班！'), u * COLS / 2, u * .25 + 29); }
   x.restore(); pressure(dt); customers(dt);
   for (let i = junk.length - 1; i >= 0; i--) { const j = junk[i]; j.vy += 900 * dt; j.x += j.vx * dt; j.y += j.vy * dt; j.a += j.w * dt; if (j.y > H + 80) { junk.splice(i, 1); continue; } const c = j.c === 'table' ? Art.table() : j.c === 'rat' ? Art.rat(0) : Art.food(j.c); x.save(); x.translate(j.x, j.y); x.rotate(Math.round(j.a * 4) / 4); x.drawImage(c, -c.width * 1.25, -c.height * 1.25, c.width * 2.5, c.height * 2.5); x.restore(); }
   if (flash > 0) { x.globalAlpha = flash * .6; x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.globalAlpha = 1; }
+}
+/* Thrown food is drawn at full resolution on this phone's own clock, so it glides evenly even when updates arrive in lumps. */
+const air = new Map();
+function flights(dt, u, s) {
+  for (const f of S.fly) if (!air.has(f.id)) air.set(f.id, { ...f });
+  for (const [id, f] of air) {
+    if (!paused) f.t += dt; if (f.t >= f.len) { if (!S.fly.some(e => e.id === id) || f.t > f.len + .4) { air.delete(id); continue; } }
+    const q = Math.min(1, f.t / f.len), [a, b] = Sim.glide(f, q), gone = Math.hypot(a - f.x, b - f.y), c = Art.food(f.h), w = c.width * s, h = c.height * s;
+    /* thrown: one high arc. rolled: a short hop, a smaller one, then along the ground */
+    const up = f.roll ? (q < .3 ? Math.sin(q / .3 * Math.PI) * .45 : q < .5 ? Math.sin((q - .3) / .2 * Math.PI) * .16 : 0) : Math.sin(q * Math.PI) * (.5 + Math.min(1, gone * .12));
+    x.globalAlpha = .3 - up * .12; x.fillStyle = Art.INK; x.beginPath(); x.ellipse(a * u, b * u + u * .22, u * .26, u * .1, 0, 0, 7); x.fill(); x.globalAlpha = 1;
+    x.save(); x.translate(a * u, (b - .12 - up) * u); x.rotate(gone * (f.tx < f.x ? -1 : 1) * (f.roll ? 2.6 : 1.6) * (1 - .15 * q)); x.drawImage(c, -w / 2, -h / 2, w, h); x.restore();
+    if (f.roll && q > .3 && q < .85 && Math.random() < dt * 18) fx.push({ x: a, y: b + .2, vx: 0, vy: -.3, l: .3, r: 2.5, c: '#c9c2ea', fog: 1 });
+  }
 }
 function say(t, a, b, s, c) { x.font = font(s); x.textAlign = 'center'; x.fillStyle = Art.INK; for (const p of [-2, 0, 2]) for (const q of [-2, 0, 2, 4]) x.fillText(t, a + p, b + q); x.fillStyle = c; x.fillText(t, a, b); }
 
@@ -445,7 +459,7 @@ function tick(now) {
   if (net()) { const gap = S.phase === 'play' || S.phase === 'count' ? 50 : 250; if (now - sentAt > gap) { if (host) { sentAt = now; put({ g: pack() }); } else if (S.phase !== 'sync') where(); } }
   react(); draw(dt); ui();
   if (inGame()) {
-    const c = S.phase === 'play' ? Sim.target(S.lv, S.pl[seat()]) : -1, g = Sim.plan(S, seat(), c)?.[0], w = Sim.work(S, c);
+    const c = S.phase === 'play' ? Sim.reach(S, seat()) : -1, g = Sim.plan(S, seat(), c)?.[0], w = Sim.work(S, c);
     label('kg', g || '拿'); $('kg').classList.toggle('off', !g); const to = w ? -1 : Sim.aim(S, seat()); label('kw', w || (to !== -1 ? '丟' : '切')); $('kw').classList.toggle('off', !w && to === -1);
     const z = Sim.stars(S), n = Sim.rank(S), sec = Math.ceil(Sim.left(S)), bar = $('bar'); set('name', n < 3 ? `${'★'.repeat(n + 1)} ${S.score}/${z[n]}` : `★★★ ${S.score}`); set('hp', '♥'.repeat(S.hp) + '♡'.repeat(3 - S.hp));
     set('clock', `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`); $('clock').classList.toggle('hot', sec <= 20); bar.classList.toggle('ok', n > 0); bar.children[0].style.width = Math.min(100, S.score / z[2] * 100) + '%'; for (const i of [0, 1]) bar.children[i + 1].style.left = z[i] / z[2] * 100 + '%';

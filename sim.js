@@ -83,6 +83,12 @@ function target(lv, p) {
   }
   return best;
 }
+/* what the hands would touch: the station in front, or with empty hands and nothing to take there, food lying on the floor close by */
+function reach(s, i) {
+  const p = s.pl[i], t = target(s.lv, p); if (p.h || (t >= 0 && (plan(s, i, t) || work(s, t)))) return t;
+  let best = t, near = .95; for (const k in s.cells) { const c = +k, d = Math.hypot(c % COLS + .5 - p.x, Math.floor(c / COLS) + .5 - p.y); if (d < near && tile(s.lv, c) === '.') { near = d; best = c; } }
+  return best;
+}
 /* ---------- hands ---------- */
 const isPlate = h => h?.[0] === 'p', isPot = h => h?.[0] === 'o', done = h => isPot(h) && READY.includes(h[1] || '?'), isReady = h => h?.length === 1 && READY.includes(h);
 function join(lv, plate, part) {
@@ -163,32 +169,38 @@ function fart(s, i) {
   for (let c = 0; c < COLS * ROWS; c++) if (tile(s.lv, c) === 'S' && s.pr[c] != null && !s.fire[c] && downwind(p, (c % COLS) + .5, Math.floor(c / COLS) + .5, 1.8)) { s.pr[c] += s.pr[c] < 1 ? .2 : .1; s.by[c] = i; event(s, 'whoosh', i, c); }
 }
 /* ---------- throwing ---------- */
-/* Where food in this hand would fly: a cell, -2 for the other cook, or -1 for nowhere. Raw food finds a board and noodles find a pot
-   whichever way the cook faces, so standing at a crate and throwing one after another works. The rest goes roughly forwards. */
+/* Food goes the way the cook is facing. A board, pot, plate or free-handed partner close to that line gets it;
+   otherwise it rolls along the floor until something stops it, and lies there to be picked up. aim() says where: a cell, -2 for the partner, -1 for nowhere. */
 const loose = h => h?.length === 1 && h !== 'd';
 function lands(s, i, c, h) {
   const t = tile(s.lv, c), on = s.cells[c]; if (s.fire[c]) return 0;
   if (CHOP[h] && t === 'C' && (!on || piles(s, c, h))) return 4;
   if (COOK[h] && on === 'o') return 4;
   if (isReady(h) && join(s.lv, on, h)) return 3;
-  return t === '#' && !on ? 1 : 0;
+  return (t === '#' || t === '.') && !on ? 1 : 0;
 }
 function aim(s, i) {
   const p = s.pl[i], h = p.h, o = s.pl[1 - i]; if (!loose(h) || s.phase !== 'play') return -1;
   let best = -1, top = -99; const see = (x, y) => { const dx = x - p.x, dy = y - p.y, d = Math.hypot(dx, dy) || .01; return [(dx * p.dx + dy * p.dy) / d, d]; };
   for (let c = 0; c < COLS * ROWS; c++) {
-    const w = lands(s, i, c, h); if (!w) continue; const [dot, d] = see(c % COLS + .5, Math.floor(c / COLS) + .5);
-    if (w < 4 && (dot < .8 || d < (w === 1 ? 2 : 1))) continue;
-    const v = w * 10 + dot * 2 - (w === 1 ? Math.abs(d - 4) : d) * .3 - (s.pile[c]?.length || 0) * .4 - (s.cells[c] && w === 4 && CHOP[h] ? .5 : 0); if (v > top) { top = v; best = c; }
+    const w = lands(s, i, c, h); if (w < 3) continue; const [dot, d] = see(c % COLS + .5, Math.floor(c / COLS) + .5);
+    if (dot < .9) continue; const v = dot * 20 - d * .3; if (v > top) { top = v; best = c; }
   }
-  if (o && !o.h) { const [dot, d] = see(o.x, o.y); if (dot > .85 && d > 1 && 25 + dot > top) best = -2; }
+  if (o && !o.h) { const [dot, d] = see(o.x, o.y); if (dot > .9 && d > .8 && dot * 20 - d * .3 > top) best = -2; }
+  if (best !== -1) return best;
+  for (let d = .3; d < 6; d += .1) {
+    const x = Math.floor(p.x + p.dx * d), y = Math.floor(p.y + p.dy * d); if (x < 0 || y < 0 || x >= COLS || y >= ROWS) break;
+    const c = y * COLS + x, wall = tile(s.lv, c) !== '.'; if (d > .8 && lands(s, i, c, h)) best = c; if (wall) break;
+  }
   return best;
 }
 function toss(s, i, to = aim(s, i)) {
   const p = s.pl[i]; if (s.phase !== 'play' || !loose(p.h) || to === -1 || (to === -2 ? !s.pl[1 - i] : !lands(s, i, to, p.h))) return;
   const o = s.pl[1 - i], x = to === -2 ? o.x : to % COLS + .5, y = to === -2 ? o.y : Math.floor(to / COLS) + .5;
-  s.fly.push({ h: p.h, x: p.x, y: p.y, tx: x, ty: y, t: 0, len: .22 + Math.hypot(x - p.x, y - p.y) * .05, to, i }); p.h = ''; event(s, 'toss', i, -1);
+  const roll = to >= 0 && lands(s, i, to, p.h) === 1 ? 1 : 0; s.fly.push({ id: ++s.rid, roll, h: p.h, x: p.x, y: p.y, tx: x, ty: y, t: 0, len: (roll ? .4 : .26) + Math.hypot(x - p.x, y - p.y) * (roll ? .11 : .055), to, i }); p.h = ''; event(s, 'toss', i, -1);
 }
+/* quick off the hand and easing to a stop */
+function glide(f, q) { q = Math.min(1, q); const e = f.roll ? 1 - (1 - q) ** 2.4 : 1 - (1 - q) ** 1.5; return [f.x + (f.tx - f.x) * e, f.y + (f.ty - f.y) * e]; }
 function land(s, f) {
   const o = s.pl[1 - f.i], h = f.h; let c = f.to;
   if (c === -2) { if (o && !o.h) { o.h = h; return event(s, 'catch', 1 - f.i, -1); } }
@@ -198,7 +210,7 @@ function land(s, f) {
     return event(s, 'land', f.i, c);
   }
   /* taken in the meantime: it drops on the nearest free counter */
-  c = -1; let near = 99; for (let n = 0; n < COLS * ROWS; n++) { const d = Math.hypot(n % COLS + .5 - f.tx, Math.floor(n / COLS) + .5 - f.ty); if (tile(s.lv, n) === '#' && !s.cells[n] && d < near) { near = d; c = n; } }
+  c = -1; let near = 99; for (let n = 0; n < COLS * ROWS; n++) { const d = Math.hypot(n % COLS + .5 - f.tx, Math.floor(n / COLS) + .5 - f.ty); if ('#.'.includes(tile(s.lv, n)) && !s.cells[n] && d < near) { near = d; c = n; } }
   if (c >= 0) { s.cells[c] = h; event(s, 'land', f.i, c); }
 }
 /* ---------- thieves ---------- */
@@ -254,6 +266,7 @@ function step(s, dt, rnd = Math.random) {
   s.next -= dt;
   if (s.t >= L.time) { s.phase = rank(s) ? 'win' : 'dead'; s.pt = 0; event(s, s.phase); return; }
   rats(s, dt, rnd);
+  for (const f of [...s.fly]) { const [x, y] = glide(f, f.t / f.len), r = s.rats.find(r => Math.hypot(r.x - x, r.y - y) < .6); if (r) chase(s, r, f.i); } /* a cucumber can bowl a rat over */
   for (const f of [...s.fly]) if ((f.t += dt) >= f.len) { s.fly.splice(s.fly.indexOf(f), 1); land(s, f); }
   for (const c in s.pile) if (!s.cells[c]) { s.cells[c] = s.pile[c][0]; s.pile[c] = s.pile[c].slice(1); if (!s.pile[c]) delete s.pile[c]; }
   if (s.orders.length < 3 && left(s) > 12 && (s.next <= 0 || !s.orders.length)) { order(s, rnd); s.next = L.gap * (s.solo ? 1.3 : 1) * (1 - .3 * s.t / L.time); /* the queue speeds up as the night goes on */ }
@@ -275,6 +288,6 @@ function step(s, dt, rnd = Math.random) {
     if (s.swapAt <= 0) { const [a, b = spawn(s.lv).sort((p, q) => Math.hypot(q.x - a.x, q.y - a.y) - Math.hypot(p.x - a.x, p.y - a.y))[0]] = s.pl; [a.x, b.x] = [b.x, a.x]; [a.y, b.y] = [b.y, a.y]; a.vx = a.vy = b.vx = b.vy = 0; s.ep++; s.swapAt = L.swap; event(s, 'swap'); }
   }
 }
-return { COLS, ROWS, LV, RECIPES, CHOP, COOK, clamp, tile, solid, fresh, start, walk, shove, downwind, target, plan, grab, work, act, fart, whack, prey, aim, toss, stars, left, rank, step, event, isPlate, isPot };
+return { COLS, ROWS, LV, RECIPES, CHOP, COOK, clamp, tile, solid, fresh, start, walk, shove, downwind, target, reach, glide, plan, grab, work, act, fart, whack, prey, aim, toss, stars, left, rank, step, event, isPlate, isPot };
 })();
 if (typeof module !== 'undefined') module.exports = Sim;

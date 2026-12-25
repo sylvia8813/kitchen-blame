@@ -9,7 +9,7 @@
    (through a relay when the network allows no direct path). */
 window.KitNet = {
   open({ code, onError, onStatus = () => {} }) {
-    const ID = 'kitchen-v4-' + code, GRACE = 120000, QUIET = 5000;
+    const ID = 'kitchen-v5-' + code, GRACE = 120000, QUIET = 5000;
     // window.KIT_PEER lets you point at your own PeerServer
     const opts = window.KIT_PEER || {};
     const rnd = () => Array.from(crypto.getRandomValues(new Uint32Array(2)), v => v.toString(36)).join('');
