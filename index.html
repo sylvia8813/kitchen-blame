@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>廚房都你害的</title>
+<meta name="claude:search" content="A two-player co-op cooking game for phones, in Traditional Chinese. A capybara and a duck run a chaotic night-market kitchen: chop, fry, plate and serve before impatient animal customers flip the table. Six levels with split kitchens, sudden position swaps, dirty dishes, fires and fart boosts, in the spirit of co-op kitchen party games. Play on two phones by room code, or solo by switching cooks.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+Marker+Gothic&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#3b1018;--paper:#fff6e0;--red:#d3222a;--deep:#8f1f2d;--jade:#1f8072;--gold:#ffb627;--duck:#1f6fc0;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--deep)}
+body{font:17px/1.5 "LXGW Marker Gothic","PingFang TC","Noto Sans TC",sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;position:fixed;inset:0}
+[hidden]{display:none!important}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+button{font:inherit;color:inherit;border:0;border-radius:14px;min-height:48px;padding:8px 14px;background:#fff;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--duck);outline-offset:2px}
+button:active{transform:translateY(2px)}
+#hud{position:absolute;top:calc(6px + var(--t));left:calc(10px + var(--l));right:calc(10px + var(--r));display:flex;gap:8px;align-items:center;color:#fff}
+#hud button{width:46px;min-height:44px;padding:0;background:#4a0d18;font-size:15px;flex:none}
+#mid{flex:1;background:#4a0d18;border-radius:14px;padding:4px 12px;display:flex;justify-content:space-between;align-items:center;min-height:44px;gap:8px;font-size:15px;line-height:1.2}
+#hp{color:#ff9aa8;white-space:nowrap;font-size:18px}
+#pad{position:absolute;left:0;right:0;bottom:0;padding:6px calc(10px + var(--r)) calc(10px + var(--b)) calc(10px + var(--l));display:flex;gap:10px;height:calc(178px + var(--b));touch-action:none;max-width:760px;margin:auto}
+#stick{flex:1;position:relative;touch-action:none;background:#4a0d1880;border-radius:26px;color:#ffd9c9;font-size:14px;text-align:center}
+#stick span{position:absolute;left:0;right:0;bottom:4px}
+#knob{position:absolute;left:50%;top:46%;width:104px;height:104px;margin:-52px;border-radius:50%;background:#ffffff1f;border:2px solid #ffffff40;pointer-events:none}
+#knob i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--paper);box-shadow:0 4px 0 #0005}
+#keys{flex:1.25;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1.7fr;gap:10px 8px}
+#keys button{touch-action:none;box-shadow:0 5px 0 #0004;border-radius:20px;font-size:17px;padding:2px}
+#keys button.on{transform:translateY(4px);box-shadow:0 1px 0 #0004}
+#keys .big{font-size:22px;line-height:1.1}
+#kw{background:var(--gold)}#kg{background:var(--paper)}#kf{background:#b7e36a}#ks{background:#ffc6b8}
+#keys .off{opacity:.55}
+.sheet{position:absolute;inset:auto 0 0;margin:auto;max-width:540px;max-height:100%;overflow:auto;touch-action:pan-y;background:var(--paper);border-radius:26px 26px 0 0;padding:18px 18px calc(18px + var(--b));display:grid;gap:11px}
+h1{margin:0;font-size:clamp(42px,14vw,72px);line-height:1.05;font-weight:400}h2{margin:0;font-size:30px;line-height:1.15;font-weight:400}p{margin:0}.s{font-size:15px;line-height:1.45}
+#title{position:absolute;top:calc(4vh + var(--t));left:16px;right:16px;text-align:center;color:#fff6e0;text-shadow:0 4px 0 #4a0d18}
+.go{background:var(--red);color:#fff;font-size:21px;min-height:58px;box-shadow:0 5px 0 #8a1219}
+input{font:inherit;font-size:22px;width:100%;min-height:48px;border:2px solid var(--ink);border-radius:14px;padding:4px 14px;background:#fff;color:var(--ink);text-transform:uppercase;user-select:text;-webkit-user-select:text}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#lv button{padding:6px 4px;font-size:15px;line-height:1.3}#lv small{display:block;font-size:13px}
+#lv [aria-pressed=true]{background:var(--jade);color:#fff}
+.menu{display:grid;gap:4px;background:#fff;border-radius:14px;padding:8px 12px;font-size:15px}
+.menu div{display:flex;align-items:center;gap:8px}.menu img{width:36px;height:36px;flex:none}
+table{border-collapse:collapse;width:100%;font-size:15px;background:#fff;border-radius:14px}td,th{padding:4px 12px;text-align:center;font-weight:400}td:first-child{text-align:left}th{color:var(--red)}th:last-child{color:var(--duck)}
+#msg{position:absolute;left:16px;right:16px;top:34%;text-align:center;color:#fff;font-size:38px;line-height:1.2;-webkit-text-stroke:7px #4a0d18;paint-order:stroke fill;pointer-events:none}
+@media(orientation:landscape) and (max-height:560px){#pad{max-width:none;pointer-events:none;height:auto;justify-content:space-between}#pad>*{pointer-events:auto;flex:none!important;width:24vw;height:170px}#title{top:6px}h1{font-size:36px}}
+@media(max-height:600px){.sheet{gap:8px;padding-top:12px}#pad{height:calc(158px + var(--b))}}
+</style></head><body>
+<canvas id="c" aria-label="夜市廚房"></canvas>
+<div id="hud" hidden><button id="quit" aria-label="回到選關">選關</button><div id="mid"><span id="name"></span><span id="hp"></span></div><button id="snd" aria-label="切換：有聲、只有音效、靜音">有聲</button></div>
+<div id="msg" role="status"></div>
+<div id="pad" hidden><div id="stick"><div id="knob"><i></i></div><span id="who"></span></div><div id="keys"><button id="kf">放屁</button><button id="ks">喊</button><button id="kw" class="big">切</button><button id="kg" class="big">拿</button></div></div>
+<div id="title"><h1>廚房都你害的</h1><p>一起煮飯，一起翻臉</p></div>
+<div id="sheet" class="sheet"></div>
+<script src="sim.js?v=1"></script><script src="sound.js?v=1"></script><script src="art.js?v=1"></script>
+<script>
+{
+const $ = i => document.getElementById(i), { clamp, LV } = Sim, num = (v, d = 0) => Number.isFinite(v) ? v : d, int = (v, a, b) => clamp(Math.trunc(num(v)), a, b);
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('kit.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('kit.' + k, JSON.stringify(v)); } catch {} } };
+const NAME = ['水豚', '鴨鴨'], SHOUT = ['都你害的！', '快點啦！', '給我給我！', '我來我來！', '失火啦！', '沒盤子了！', '客人要翻桌了！'];
+/* mode: menu, code, wait, net, solo. In solo one person plays both cooks and switches between them. */
+let mode = 'menu', S, pick = int(store.get('lv', 0), 0, 5), easy = store.get('easy', false) === true, done = store.get('done', {}), snd = int(store.get('snd', 0), 0, 2), paused = false, cur = 0;
+
+/* ---------- two phones: the first to arrive runs the kitchen, the other sends its moves ---------- */
+let room = null, me = null, mate = null, host = false, ready = 0, sentAt = 0, cn = 0, cmds = [], seen = 0, got = null, mateHid = false, heardAt = 0, online = true, far = null, lastQ = -1, seq = 0;
+const mine = { g: 0, a: 0, tg: -1 }; let farts = 0;
+const net = () => mode === 'net', guest = () => net() && !host, seat = () => net() ? (host ? 0 : 1) : cur, owns = i => net() ? i === seat() : true, inGame = () => net() || mode === 'solo';
+/* Inside a Claude artifact WebRTC is blocked, so that copy is single-player only. */
+const WEB = !window.claude?.use, ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', clean = v => String(v).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
+let note = '', code = WEB ? clean(location.hash.slice(1)) : '', err = '', lib = null;
+const ERR = { full: '這個廚房已經有兩個人了。', network: '這個瀏覽器無法連線，請改用 Safari 或 Chrome 打開。', lib: '連線元件載入失敗，請檢查網路再試一次。', moved: '已在另一個分頁繼續這個房間。' };
+const NOTE = { offline: '網路不太穩，正在重新連線…', blocked: '找到對方了，但兩邊的網路無法直接連線。請兩支手機連同一個 Wi-Fi，或一人開熱點給另一人用，會自動再試。' };
+const TAB = Math.random().toString(36).slice(2), setHash = h => { try { history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : '')); } catch {} };
+/* one tab per room: a newer tab takes over */
+addEventListener('storage', e => { if (e.key !== 'kit.room' || !room || !e.newValue) return; let v; try { v = JSON.parse(e.newValue); } catch { return; } if (v?.code === code && v.tab !== TAB) { hangUp(); mode = 'code'; err = ERR.moved; ui(); } });
+const script = src => new Promise((ok, no) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = no; document.head.append(e); });
+function hangUp() { room?.close(); room = null; ready = 0; mate = null; }
+function put(o) { room?.presence(o).catch(() => {}); }
+async function join(create) {
+  err = note = '';
+  if (create === true) code = Array.from(crypto.getRandomValues(new Uint8Array(5)), v => ABC[v % ABC.length]).join(''); else if (create === false) code = clean($('code').value);
+  if (code.length < 5) { err = '房號是 5 個字。'; return ui(); }
+  mode = 'wait'; S = Sim.fresh(pick, easy); ui();
+  try { await (lib ??= script('vendor/peerjs.min.js').then(() => script('net.js?v=1'))); } catch { lib = null; err = ERR.lib; mode = 'code'; return ui(); }
+  if (mode !== 'wait') return;
+  hangUp(); setHash(code); store.set('room', { code, tab: TAB, t: Date.now() }); online = true; cmds = []; ready = Date.now();
+  const r = room = KitNet.open({ code, onStatus: k => { if (room === r) { note = NOTE[k] || ''; ui(); } }, onError: e => { if (room !== r) return; hangUp(); store.set('room', null); err = ERR[e] || ERR.network; mode = 'code'; ui(); } });
+  r.onPeers(c => peers(c.peers)); r.onConnection(v => { online = v; ui(); }); put({ rd: ready, cm: cmds, hid: false }); peers(r.peers());
+}
+function peers(ps) {
+  me = ps.find(p => p.sameTab) || me; if (!ready || !me) return;
+  const list = ps.filter(p => num(p.presence.rd) > 0).sort((a, b) => a.presence.rd - b.presence.rd || (a.peer < b.peer ? -1 : 1)), i = list.findIndex(p => p.sameTab), m = list[1 - i];
+  if (i < 0) return;
+  if (!m) { if (mode !== 'wait') { mode = 'wait'; mate = null; S = Sim.fresh(S.lv, easy); } return ui(); }
+  const p = m.presence; mateHid = p.hid === true; heardAt = performance.now();
+  if (mate !== m.peer || host !== (i === 0) || mode !== 'net') { mate = m.peer; host = i === 0; mode = 'net'; got = null; seen = 0; lastQ = -1; far = null; S = Sim.fresh(pick, easy); if (!host) S.phase = 'sync'; }
+  if (host) fromGuest(p); else fromHost(p.g); ui();
+}
+/* host side: the guest owns where it stands, the host owns everything else */
+function fromGuest(p) {
+  const n = ['g', 'a', 'f'].map(k => num(p.in?.[k])), cs = Array.isArray(p.cm) ? p.cm : [], v = p.at;
+  if (!got) { got = n; seen = Math.max(0, ...cs.map(c => num(c?.n))); return; }
+  const was = got; got = n;
+  if (Array.isArray(v) && v[5] === S.ep) {
+    const q = S.pl[1]; far = { x: clamp(num(v[0]), 0, 8), y: clamp(num(v[1]), 0, 8) }; const a = num(v[2]), b = num(v[3], 1), z = Math.hypot(a, b) || 1; q.dx = a / z; q.dy = b / z; q.mv = v[4] ? 1 : 0;
+    const t = int(p.in?.tg, -1, 63), at = t >= 0 && Math.hypot((t & 7) + .5 - far.x, (t >> 3) + .5 - far.y) < 1.5 ? t : -1;
+    if (!paused) {
+      for (let i = 0; i < Math.min(3, n[0] - was[0]); i++) Sim.grab(S, 1, at);
+      for (let i = 0; i < Math.min(6, n[1] - was[1]); i++) Sim.act(S, 1, at);
+      for (let i = 0; i < Math.min(6, n[2] - was[2]); i++) Sim.fart(S, 1);
+    }
+  }
+  for (const c of cs) if (c && num(c.n) > seen) { seen = c.n; act(String(c.k), num(c.v), 1); }
+}
+const PH = ['ready', 'count', 'play', 'dead', 'win'], r2 = v => Math.round(v * 100) / 100;
+function pack() {
+  const s = S, m = (o, f) => Object.entries(o).map(([k, v]) => [+k, f ? r2(v) : v]);
+  return { q: ++seq, p: PH.indexOf(s.phase), l: s.lv, ez: s.easy ? 1 : 0, v: [s.hp, r2(s.t), r2(s.pt), s.served, s.clean, s.dirty, r2(s.swapAt), s.ep, s.evn, s.tries], ce: m(s.cells), pr: m(s.pr, 1), fi: m(s.fire, 1),
+    or: s.orders.map(o => [o.id, o.r, r2(o.t), o.max]), ev: s.ev, h: s.pl.map(p => p.h), a: [r2(s.pl[0].x), r2(s.pl[0].y), r2(s.pl[0].dx), r2(s.pl[0].dy), s.pl[0].mv], b: [r2(s.pl[1].x), r2(s.pl[1].y)], fa: s.fa, sy: s.say, sn: s.sn, st: s.st.map(o => [o.chop, o.serve, o.burn, o.bin, o.gas]) };
+}
+/* guest side: everything read from the other phone is checked before use */
+function fromHost(g) {
+  if (!g || typeof g !== 'object' || num(g.q) === lastQ) return; lastQ = num(g.q);
+  const arr = a => Array.isArray(a) ? a.slice(0, 64) : [], food = v => /^([ktmncKTMNBxd]|p[BKMNT]{0,3})$/.test(v) ? v : '', cell = f => Object.fromEntries(arr(g[f]).filter(e => Array.isArray(e) && e[0] >= 0 && e[0] < 64).map(e => [int(e[0], 0, 63), f === 'ce' ? food(e[1]) : num(e[1])]));
+  const v = i => num(g.v?.[i]), old = S, lv = int(g.l, 0, 5), two = (a, hi = 1e9) => [int(a?.[0], 0, hi), int(a?.[1], 0, hi)], a = i => num(g.a?.[i]);
+  const n = { ...Sim.fresh(lv, g.ez === 1), phase: PH[g.p] || 'ready', hp: int(v(0), 0, 3), t: v(1), pt: v(2), served: v(3), clean: int(v(4), 0, 9), dirty: int(v(5), 0, 9), swapAt: v(6), ep: v(7), evn: v(8), tries: v(9), cells: cell('ce'), pr: cell('pr'), fire: cell('fi'),
+    orders: arr(g.or).filter(o => Array.isArray(o) && Object.hasOwn(Sim.RECIPES, o[1])).slice(0, 4).map(o => ({ id: num(o[0]), r: o[1], t: num(o[2]), max: num(o[3], 1) || 1 })), ev: arr(g.ev).filter(Array.isArray).map(e => [num(e[0]), String(e[1]), int(e[2], -1, 1), int(e[3], -1, 63)]),
+    fa: two(g.fa), say: two(g.sy, SHOUT.length - 1), sn: two(g.sn), st: [0, 1].map(i => { const q = arr(g.st?.[i]); return { chop: num(q[0]), serve: num(q[1]), burn: num(q[2]), bin: num(q[3]), gas: num(q[4]) }; }) };
+  const jump = old.phase === 'sync' || n.ep !== old.ep || n.lv !== old.lv; n.pl = old.pl;
+  far = { x: a(0), y: a(1) }; Object.assign(n.pl[0], { dx: a(2), dy: a(3), mv: a(4) ? 1 : 0 });
+  if (jump) { Object.assign(n.pl[0], far); Object.assign(n.pl[1], { x: num(g.b?.[0], 5), y: num(g.b?.[1], 3), vx: 0, vy: 0 }); }
+  n.pl[0].h = food(g.h?.[0]); n.pl[1].h = food(g.h?.[1]); S = n; if (S.phase === 'ready') { pick = S.lv; easy = S.easy; }
+}
+const where = () => { const p = S.pl[1]; put({ in: { ...mine, f: farts }, at: [r2(p.x), r2(p.y), r2(p.dx), r2(p.dy), p.mv, S.ep] }); sentAt = performance.now(); };
+
+/* ---------- actions ---------- */
+function act(k, v, who = 0) {
+  if (guest()) { cmds.push({ n: ++cn, k, v }); cmds = cmds.slice(-5); return put({ cm: cmds }); }
+  if (k === 'start') { Sim.start(S, int(v, 0, 5)); far = null; }
+  else if (k === 'lobby') { pick = S.lv; const old = S; S = Sim.fresh(pick, easy); S.ep = old.ep + 1; S.evn = old.evn; S.fa = old.fa; S.sn = old.sn; S.say = old.say; }
+  else if (k === 'pick' && S.phase === 'ready') { S = Object.assign(Sim.fresh(int(v, 0, 5), easy), { ep: S.ep + 1, evn: S.evn, fa: S.fa, sn: S.sn, say: S.say }); pick = S.lv; }
+  else if (k === 'easy' && S.phase === 'ready') { easy = S.easy = v === 1; store.set('easy', easy); }
+  else if (k === 'say') { S.say[who] = int(v, 0, SHOUT.length - 1); S.sn[who]++; }
+  sentAt = 0; ui();
+}
+const playing = () => inGame() && S.phase === 'play' && !paused;
+function press(k, i = seat()) {
+  Sound.wake(); if (!playing()) return; const p = S.pl[i], c = Sim.target(S.lv, p);
+  if (k === 'f') { Sim.shove(p, p.dx * 9, p.dy * 9); if (guest()) { farts++; gas(1); where(); } else Sim.fart(S, i); return; }
+  if (guest()) { mine[k]++; mine.tg = c; where(); if (k === 'a' && Sim.work(S, c)) chips(c, Sim.work(S, c)); } else if (k === 'g') Sim.grab(S, i, c); else Sim.act(S, i, c);
+}
+let cycle = 0;
+function shout() { Sound.wake(); if (!playing()) return; const L = LV[S.lv]; act('say', Object.keys(S.fire).length ? 4 : S.orders.some(o => o.t < 14) ? 6 : L.plates != null && !S.clean && S.dirty ? 5 : cycle++ % 4, seat()); }
+
+/* ---------- drawing ---------- */
+const cv = $('c'), x = cv.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches; Art.use(x);
+let W = 0, H = 0, G = { u: 40, ox: 0, oy: 100, cy: 50 }, clock = 0, fx = [], shake = 0, dizzy = [0, 0], bub = [0, 0], cards = new Map(), oldEv = 0, oldFa = [0, 0], oldSn = [0, 0], tock = 0, flash = 0;
+const CARD = 82;
+function size() { const r = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; if (cv.width !== W * r || cv.height !== H * r) { cv.width = W * r; cv.height = H * r; } x.setTransform(r, 0, 0, r, 0, 0); place(); }
+/* fit the kitchen between whatever is above and below it */
+function place() {
+  const play = !$('pad').hidden, side = W > H && H <= 560, top = !$('title').hidden ? $('title').getBoundingClientRect().bottom + 16 : $('hud').hidden ? 12 : $('hud').getBoundingClientRect().bottom + 6;
+  const low = play ? (side ? H - 6 : $('pad').getBoundingClientRect().top - 4) : $('sheet').getBoundingClientRect().top - 12, cards = play ? CARD + 14 : 8, room = low - top - cards;
+  const u = clamp(room / 8.35, play ? 20 : 30, Math.min((side ? W * .5 : W - 8) / 8, 74)); G = { u, ox: (W - u * 8) / 2, oy: top + cards + Math.max(0, (room - u * 8.35) / 2) + u * .17, cy: top };
+}
+addEventListener('resize', size);
+const puff = (a, b, n, c, v = 2, r = 4, l = .7, up = 0) => { if (fx.length < 320) for (let i = 0; i < n; i++) { const t = Math.random() * 6.3, q = Math.random() * v; fx.push({ x: a, y: b, vx: Math.cos(t) * q, vy: Math.sin(t) * q - up, l: l * (.5 + Math.random() * .6), r: r * (.6 + Math.random() * .8), c: c[i % c.length] }); } };
+const at = c => [(c & 7) + .5, (c >> 3) + .35];
+function chips(c, w) { const [a, b] = at(c), on = S.cells[c]; puff(a, b, 5, w === '洗' ? ['#fff', '#bfe9fa'] : w === '拍火' ? ['#ddd', '#ff8b1f'] : on === 'k' ? ['#7cc05a', '#cdeb9a'] : on === 't' ? ['#e4402f', '#ff8d76'] : ['#ef8193', '#fff0ea'], 3, 3, .4, 1); Sound.fx(w === '洗' ? 'wash' : w === '拍火' ? 'pat' : 'chop'); }
+function gas(i) { const p = S.pl[i]; Sound.toot(Math.floor(Math.random() * 6)); for (let k = 0; k < 14 && fx.length < 320; k++) { const s = (Math.random() - .5) * 2.4, v = 1.5 + Math.random() * 3.5; fx.push({ x: p.x - p.dx * .35, y: p.y - p.dy * .35, vx: -p.dx * v - p.dy * s, vy: -p.dy * v + p.dx * s, l: .5 + Math.random() * .6, r: 5 + Math.random() * 8, c: ['#c8e88b', '#eaf7c4', '#a8cf5a'][k % 3], fog: 1 }); } }
+const word = (t, a, b, c = '#fff', l = 1.1) => fx.push({ x: a, y: b, vx: 0, vy: -.7, l, t, c });
+/* turn what just happened into noise and mess */
+function react() {
+  for (const i of [0, 1]) {
+    if (S.fa[i] !== oldFa[i]) { if (S.fa[i] > oldFa[i]) { if (!(guest() && i === 1)) gas(i); const j = 1 - i, p = S.pl[i], q = S.pl[j]; if (Sim.downwind(p, q.x, q.y, 1.9)) { dizzy[j] = 1; if (owns(j)) Sim.shove(q, -p.dx * 7, -p.dy * 7); } } oldFa[i] = S.fa[i]; }
+    if (S.sn[i] !== oldSn[i]) { if (S.sn[i] > oldSn[i]) { bub[i] = 2; Sound.voice(i); } oldSn[i] = S.sn[i]; }
+  }
+  if (S.phase === 'count') { const c = 1 + Math.floor(S.pt / .8); if (c !== tock && inGame()) Sound.fx('tick'); tock = c; } else tock = 0;
+  const list = S.ev.filter(e => e[0] > oldEv); if (S.evn < oldEv) oldEv = S.evn;
+  for (const [n, k, i, c] of list) {
+    oldEv = Math.max(oldEv, n); if (!inGame()) continue; const [a, b] = c >= 0 ? at(c) : [4, 3];
+    if (k === 'chop' || k === 'wash' || k === 'pat') { if (!(guest() && i === 1)) chips(c, k === 'chop' ? '切' : k === 'wash' ? '洗' : '拍火'); continue; }
+    if (k === 'no') { if (owns(i)) Sound.fx('no'); continue; }
+    Sound.fx(k);
+    if (k === 'done') puff(a, b, 8, ['#fff', '#ffe066'], 3, 3, .5);
+    if (k === 'cooked') word('好了！', a, b - .5, '#fff');
+    if (k === 'smoke') word('要焦了！', a, b - .5, '#ffe066');
+    if (k === 'fire') { word('失火啦！', a, b - .7, '#ffe066', 1.8); shake = calm ? 0 : 1; try { navigator.vibrate?.(150); } catch {} }
+    if (k === 'whoosh') puff(a, b, 16, ['#ff8b1f', '#ffe066', '#e4402f'], 4, 6, .5, 1);
+    if (k === 'out') puff(a, b, 14, ['#bbb', '#eee'], 2, 7, .9, 1);
+    if (k === 'wrong') word('沒人點這個', a, b + .5, '#ffe066', 1.5);
+    if (k === 'ok') puff(a, b, 18, ['#ffb627', '#fff', '#ff9aa8'], 5, 4, .9);
+    if (k === 'swap') { flash = calm ? .3 : 1; for (const p of S.pl) puff(p.x, p.y, 16, ['#fff', '#ffe066'], 5, 6, .7); }
+    if (k === 'flip') { shake = calm ? 0 : 1; try { navigator.vibrate?.(200); } catch {} }
+    if (k === 'win' && !S.easy) { done[S.lv] = Math.max(num(done[S.lv]), S.hp); store.set('done', done); }
+    if (k === 'win' && S.easy) { done[S.lv] = Math.max(num(done[S.lv]), 1); store.set('done', done); }
+    if (k === 'win') for (let q = 0; q < 4; q++) puff(1 + q * 2, 3, 14, ['#ffb627', '#fff', '#ff9aa8', '#7cc05a'], 7, 5, 1.6);
+  }
+}
+/* waiting customers, each with an order card */
+function customers(dt) {
+  const w = Math.min(150, (W - 28) / 3), show = inGame() && ['play', 'dead', 'win'].includes(S.phase), left = (W - w * 3 - 12) / 2;
+  for (const o of show && S.phase === 'play' ? S.orders : []) if (!cards.has(o.id)) { const used = [...cards.values()].map(c => c.slot); cards.set(o.id, { slot: [0, 1, 2].find(i => !used.includes(i)) ?? 0, a: 0 }); }
+  for (const [id, c] of cards) {
+    const o = S.orders.find(o => o.id === id); if (!show || (!o && !c.o) || (S.phase !== 'play' && o)) { cards.delete(id); continue; } if (o) c.o = o;
+    if (!o && !c.end) { c.end = c.o.t < 1 ? 'flip' : 'ok'; c.k = 0; }
+    c.a = Math.min(1, c.a + dt * 4); if (c.end && (c.k += dt * 1.4) >= 1) { cards.delete(id); continue; }
+    const k = c.k || 0, v = clamp(c.o.t / c.o.max, 0, 1), a = left + c.slot * (w + 6), b = G.cy + 6, hot = !c.end && v < .25;
+    x.save(); x.translate(a, b - (1 - c.a) * 110); if (c.end === 'ok') { x.globalAlpha = 1 - k; x.translate(0, -k * 40); } if (c.end === 'flip') { x.translate(w / 2, 40 + k * k * 420); x.rotate(k * 5); x.translate(-w / 2, -40); }
+    Art.box(0, 3, w, CARD, 12, '#4a0d18'); Art.box(0, 0, w, CARD, 12, hot && Math.sin(clock * 12) > 0 ? '#ffd2c4' : '#fff6e0');
+    Art.guest(id, 23, 31, .98, c.end === 'flip' ? 1 : c.end ? 0 : 1 - v, clock);
+    const p = [...c.o.r], s = Math.min(26, (w - 48) / p.length); p.forEach((q, i) => Art.item(q, 46 + s * (i + .5) + ((w - 48) - s * p.length) / 2, 26, s / 30));
+    x.fillStyle = '#3b1018'; x.font = '15px "LXGW Marker Gothic","PingFang TC",sans-serif'; x.textAlign = 'center'; x.fillText(Sim.RECIPES[c.o.r], w / 2, 64, w - 8);
+    Art.box(8, 71, w - 16, 6, 3, '#e8d2b4'); Art.box(8, 71, Math.max(5, (w - 16) * v), 6, 3, v > .5 ? '#2f9c5c' : v > .25 ? '#e89a00' : '#d3222a'); x.restore();
+  }
+}
+function draw(dt) {
+  clock += dt; shake = Math.max(0, shake - dt * 3); flash = Math.max(0, flash - dt * 2.5);
+  x.fillStyle = '#8f1f2d'; x.fillRect(0, 0, W, H); x.fillStyle = '#a02838'; for (let i = 0; i * 44 < W; i += 2) x.fillRect(i * 44, 0, 44, H);
+  const { u, ox, oy } = G; x.save(); x.translate(ox + Math.sin(clock * 70) * shake * 6, oy + Math.cos(clock * 83) * shake * 4); x.scale(u / 48, u / 48);
+  Art.box(-6, -14, 396, 412, 12, '#4a0d18'); Art.floor();
+  const tg = inGame() && S.phase === 'play' ? (net() ? [seat()] : [cur]).map(i => [i, Sim.target(S.lv, S.pl[i])]) : [], over = [];
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const k = r * 8 + c, t = Sim.tile(S.lv, k); if (t === '.') continue; Art.station(S, t, c, r, clock, r === 7 || !Sim.solid(S.lv, c, r + 1));
+      const a = c * 48 + 24, b = r * 48 + 13; Art.item(S.cells[k], a, b, t === 'S' ? .82 : .95);
+      for (const [, g] of tg) if (g === k) { x.strokeStyle = '#fff'; x.lineWidth = 3; x.beginPath(); x.roundRect(c * 48 + 2, r * 48 - 6, 44, 43, 7); x.stroke(); }
+      const p = S.pr[k]; if (S.fire[k]) over.push(() => { Art.flame(a, b + 6, clock, .7 + S.fire[k] * .45); Art.meter(a, b + 24, S.fire[k], '#ff8b1f'); });
+      else if (p != null) over.push(() => { if (t !== 'S') Art.meter(a, b - 24, p, '#ffb627'); else if (p < 1) Art.meter(a, b + 21, p, '#ffb627'); else { const w = p - 1; Art.meter(a, b + 21, w, w > .55 && Math.sin(clock * 20) > 0 ? '#fff' : '#e4402f'); if (Math.random() < dt * (4 + w * 22)) fx.push({ x: a / 48, y: b / 48 - .2, vx: (Math.random() - .5) * .4, vy: -1, l: .8, r: 4 + w * 6, c: w > .5 ? '#5a5050' : '#fff', fog: 1 }); } });
+    }
+    for (const i of S.pl[0].y < S.pl[1].y ? [0, 1] : [1, 0]) { const p = S.pl[i]; if (Math.floor(p.y) === r) Art.cook(i, p.x * 48, p.y * 48, p, clock, { me: inGame() && i === seat(), dizzy: dizzy[i] > 0 }); }
+  }
+  over.forEach(f => f());
+  fx = fx.filter(f => (f.l -= dt) > 0); x.textAlign = 'center'; x.lineJoin = 'round';
+  for (const f of fx) { f.x += f.vx * dt; f.y += f.vy * dt; x.globalAlpha = Math.min(f.fog ? .7 : 1, f.l * 2.2); if (f.t) say(f.t, f.x * 48, f.y * 48, 24, f.c); else Art.disc(f.x * 48, f.y * 48, f.fog ? f.r * (1.5 - f.l * .5) : f.r, f.c); } x.globalAlpha = 1;
+  for (const i of [0, 1]) { dizzy[i] = Math.max(0, dizzy[i] - dt); if ((bub[i] -= dt) > 0) { const s = SHOUT[S.say[i]], p = S.pl[i]; x.font = '21px "LXGW Marker Gothic","PingFang TC",sans-serif'; const w = x.measureText(s).width + 22, a = clamp(p.x * 48, w / 2, 384 - w / 2), b = p.y * 48 - 58; Art.box(a - w / 2, b - 19, w, 36, 14, i ? '#cfe6fb' : '#ffe1d6'); x.beginPath(); x.moveTo(p.x * 48 - 7, b + 15); x.lineTo(p.x * 48, b + 27); x.lineTo(p.x * 48 + 7, b + 15); x.fill(); x.fillStyle = '#3b1018'; x.fillText(s, a, b + 7); } }
+  if (S.phase === 'play' && inGame() && LV[S.lv].swap && S.swapAt <= 3) say(Math.ceil(S.swapAt) + ' 秒後換班！', 192, 40, 32, Math.sin(clock * 14) > 0 ? '#fff' : '#ffe066');
+  x.restore(); customers(dt);
+  if (flash > 0) { x.globalAlpha = flash * .6; x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.globalAlpha = 1; }
+}
+function say(t, a, b, s, c) { x.font = s + 'px "LXGW Marker Gothic","PingFang TC",sans-serif'; x.textAlign = 'center'; x.lineJoin = 'round'; x.strokeStyle = '#4a0d18'; x.lineWidth = s / 4; x.strokeText(t, a, b); x.fillStyle = c; x.fillText(t, a, b); }
+
+/* ---------- interface ---------- */
+let key = ''; const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), set = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; };
+const PART = { K: '黃瓜（切）', T: '番茄（切）', M: '肉（切、煎）', N: '麵（煮）', B: '刈包' };
+function blame() {
+  const q = S.st.map(s => s.burn * 4 + s.bin * 2 + s.gas * .12 - s.chop * .04 - s.serve), i = q[0] >= q[1] ? 0 : 1, s = S.st[i];
+  return `兇手是${NAME[i]}：${s.burn ? `煮到失火 ${num(s.burn)} 次` : s.bin ? `丟掉食物 ${num(s.bin)} 次` : s.gas ? `在廚房放了 ${num(s.gas)} 個屁` : '太安靜了，一定有鬼'}。`;
+}
+function ui() {
+  const inG = inGame(), ph = S.phase, k = [mode, ph, S.lv, easy, S.easy, host, pick, err, note, code, S.ep * (ph === 'ready')].join(); if (k === key) return; key = k;
+  const play = inG && (ph === 'play' || ph === 'count'); $('title').hidden = mode !== 'menu' && mode !== 'code'; $('hud').hidden = !inG || ph === 'ready' || ph === 'sync'; $('pad').hidden = !play; set('ks', net() ? '喊' : '換人');
+  const sh = $('sheet'); sh.hidden = play; let h = '';
+  if (mode === 'menu') h = `<button class="go" data-a="net" ${WEB ? '' : 'disabled style="opacity:.5"'}>兩支手機連線玩</button><button data-a="solo">一個人先試（切換兩個角色）</button>${WEB ? '' : '<p class="s">這裡是試玩版，只能一個人玩。兩支手機連線要用網站版。</p>'}`;
+  else if (mode === 'code') { const inv = code.length === 5; h = `<h2>${inv ? '加入房間' : '兩支手機連線'}</h2>${err ? `<p role="alert" style="color:#a3141c">${esc(err)}</p>` : ''}${inv ? '' : '<button class="go" data-a="create">開新房間</button><label for="code">或輸入對方的房號</label>'}<div class="two"><input id="code" aria-label="房號" value="${esc(code)}" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"><button data-a="join" ${inv ? 'class="go"' : ''}>加入</button></div>${inv ? '<button data-a="create">改開新房間</button>' : ''}<button data-a="menu">返回</button>`; }
+  else if (mode === 'wait') h = `<h2>房號 ${esc(code)}</h2><p>${note ? esc(note) : '等對方進來。把連結傳給對方，或請對方輸入這個房號，誰先到都可以。'}</p><p class="s">可以切去 LINE 傳連結，傳完記得回到這個畫面。</p><button class="go" data-a="copy">複製邀請連結</button><button data-a="menu">返回</button>`;
+  else if (ph === 'sync') h = '<h2>進廚房中…</h2>';
+  else if (ph === 'ready') { const L = LV[S.lv]; h = `<h2>${net() ? `你是${NAME[seat()]}` : '選一間廚房'}</h2><div id="lv">${LV.map((l, i) => `<button data-a="pick" data-v="${i}" aria-pressed="${i === S.lv}">${l.n}<small>${done[i] ? '♥'.repeat(int(done[i], 1, 3)) + ' 過關' : '還沒過'}</small></button>`).join('')}</div><p class="s">${L.tip}</p><div class="menu">${[...new Set(L.r)].map(r => `<div><img alt="" src="${Art.icon('p' + r)}"><span>${Sim.RECIPES[r]}：${[...r].map(c => PART[c]).join('＋')}</span></div>`).join('')}</div><div class="two"><button data-a="menu">${net() ? '離開連線' : '返回'}</button><button data-a="easy" data-v="${S.easy ? 0 : 1}">客人：${S.easy ? '佛系' : '暴躁'}</button></div><button class="go" data-a="start" data-v="${S.lv}">開店</button>`; }
+  else { const w = ph === 'win', rows = [['切菜', 'chop', '刀'], ['上菜', 'serve', '盤'], ['煮到失火', 'burn', '次'], ['丟掉食物', 'bin', '次'], ['放屁', 'gas', '個']];
+    h = `<h2>${w ? '打烊，賺到了！' : '客人翻桌，倒店了'}</h2><p>${w ? `${LV[S.lv].goal} 位客人都吃到了，剩 ${S.hp} 顆心。` : `上了 ${num(S.served)} 道菜，還差 ${num(LV[S.lv].goal - S.served)} 道。`}${w ? '' : blame()}</p><table><tr><td></td><th>水豚</th><th>鴨鴨</th></tr>${rows.map(([t, f, z]) => `<tr><td>${t}</td>${S.st.map(s => `<td>${num(s[f])} ${z}</td>`).join('')}</tr>`).join('')}</table>${w ? `<p class="s">硬要怪一個人的話，${blame()}</p>` : ''}${w && S.lv < 5 ? `<button class="go" data-a="start" data-v="${S.lv + 1}">下一間：${LV[S.lv + 1].n}</button><button data-a="start" data-v="${S.lv}">再玩一次</button>` : `<button class="go" data-a="start" data-v="${S.lv}">再來一次</button>`}<button data-a="lobby">選關</button>`; }
+  sh.innerHTML = h; sh.scrollTop = 0; place();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; Sound.wake(); const a = b.dataset.a, v = +b.dataset.v || 0;
+  if (a === 'net') { err = ''; mode = 'code'; }
+  else if (a === 'create' || a === 'join') return void join(a === 'create');
+  else if (a === 'copy') { const u = location.origin + location.pathname + '?openExternalBrowser=1#' + code; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { b.textContent = '已複製，貼給對方吧'; }, () => { b.textContent = '複製失敗，請直接告訴對方房號'; }); return; }
+  else if (a === 'solo') { mode = 'solo'; cur = 0; S = Sim.fresh(pick, easy); }
+  else if (a === 'menu') { if (ready) put({ rd: null, g: null }); hangUp(); store.set('room', null); setHash(''); code = err = note = ''; mode = 'menu'; demo(); }
+  else if (a === 'start' && S.phase === 'dead' && S.pt < .6) return;
+  else act(a, v, seat());
+  if (a === 'start' || a === 'pick') store.set('lv', v); ui();
+});
+$('quit').onclick = () => act('lobby', 0);
+const sndUi = () => { $('snd').textContent = ['有聲', '音效', '靜音'][snd]; Sound.level = snd; };
+$('snd').onclick = () => { snd = (snd + 1) % 3; store.set('snd', snd); sndUi(); };
+Sound.mood = () => ({ on: inGame() && S.phase === 'play', hot: inGame() && S.phase === 'play' && (S.hp === 1 || S.orders.some(o => o.t < 14) || Object.keys(S.fire).length > 0), key: S.lv });
+
+/* touch: drag anywhere on the left half to walk; hold the work button to keep chopping */
+const st = { x: 0, y: 0, id: null, ox: 0, oy: 0 }, knob = $('knob').firstElementChild;
+const stickTo = e => { let a = (e.clientX - st.ox) / 42, b = (e.clientY - st.oy) / 42; const z = Math.hypot(a, b); if (z > 1) { a /= z; b /= z; } st.x = z < .18 ? 0 : a; st.y = z < .18 ? 0 : b; knob.style.transform = `translate(${a * 34}px,${b * 34}px)`; };
+$('stick').addEventListener('pointerdown', e => { e.preventDefault(); if (st.id !== null) return; Sound.wake(); st.id = e.pointerId; $('stick').setPointerCapture(e.pointerId); const r = $('stick').getBoundingClientRect(); st.ox = clamp(e.clientX, r.left + 40, r.right - 40); st.oy = clamp(e.clientY, r.top + 40, r.bottom - 40); $('knob').style.left = st.ox - r.left + 'px'; $('knob').style.top = st.oy - r.top + 'px'; stickTo(e); });
+$('stick').addEventListener('pointermove', e => { if (e.pointerId === st.id) stickTo(e); });
+const letGo = e => { if (e && e.pointerId !== st.id) return; st.id = null; st.x = st.y = 0; knob.style.transform = $('knob').style.left = $('knob').style.top = ''; };
+for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) $('stick').addEventListener(t, letGo);
+let hold = 0; const stopHold = () => { clearInterval(hold); hold = 0; };
+const switchCook = () => { if (mode === 'solo') cur = 1 - cur; };
+for (const [id, f] of [['kg', () => press('g')], ['kw', () => { press('a'); stopHold(); hold = setInterval(() => press('a'), 230); }], ['kf', () => press('f')], ['ks', () => net() ? shout() : switchCook()]]) {
+  const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('on'); f(); }); for (const t of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(t, () => { b.classList.remove('on'); if (id === 'kw') stopHold(); });
+}
+for (const t of ['touchstart', 'contextmenu']) $('pad').addEventListener(t, e => e.preventDefault(), { passive: false });
+/* keyboard: WASD F G R for one cook, arrows J K L for the other; online both sets move you */
+const down = new Set(), KEY = { KeyF: ['g', 0], KeyG: ['a', 0], KeyR: ['f', 0], KeyJ: ['g', 1], KeyK: ['a', 1], KeyL: ['f', 1] }, DIR = [['KeyA', 'KeyD', 'KeyW', 'KeyS'], ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']];
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') { if (e.key === 'Enter') join(false); return; } if (e.metaKey || e.ctrlKey) return; down.add(e.code); if (!playing()) return; if (e.code.startsWith('Arrow')) e.preventDefault(); const k = KEY[e.code]; if (k && (!e.repeat || k[0] === 'a')) press(k[0], net() ? seat() : k[1]); });
+addEventListener('keyup', e => down.delete(e.code)); addEventListener('blur', () => { down.clear(); letGo(); stopHold(); });
+function input(i) {
+  let a = 0, b = 0; for (const j of net() ? [0, 1] : [i]) { const d = DIR[j].map(k => down.has(k) ? 1 : 0); a += d[1] - d[0]; b += d[3] - d[2]; }
+  if (i === seat()) { a += st.x; b += st.y; } return [a, b];
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) { Sound.sleep(); letGo(); stopHold(); down.clear(); } else Sound.wake(); if (ready) put({ hid: document.hidden }); });
+
+/* ---------- the scene behind the menu ---------- */
+let goals = [];
+function demo() { S = Sim.fresh(1, false); S.cells = { 27: 'pNT', 28: 'T', 35: 'pK', 36: 'N', 8: 'K', 49: 'N' }; S.pl[0].h = 'pKT'; S.pl[1].h = 'n'; goals = [null, null]; }
+function wander(dt) {
+  S.pl.forEach((p, i) => { let g = goals[i]; if (!g || Math.hypot(g.x - p.x, g.y - p.y) < .2 || (g.l -= dt) < 0) { const f = [...Array(64).keys()].filter(c => Sim.tile(S.lv, c) === '.'), c = f[Math.floor(Math.random() * f.length)]; g = goals[i] = { x: (c & 7) + .5, y: (c >> 3) + .5, l: 2.5 }; if (Math.random() < .4) { S.fa[i]++; Sim.shove(p, p.dx * 8, p.dy * 8); } } Sim.walk(S.lv, p, (g.x - p.x) * 2, (g.y - p.y) * 2, dt, S.pl[1 - i]); });
+}
+/* ---------- loop ---------- */
+let prev = performance.now(), acc = 0; const DT = 1 / 60;
+function tick(now) {
+  const dt = Math.min(.1, (now - prev) / 1000); prev = now;
+  paused = net() && (mateHid || !online || document.hidden || now - heardAt > 2500);
+  if (!paused) { acc += dt; while (acc >= DT) { acc -= DT;
+    if (mode === 'menu' || mode === 'code') { wander(DT); continue; }
+    if (!inGame()) continue;
+    if (S.phase === 'play') for (const i of [0, 1]) if (owns(i)) Sim.walk(S.lv, S.pl[i], ...input(i), DT, S.pl[1 - i]);
+    if (!guest()) { const ep = S.ep; Sim.step(S, DT); if (S.ep !== ep) far = null; /* a swap makes the last reported spot stale */ } else if (S.phase === 'play' || S.phase === 'count') { S.pt += DT; if (S.phase === 'play') { S.swapAt -= DT; for (const o of S.orders) o.t = Math.max(.01, o.t - DT); } } } }
+  if (net() && far) { const p = S.pl[1 - seat()], k = Math.min(1, dt * 16); if (Math.hypot(far.x - p.x, far.y - p.y) > 2.5) Object.assign(p, far); else { p.x += (far.x - p.x) * k; p.y += (far.y - p.y) * k; } }
+  if (net()) { const gap = S.phase === 'play' || S.phase === 'count' ? 50 : 250; if (now - sentAt > gap) { if (host) { sentAt = now; put({ g: pack() }); } else if (S.phase !== 'sync') where(); } }
+  react(); draw(dt); ui();
+  if (inGame()) {
+    const c = S.phase === 'play' ? Sim.target(S.lv, S.pl[seat()]) : -1, g = Sim.plan(S, seat(), c)?.[0], w = Sim.work(S, c);
+    set('kg', g || '拿'); $('kg').classList.toggle('off', !g); set('kw', w || '切'); $('kw').classList.toggle('off', !w); set('who', `你是${NAME[seat()]}`);
+    set('name', `${LV[S.lv].n}　${num(S.served)}/${LV[S.lv].goal}`); set('hp', '♥'.repeat(S.hp) + '♡'.repeat(3 - S.hp));
+  }
+  set('msg', !inGame() ? '' : paused ? '等對方回來…' : S.phase === 'count' ? String(Math.max(1, 3 - Math.floor(S.pt / .8))) : S.phase === 'play' && S.t < 1.3 ? '開店！' : '');
+  requestAnimationFrame(tick);
+}
+window.__kit = { get S() { return S; }, press, down, get info() { return { mode, host, paused, G, seat: seat() }; }, sound: () => Sound.info };
+demo(); sndUi(); size(); ui();
+if (WEB && code.length === 5) { const last = store.get('room', null); if (last?.code === code && Date.now() - num(last.t) < 36e5) join(); else { mode = 'code'; ui(); } }
+document.fonts?.ready.then(place); requestAnimationFrame(tick);
+}
+</script></body></html>
