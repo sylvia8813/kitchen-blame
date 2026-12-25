@@ -50,18 +50,22 @@ h1{margin:0;font-size:clamp(44px,calc(14.4 * var(--vw)),72px);line-height:1.1;fo
 #lv button{padding:6px 2px;line-height:1.3}#lv small{display:block;font-size:13px}
 #lv [aria-pressed=true]{background:var(--gold)}
 .menu{display:grid;gap:4px;background:var(--deep);padding:8px 10px;line-height:1.35}
-.menu{grid-template-columns:repeat(2,minmax(0,1fr));font-size:13px}.menu b{font-weight:400;font-size:15px}.menu em{display:inline-block;white-space:nowrap;font-size:12px;line-height:16px;font-style:normal;background:var(--pink);color:#fff;padding:0 4px;margin-left:5px}.menu div{display:flex;align-items:center;gap:6px}.menu img{width:48px;height:40px;flex:none;image-rendering:pixelated}
+.menu{grid-template-columns:repeat(6,minmax(0,1fr));font-size:13px}.menu .new{grid-column:span 3}.menu .whole{grid-column:1/-1}.menu .old{grid-column:span 2;display:block;line-height:1.15}.menu .old img,.short .menu .old img{width:20px;height:20px}.menu .old b{display:block;font-size:14px;white-space:nowrap}.menu b{font-weight:400;font-size:15px}.menu em{display:inline-block;white-space:nowrap;font-size:12px;line-height:16px;font-style:normal;background:var(--pink);color:#fff;padding:0 4px;margin-left:5px}.menu .new{display:flex;align-items:center;gap:6px}.menu img{width:48px;height:40px;flex:none;image-rendering:pixelated}
 table{border-collapse:collapse;width:calc(100% - 6px);background:var(--deep)}td,th{padding:3px 12px;text-align:center;font-weight:400}td:first-child{text-align:left}th{color:#ff8fa3}th:last-child{color:#6fe3f7}
 .col{display:contents}
 #msg{position:absolute;left:16px;right:16px;top:34%;text-align:center;color:var(--gold);font-size:44px;line-height:1.2;text-shadow:3px 0 0 var(--ink),-3px 0 0 var(--ink),0 3px 0 var(--ink),0 -3px 0 var(--ink),0 6px 0 var(--ink);pointer-events:none}
 [role=alert]{color:#ff9db3}
-.wide #hud{justify-content:space-between}.wide #mid{flex:none;width:calc(var(--col,240px) - 76px - var(--l));padding:2px 8px;margin-right:auto}
-.wide #pad{width:calc(var(--col,240px) - 14px - var(--r));max-width:330px;height:min(212px,calc(58 * var(--vh)),var(--room,212px));padding:6px 0 calc(8px + var(--b));right:calc(10px + var(--r))}.wide #base{left:calc(var(--l) + 112px);top:calc(100% - 88px - var(--b))}
+.wide #hud{top:calc(5px + var(--t));justify-content:space-between}.wide #hud button,.wide #mid{height:44px}.wide #mid{flex:none;width:112px;padding:0 8px;margin-right:auto;flex-direction:column;justify-content:center;gap:1px}.wide #mid #hp{font-size:16px}
+/* controls lie over the kitchen, so they are glass: a clear label on a thin tint */
+.wide #stick{width:50%}.wide #base{left:calc(var(--l) + 92px);top:calc(100% - 84px - var(--b));opacity:.32}.wide #base.on{opacity:.5}
+.wide #pad{width:272px;height:calc(104px + var(--b));padding:0 0 calc(10px + var(--b));right:calc(10px + var(--r))}
+.wide #keys{grid-template:1fr 1fr/60px 1fr 1.12fr;gap:8px}.wide #keys .big{grid-row:1/3;font-size:19px}.wide #kw{grid-column:2}.wide #kg{grid-column:3}.wide #kf,.wide #ks{flex-direction:column;gap:0;font-size:13px;min-height:0;padding:0}.wide #kf i,.wide #ks i{width:20px;height:20px}.wide #kf.wide{grid-column:1;grid-row:1/3}.wide #kf.wide i{width:30px;height:30px}
+.wide #keys button{color:#fff;text-shadow:1px 1px 0 var(--ink),-1px 1px 0 var(--ink),1px -1px 0 var(--ink),-1px -1px 0 var(--ink);box-shadow:none;outline:3px solid #ffffff80;outline-offset:-3px;margin:0}
+.wide #keys .big:not(.off){outline-color:#fff}.wide #kw{background:#ffd84a99}.wide #kg{background:#3fe0d899}.wide #kf{background:#a5e04a80}.wide #ks{background:#c99bff80}.wide #keys .off{opacity:.5;filter:none}.wide #keys button.on{background-color:#ffffffa0}
 /* sideways, a page of choices fills the screen; the title page keeps to the left so the kitchen stays in view */
 .wide .sheet{inset:0;max-width:none;grid-template-columns:1fr 1fr;align-items:start;align-content:center;column-gap:20px;box-shadow:none;padding:10px max(16px + var(--r),50% - 430px) calc(10px + var(--b)) max(16px + var(--l),50% - 430px)}.wide .col{display:grid;gap:7px}
-.wide .sheet.one{inset:auto auto calc(8px + var(--b)) calc(12px + var(--l));margin:0;width:calc(47% - var(--l));grid-template-columns:1fr;padding:10px;box-shadow:0 -4px 0 var(--ink),0 4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink)}.wide .sheet.one .two{grid-template-columns:1fr}
-.wide #title{top:calc(3 * var(--vh) + var(--t));left:calc(8px + var(--l));right:52%}.wide #title p{margin-top:8px}.wide h1{font-size:clamp(34px,calc(6 * var(--vw)),84px)}.wide h2{font-size:24px}.wide #msg{top:38%}
-.wide #stick{width:calc(var(--col,240px) + 4px);overflow:hidden}
+.wide .sheet.one{inset:auto calc(12px + var(--r)) calc(8px + var(--b)) calc(12px + var(--l));margin:0 auto;max-width:560px;display:block;padding:0;background:none;box-shadow:none;overflow:visible}.wide .one .two{gap:16px}.wide .one button{margin:0}.wide .one .s{font-size:13px;line-height:1.2;margin-top:8px;text-align:center}
+.wide #title{top:calc(1.5 * var(--vh) + var(--t));left:calc(8px + var(--l));right:calc(8px + var(--r))}.wide #title p{display:none}.wide h1{font-size:clamp(34px,calc(12 * var(--vh)),84px)}.wide h2{font-size:24px}.wide #msg{top:38%}
 .tiny #keys .big{flex-direction:row;font-size:19px}.tiny #keys .big i{width:28px;height:28px}
 .short .sheet{gap:6px}.short .menu img{width:36px;height:30px}.short .go{min-height:50px}.short .menu{gap:2px 6px;padding:6px 8px}
 #code{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#code b{font-weight:400;font-size:26px;line-height:42px;height:42px;text-align:center;background:var(--deep);color:var(--gold)}
@@ -74,10 +78,10 @@ table{border-collapse:collapse;width:calc(100% - 6px);background:var(--deep)}td,
 <div id="pad" hidden><div id="keys"><button id="kf"><i></i><span>放屁</span></button><button id="ks"><i></i><span>喊</span></button><button id="kw" class="big"><i></i><span>切</span></button><button id="kg" class="big"><i></i><span>拿</span></button></div></div>
 <div id="title"><h1>廚房都你害的</h1><p>一起煮飯，一起翻臉</p></div>
 <div id="sheet" class="sheet"></div>
-<script src="sim.js?v=9"></script><script src="sound.js?v=9"></script><script src="art.js?v=9"></script>
+<script src="sim.js?v=10"></script><script src="sound.js?v=10"></script><script src="art.js?v=10"></script>
 <script>
 {
-const $ = i => document.getElementById(i), { clamp, LV } = Sim, num = (v, d = 0) => Number.isFinite(v) ? v : d, int = (v, a, b) => clamp(Math.trunc(num(v)), a, b);
+const $ = i => document.getElementById(i), { clamp, LV, COLS, ROWS } = Sim, CELLS = COLS * ROWS, num = (v, d = 0) => Number.isFinite(v) ? v : d, int = (v, a, b) => clamp(Math.trunc(num(v)), a, b);
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('kit.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('kit.' + k, JSON.stringify(v)); } catch {} } };
 const NAME = ['黑熊', '石虎'], SHOUT = ['都你害的！', '快點啦！', '給我給我！', '我來我來！', '失火啦！', '沒盤子了！', '客人要翻桌了！'];
 /* mode: menu, code, wait, net, solo. In solo there is one cook and one person. */
@@ -103,7 +107,7 @@ async function join(create) {
   if (create === true) code = Array.from(crypto.getRandomValues(new Uint8Array(5)), v => ABC[v % ABC.length]).join(''); 
   if (code.length < 5) { err = '房號是 5 個字。'; return ui(); }
   mode = 'wait'; S = Sim.fresh(pick); ui();
-  try { await (lib ??= script('vendor/peerjs.min.js').then(() => script('net.js?v=1'))); } catch { lib = null; err = ERR.lib; mode = 'code'; return ui(); }
+  try { await (lib ??= script('vendor/peerjs.min.js').then(() => script('net.js?v=2'))); } catch { lib = null; err = ERR.lib; mode = 'code'; return ui(); }
   if (mode !== 'wait') return;
   hangUp(); setHash(code); store.set('room', { code, tab: TAB, t: Date.now() }); online = true; cmds = []; ready = Date.now();
   const r = room = KitNet.open({ code, onStatus: k => { if (room === r) { note = NOTE[k] || ''; ui(); } }, onError: e => { if (room !== r) return; hangUp(); store.set('room', null); err = ERR[e] || ERR.network; mode = 'code'; ui(); } });
@@ -124,8 +128,8 @@ function fromGuest(p) {
   if (!got) { got = n; seen = Math.max(0, ...cs.map(c => num(c?.n))); return; }
   const was = got; got = n;
   if (Array.isArray(v) && v[5] === S.ep) {
-    const q = S.pl[1]; far = { x: clamp(num(v[0]), 0, 8), y: clamp(num(v[1]), 0, 8) }; const a = num(v[2]), b = num(v[3], 1), z = Math.hypot(a, b) || 1; q.dx = a / z; q.dy = b / z; q.mv = v[4] ? 1 : 0;
-    const t = int(p.in?.tg, -1, 63), at = t >= 0 && Math.hypot((t & 7) + .5 - far.x, (t >> 3) + .5 - far.y) < 1.5 ? t : -1;
+    const q = S.pl[1]; far = { x: clamp(num(v[0]), 0, COLS), y: clamp(num(v[1]), 0, ROWS) }; const a = num(v[2]), b = num(v[3], 1), z = Math.hypot(a, b) || 1; q.dx = a / z; q.dy = b / z; q.mv = v[4] ? 1 : 0;
+    const t = int(p.in?.tg, -1, CELLS - 1), at = t >= 0 && Math.hypot((t % COLS) + .5 - far.x, Math.floor(t / COLS) + .5 - far.y) < 1.5 ? t : -1;
     if (!paused) {
       for (let i = 0; i < Math.min(3, n[0] - was[0]); i++) Sim.grab(S, 1, at);
       for (let i = 0; i < Math.min(6, n[1] - was[1]); i++) Sim.act(S, 1, at);
@@ -143,10 +147,10 @@ function pack() {
 /* guest side: everything read from the other phone is checked before use */
 function fromHost(g) {
   if (!g || typeof g !== 'object' || num(g.q) === lastQ) return; lastQ = num(g.q);
-  const arr = a => Array.isArray(a) ? a.slice(0, 64) : [], food = v => /^([ktmncKTMNBd]|o[ncNMx]?|p[BKMNT]{0,3})$/.test(v) ? v : '', cell = f => Object.fromEntries(arr(g[f]).filter(e => Array.isArray(e) && e[0] >= 0 && e[0] < 64).map(e => [int(e[0], 0, 63), f === 'ce' ? food(e[1]) : num(e[1])]));
+  const arr = a => Array.isArray(a) ? a.slice(0, CELLS) : [], food = v => /^([ktmncKTMNBd]|o[ncNMx]?|p[BKMNT]{0,3})$/.test(v) ? v : '', cell = f => Object.fromEntries(arr(g[f]).filter(e => Array.isArray(e) && e[0] >= 0 && e[0] < CELLS).map(e => [int(e[0], 0, CELLS - 1), f === 'ce' ? food(e[1]) : num(e[1])]));
   const v = i => num(g.v?.[i]), old = S, lv = int(g.l, 0, 5), two = (a, hi = 1e9) => [int(a?.[0], 0, hi), int(a?.[1], 0, hi)], a = i => num(g.a?.[i]);
   const n = { ...Sim.fresh(lv), phase: PH[g.p] || 'ready', hp: int(v(0), 0, 3), t: v(1), pt: v(2), served: v(3), clean: int(v(4), 0, 9), dirty: int(v(5), 0, 9), swapAt: v(6), ep: v(7), evn: v(8), tries: v(9), pots: int(v(10), 0, 9), cells: cell('ce'), pr: cell('pr'), fire: cell('fi'),
-    orders: arr(g.or).filter(o => Array.isArray(o) && Object.hasOwn(Sim.RECIPES, o[1])).slice(0, 4).map(o => ({ id: num(o[0]), r: o[1], t: num(o[2]), max: num(o[3], 1) || 1 })), ev: arr(g.ev).filter(Array.isArray).map(e => [num(e[0]), String(e[1]), int(e[2], -1, 1), int(e[3], -1, 63)]),
+    orders: arr(g.or).filter(o => Array.isArray(o) && Object.hasOwn(Sim.RECIPES, o[1])).slice(0, 4).map(o => ({ id: num(o[0]), r: o[1], t: num(o[2]), max: num(o[3], 1) || 1 })), ev: arr(g.ev).filter(Array.isArray).map(e => [num(e[0]), String(e[1]), int(e[2], -1, 1), int(e[3], -1, CELLS - 1)]),
     fa: two(g.fa), say: two(g.sy, SHOUT.length - 1), sn: two(g.sn), st: [0, 1].map(i => { const q = arr(g.st?.[i]); return { chop: num(q[0]), serve: num(q[1]), burn: num(q[2]), bin: num(q[3]), gas: num(q[4]) }; }) };
   const jump = old.phase === 'sync' || n.ep !== old.ep || n.lv !== old.lv; n.pl = old.pl;
   far = { x: a(0), y: a(1) }; Object.assign(n.pl[0], { dx: a(2), dy: a(3), mv: a(4) ? 1 : 0 });
@@ -175,10 +179,10 @@ function shout() { Sound.wake(); if (!playing()) return; const L = LV[S.lv]; act
 
 /* ---------- drawing: the kitchen is painted small (24 pixels a cell) and scaled up; words are drawn at full size ---------- */
 const cv = $('c'), x = cv.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, low = document.createElement('canvas'), k = low.getContext('2d'), PADX = 6, PADY = 16;
-low.width = 192 + PADX * 2; low.height = 192 + PADY * 2; Art.use(k);
+const KW = COLS * 24, KH = ROWS * 24; low.width = KW + PADX * 2; low.height = KH + PADY * 2; Art.use(k);
 let W = 0, H = 0, dpr = 1, G = { u: 48, s: 2, ox: 0, oy: 100, cy: 50 }, bg = null, clock = 0, fx = [], shake = 0, dizzy = [0, 0], bub = [0, 0], cards = new Map(), oldEv = 0, oldFa = [0, 0], oldSn = [0, 0], tock = 0, flash = 0;
 const anim = [0, 1].map(() => ({ gas: 0, joy: 0, work: 0, tool: '', step: 0 })), pop = {}, junk = [];
-const CARD = 82, BG = 3, font = s => `${s}px "Cubic 11","PingFang TC",monospace`;
+const CARD = 50, BG = 3, font = s => `${s}px "Cubic 11","PingFang TC",monospace`;
 /* The game is always sideways. A phone held upright, or locked upright, gets the whole page turned a quarter clockwise,
    so page coordinates go through spot() and rect() instead of being read straight from the browser. */
 const root = document.documentElement, touch = matchMedia('(pointer:coarse)'); let turned = false, IW = 0;
@@ -190,27 +194,25 @@ function size() {
   for (const [c, v] of [['turned', turned], ['wide', wide()], ['short', H <= 600], ['tiny', H < 330], ['boxed', W < Math.max(screen.width, screen.height) - 1]]) root.classList.toggle(c, v);
   if (ready !== undefined && S) ui();
   const w = Math.round(W * dpr), h = Math.round(H * dpr); if (cv.width !== w || cv.height !== h || !bg) { cv.width = w; cv.height = h; bg = Art.street(Math.ceil(W / BG), Math.ceil(H / BG)); } x.setTransform(dpr, 0, 0, dpr, 0, 0); x.imageSmoothingEnabled = false; place(); }
-/* Upright: orders on top, kitchen, then controls. Sideways: the kitchen takes the full height, with orders and controls on both sides.
+/* Playing, orders sit in one strip along the top and the kitchen gets the whole rest of the screen, under see-through controls.
    Art pixels map to a whole number of screen pixels when that costs little. */
 const wide = () => W / H >= 1.15;
 function place() {
-  const play = !$('pad').hidden, side = wide(), top = !$('title').hidden ? rect('title').bottom + 14 : $('hud').hidden ? 12 : rect('hud').bottom + 6;
-  const snap = v => Math.round(v * dpr) / dpr, fit = u => { let s = u / 24 * dpr; const n = Math.floor(s); if (n / s > .85) s = n; return s / dpr; };
-  if (side && !play) { const s = fit(clamp(Math.min((H - 12) / 8.55, W * .46 / 8), 16, 90)), u = s * 24; G = { u, s, ox: snap(W * .5 + (W * .5 - u * 8) / 2), oy: snap((H - u * 8) / 2 + u * .17), cy: 0, w: 100, slots: [[0, 0], [0, 0], [0, 0]] }; return; }
-  if (side) {
-    const s = fit(clamp(Math.min((H - 12) / 8.55, (W - 400) / 8), 16, 90)), u = s * 24, ox = snap((W - u * 8) / 2);
-    G = { u, s, ox, oy: snap((H - u * 8) / 2 + u * .17), cy: 0 }; document.body.style.setProperty('--col', ox - 6 + 'px');
-    const l = rect('quit').left + 3, r = rect('snd').right - 3, room = ox - l - 14, y = rect('hud').bottom + 9, tall = H - y >= CARD * 2 + 160, w = Math.min(150, tall ? room : (room - 10) / 2);
-    G.slots = [[l, y], tall ? [l, y + CARD + 10] : [l + w + 10, y], [Math.max(r - w, ox + u * 8 + 14), y]]; G.w = w; G.low = Math.max(G.slots[0][1], G.slots[1][1]) + CARD; document.body.style.setProperty('--room', H - y - CARD - 14 + 'px'); return;
+  const play = !$('pad').hidden, side = wide(), snap = v => Math.round(v * dpr) / dpr, fit = u => { let s = u / 24 * dpr; const n = Math.floor(s); if (n / s > .96) s = n; return s / dpr; };
+  const put = (u, top, end, cy, w, slots) => { const s = fit(clamp(u, 16, 110)); u = s * 24; G = { u, s, ox: snap((W - u * COLS) / 2), oy: snap(top + Math.max(0, (end - top - u * (ROWS + .5)) / 2) + u * .36), cy, w, slots }; };
+  if (side && play) {
+    const q = rect('quit'), m = rect('mid').right + 11, r = rect('snd').left - 11, w = Math.min(200, (r - m - 20) / 3), left = m + (r - m - w * 3 - 20) / 2, top = q.top + CARD + 5;
+    /* stay just clear of a camera cutout, which sits inside the safe area */
+    const pad = Math.max(5, q.left - 18); return put(Math.min((H - top) / (ROWS + .45), (W - pad * 2) / COLS), top, H, 0, w, [0, 1, 2].map(i => [left + i * (w + 10), q.top]));
   }
-  const end = play ? rect('pad').top - 4 : rect('sheet').top - 18, cards = play ? CARD + 16 : 10, room = end - top - cards;
-  const s = fit(clamp(room / 8.5, play ? 20 : 30, Math.min((W - 8) / 8, 74))), u = s * 24, w = Math.min(150, (W - 40) / 3), left = (W - w * 3 - 20) / 2;
-  G = { u, s, ox: snap((W - u * 8) / 2), oy: snap(top + cards + Math.max(0, (room - u * 8.5) / 2) + u * .3), cy: top, w, slots: [0, 1, 2].map(i => [left + i * (w + 10), top + 7]) };
+  const top = !$('title').hidden ? rect('title').bottom + 6 : $('hud').hidden ? 12 : rect('hud').bottom + 6, end = play ? rect('pad').top - 4 : $('sheet').classList.contains('one') || !side ? rect('sheet').top - 8 : H, cards = play ? CARD + 16 : 0;
+  const w = Math.min(150, (W - 40) / 3), left = (W - w * 3 - 20) / 2;
+  put(Math.min((end - top - cards) / (ROWS + .5), (W - 12) / COLS), top + cards, end, top, w, [0, 1, 2].map(i => [left + i * (w + 10), top + 7]));
 }
 for (const t of ['resize', 'orientationchange']) addEventListener(t, () => { size(); setTimeout(size, 250); setTimeout(size, 700); });
 touch.addEventListener?.('change', size);
 const puff = (a, b, n, c, v = 2, r = 4, l = .7, up = 0) => { if (fx.length < 320) for (let i = 0; i < n; i++) { const t = Math.random() * 6.3, q = Math.random() * v; fx.push({ x: a, y: b, vx: Math.cos(t) * q, vy: Math.sin(t) * q - up, l: l * (.5 + Math.random() * .6), r: r * (.6 + Math.random() * .8), c: c[i % c.length] }); } };
-const at = c => [(c & 7) + .5, (c >> 3) + .35];
+const at = c => [(c % COLS) + .5, Math.floor(c / COLS) + .35];
 function chips(c, w) { const [a, b] = at(c), on = S.cells[c]; puff(a, b, 5, w === '洗' ? ['#fff', '#bfe9fa'] : w === '拍火' ? ['#ddd', '#ff8b1f'] : on === 'k' ? ['#7cc05a', '#cdeb9a'] : on === 't' ? ['#e4402f', '#ff8d76'] : ['#ef8193', '#fff0ea'], 3, 3, .4, 1); Sound.fx(w === '洗' ? 'wash' : w === '拍火' ? 'pat' : 'chop'); }
 function gas(i) { const p = S.pl[i]; anim[i].gas = .32; Sound.toot(Math.floor(Math.random() * 6)); for (let k = 0; k < 14 && fx.length < 320; k++) { const s = (Math.random() - .5) * 2.4, v = 1.5 + Math.random() * 3.5; fx.push({ x: p.x - p.dx * .35, y: p.y - p.dy * .35, vx: -p.dx * v - p.dy * s, vy: -p.dy * v + p.dx * s, l: .5 + Math.random() * .6, r: 5 + Math.random() * 8, c: ['#c8e88b', '#eaf7c4', '#a8cf5a'][k % 3], fog: 1 }); } }
 const word = (t, a, b, c = '#fff', l = 1.1) => fx.push({ x: a, y: b, vx: 0, vy: -.7, l, t, c });
@@ -223,7 +225,7 @@ function react() {
   if (S.phase === 'count') { const c = 1 + Math.floor(S.pt / .8); if (c !== tock && inGame()) Sound.fx('tick'); tock = c; } else tock = 0;
   const list = S.ev.filter(e => e[0] > oldEv); if (S.evn < oldEv) oldEv = S.evn;
   for (const [n, k, i, c] of list) {
-    oldEv = Math.max(oldEv, n); if (!inGame()) continue; const [a, b] = c >= 0 ? at(c) : [4, 3];
+    oldEv = Math.max(oldEv, n); if (!inGame()) continue; const [a, b] = c >= 0 ? at(c) : [COLS / 2, 3];
     if (k === 'chop' || k === 'wash' || k === 'pat') { anim[i].work = 1; anim[i].tool = k === 'chop' ? '切' : k === 'wash' ? '洗' : '拍'; if (!(guest() && i === 1)) chips(c, k === 'chop' ? '切' : k === 'wash' ? '洗' : '拍火'); continue; }
     if (k === 'no') { if (owns(i)) Sound.fx('no'); continue; }
     Sound.fx(k);
@@ -242,7 +244,7 @@ function react() {
     if (k === 'swap') { flash = calm ? .3 : 1; for (const p of S.pl) puff(p.x, p.y, 16, ['#fff', '#ffe066'], 5, 6, .7); }
     if (k === 'flip') { for (let q = 0; q < 9; q++) junk.push({ x: W * (.2 + Math.random() * .6), y: H * .3, vx: (Math.random() - .5) * 500, vy: -250 - Math.random() * 300, a: 0, w: (Math.random() - .5) * 14, c: q ? ['p', 'd', 'pNT', 'T', 'M'][q % 5] : 'table' }); shake = calm ? 0 : 1; try { navigator.vibrate?.(200); } catch {} }
     if (k === 'win') { done[S.lv] = Math.max(num(done[S.lv]), S.hp); store.set('done', done); }
-    if (k === 'win') for (let q = 0; q < 4; q++) puff(1 + q * 2, 3, 14, ['#ffb627', '#fff', '#ff9aa8', '#7cc05a'], 7, 5, 1.6);
+    if (k === 'win') for (let q = 0; q < 4; q++) puff(2 + q * 3.3, 3, 14, ['#ffb627', '#fff', '#ff9aa8', '#7cc05a'], 7, 5, 1.6);
   }
 }
 /* a box with stepped corners */
@@ -258,15 +260,15 @@ function customers(dt) {
     c.a = Math.min(1, c.a + dt * 4); if (c.end && (c.k += dt * 1.4) >= 1) { cards.delete(id); continue; }
     const q = c.k || 0, v = clamp(c.o.t / c.o.max, 0, 1), hot = !c.end && v < .25;
     x.save(); x.translate(G.slots[c.slot][0], G.slots[c.slot][1] - Math.round((1 - c.a) * 7) * 16); if (c.end === 'ok') { x.globalAlpha = 1 - q; x.translate(0, -q * 40); } if (c.end === 'flip') { x.translate(w / 2, 40 + q * q * 420); x.rotate(q * 5); x.translate(-w / 2, -40); }
-    slab(0, 0, w, CARD, hot && Math.sin(clock * 12) > 0 ? '#ffb3c4' : '#fff4dc'); x.fillStyle = '#e2cfae'; x.fillRect(0, CARD - 4, w, 4);
+    slab(0, 0, w, CARD, hot && Math.sin(clock * 12) > 0 ? '#ffb3c4' : '#fff4dc'); 
     const mood = c.end === 'flip' ? 2 : c.end ? 0 : v < .3 ? 2 : v < .55 ? 1 : 0, beat = clock * (mood === 2 ? 11 : 4) + id;
-    pic(Art.guest(id, mood, (clock + id * .7) % 3.1 < .12), 22 + (hot ? Math.round(Math.sin(clock * 40)) * 2 : 0), 28 - (c.end === 'ok' ? Math.abs(Math.sin(q * 12)) * 12 : Math.max(0, Math.round(Math.sin(beat) * 1.6))), 1.6);
-    if (mood === 2 && !c.end) for (const d of [-1, 1]) { const t = (clock * 1.8 + (d > 0 ? .5 : 0)) % 1; x.globalAlpha = 1 - t; x.fillStyle = '#ff5a3c'; x.fillRect(20 + d * (17 + t * 9), 12 - t * 12, 6, 6); x.globalAlpha = 1; }
+    pic(Art.guest(id, mood, (clock + id * .7) % 3.1 < .12), 21 + (hot ? Math.round(Math.sin(clock * 40)) * 2 : 0), 24 - (c.end === 'ok' ? Math.abs(Math.sin(q * 12)) * 12 : Math.max(0, Math.round(Math.sin(beat) * 1.6))), 1.34);
+    if (mood === 2 && !c.end) for (const d of [-1, 1]) { const t = (clock * 1.8 + (d > 0 ? .5 : 0)) % 1; x.globalAlpha = 1 - t; x.fillStyle = '#ff5a3c'; x.fillRect(19 + d * (15 + t * 6), 10 - t * 9, 5, 5); x.globalAlpha = 1; }
     if (c.end === 'ok') for (let i = 0; i < 4; i++) { const a = 10 + i * 24, b = 20 - q * (50 + i * 16); x.fillStyle = '#ff4f8b'; x.fillRect(a, b, 6, 6); x.fillRect(a + 8, b, 6, 6); x.fillRect(a, b + 4, 14, 5); x.fillRect(a + 3, b + 9, 8, 3); }
-    const p = [...c.o.r], s = Math.min(28, (w - 46) / p.length); p.forEach((f, i) => pic(Art.food(f), 44 + s * (i + .5) + ((w - 46) - s * p.length) / 2, 26, s / 19));
-    x.fillStyle = '#2a1740'; x.font = font(15); x.textAlign = 'center'; x.fillText(Sim.RECIPES[c.o.r], w / 2, 62, w - 6);
-    x.fillStyle = Art.INK; x.fillRect(6, 67, w - 12, 9); x.fillStyle = v > .5 ? '#2fd07a' : v > .25 ? '#ffb52e' : '#ff3b5c'; x.fillRect(8, 69, Math.max(3, Math.round((w - 16) * v / 3) * 3), 5);
-    if (!c.end && v < .4 && (clock + id * 1.3) % 2.6 < 1.3) { const t = NAG[v < .15 ? 3 : (id + Math.floor(clock / 2.6)) % 3]; x.fillStyle = '#ff3b5c'; x.fillRect(4, 48, w - 8, 18); x.fillStyle = '#fff'; x.font = font(15); x.fillText(t, w / 2, 62, w - 12); }
+    const p = [...c.o.r], s = Math.min(26, (w - 46) / p.length); p.forEach((f, i) => pic(Art.food(f), 42 + s * (i + .5) + ((w - 46) - s * p.length) / 2, 12, s / 19));
+    x.fillStyle = '#2a1740'; x.font = font(14); x.textAlign = 'center'; x.fillText(Sim.RECIPES[c.o.r], 42 + (w - 46) / 2, 36, w - 46);
+    x.fillStyle = Art.INK; x.fillRect(42, 40, w - 46, 7); x.fillStyle = v > .5 ? '#2fd07a' : v > .25 ? '#ffb52e' : '#ff3b5c'; x.fillRect(43, 41, Math.max(3, Math.round((w - 48) * v / 3) * 3), 5);
+    if (!c.end && v < .4 && (clock + id * 1.3) % 2.6 < 1.3) { const t = NAG[v < .15 ? 3 : (id + Math.floor(clock / 2.6)) % 3]; x.fillStyle = '#ff3b5c'; x.fillRect(42, 23, w - 46, 16); x.fillStyle = '#fff'; x.font = font(14); x.fillText(t, 42 + (w - 46) / 2, 36, w - 50); }
     x.restore();
   }
 }
@@ -284,10 +286,10 @@ function draw(dt) {
   clock += dt; shake = Math.max(0, shake - dt * 3); flash = Math.max(0, flash - dt * 2.5);
   const tg = inGame() && S.phase === 'play' ? Sim.target(S.lv, S.pl[seat()]) : -1, over = [], burning = Object.keys(S.fire).length > 0;
   for (const [i, q] of anim.entries()) { q.gas -= dt; q.joy -= dt; q.work = Math.max(0, q.work - dt * 7); const p = S.pl[i]; if (p?.mv && (q.step -= dt) < 0) { q.step = .16; fx.push({ x: p.x - p.dx * .3, y: p.y + .3, vx: -p.dx * .7, vy: -.3 - p.dy * .4, l: .35, r: 3, c: '#c9c2ea', fog: 1 }); } }
-  k.clearRect(0, 0, low.width, low.height); k.save(); k.translate(PADX, PADY); Art.R(k, -5, -6, 202, 202, Art.INK); Art.R(k, -4, -5, 200, 200, '#ff4f8b'); Art.R(k, -2, -3, 196, 196, Art.INK); Art.floor();
-  for (let r = 0; r < 8; r++) {
-    for (let c = 0; c < 8; c++) {
-      const n = r * 8 + c, t = Sim.tile(S.lv, n); if (t === '.') continue; Art.station(S, t, c, r, clock, r === 7 || !Sim.solid(S.lv, c, r + 1));
+  k.clearRect(0, 0, low.width, low.height); k.save(); k.translate(PADX, PADY); Art.R(k, -5, -6, KW + 10, KH + 10, Art.INK); Art.R(k, -4, -5, KW + 8, KH + 8, '#ff4f8b'); Art.R(k, -2, -3, KW + 4, KH + 4, Art.INK); Art.floor();
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const n = r * COLS + c, t = Sim.tile(S.lv, n); if (t === '.') continue; Art.station(S, t, c, r, clock, r === ROWS - 1 || !Sim.solid(S.lv, c, r + 1));
       const a = c * 24 + 12, b = r * 24 + 6, wok = t === 'S' && S.pr[n] != null; if (pop[n] > 0) pop[n] -= dt * 4; Art.item(S.cells[n], a + (wok && Math.sin(clock * 26 + n) > .6 ? 1 : 0), b - Math.round(Math.sin(Math.max(0, pop[n] || 0) * Math.PI) * 5));
       if (wok && Math.random() < dt * 5) fx.push({ x: a / 24 + (Math.random() - .5) * .5, y: b / 24 - .1, vx: Math.sin(clock * 2) * .3, vy: -.9, l: .9, r: 4, c: '#ffffff', fog: 1 });
       if (S.fire[n] && Math.random() < dt * 14) fx.push({ x: a / 24 + (Math.random() - .5) * .6, y: b / 24 - .5, vx: (Math.random() - .5) * 1.5, vy: -2.2, l: .9, r: 2, c: Math.random() < .5 ? '#ffe14a' : '#ff8a1f' }); if (tg === n) Art.frame(c * 24, r * 24 - 4);
@@ -298,18 +300,18 @@ function draw(dt) {
   }
   over.forEach(f => f());
   /* carrying something to cook with no pot waiting: show where the pots are */
-  const hand = inGame() && S.phase === 'play' ? S.pl[seat()].h : '', spots = [...Array(64).keys()];
-  if (Sim.COOK[hand] && !spots.some(c => S.cells[c] === 'o' && Sim.tile(S.lv, c) === 'S')) { const c = S.pots > 0 ? spots.find(c => Sim.tile(S.lv, c) === 'G') : spots.find(c => S.cells[c] === 'o'); if (c >= 0) Art.point((c & 7) * 24 + 12, (c >> 3) * 24 - 4, clock); }
-  if (hand[0] === 'o' && hand[1] !== 'x' && !Object.values(S.cells).includes(hand)) for (const c of spots) if (Sim.tile(S.lv, c) === 'S' && !S.cells[c]) { Art.point((c & 7) * 24 + 12, (c >> 3) * 24 - 4, clock); break; }
-  if (burning) { k.globalAlpha = .1 + Math.sin(clock * 19) * .04; Art.R(k, 0, -4, 192, 196, '#ff8a1f'); k.globalAlpha = 1; }
+  const hand = inGame() && S.phase === 'play' ? S.pl[seat()].h : '', spots = [...Array(CELLS).keys()];
+  if (Sim.COOK[hand] && !spots.some(c => S.cells[c] === 'o' && Sim.tile(S.lv, c) === 'S')) { const c = S.pots > 0 ? spots.find(c => Sim.tile(S.lv, c) === 'G') : spots.find(c => S.cells[c] === 'o'); if (c >= 0) Art.point((c % COLS) * 24 + 12, Math.floor(c / COLS) * 24 - 4, clock); }
+  if (hand[0] === 'o' && hand[1] !== 'x' && !Object.values(S.cells).includes(hand)) for (const c of spots) if (Sim.tile(S.lv, c) === 'S' && !S.cells[c]) { Art.point((c % COLS) * 24 + 12, Math.floor(c / COLS) * 24 - 4, clock); break; }
+  if (burning) { k.globalAlpha = .1 + Math.sin(clock * 19) * .04; Art.R(k, 0, -4, KW, KH + 4, '#ff8a1f'); k.globalAlpha = 1; }
   fx = fx.filter(f => (f.l -= dt) > 0);
   for (const f of fx) { f.x += f.vx * dt; f.y += f.vy * dt; if (f.t) continue; const q = Math.max(1, Math.round(f.r * (f.fog ? 1.2 - f.l * .4 : Math.min(1, f.l * 3)) / 2)), a = Math.round(f.x * 24), b = Math.round(f.y * 24); k.globalAlpha = f.fog ? Math.min(.75, f.l * 2) : 1; Art.R(k, a - q, b - q, q * 2, q * 2, f.c); if (f.fog && q > 2) { Art.R(k, a - q - 1, b - q + 1, q * 2 + 2, q * 2 - 2, f.c); } } k.globalAlpha = 1;
   k.restore();
   x.drawImage(bg, 0, 0, bg.width * BG, bg.height * BG); x.save(); x.scale(BG, BG); Art.signs(x, W / BG, H / BG, clock); Art.crowd(x, W / BG, H / BG * (wide() ? .8 : .86), clock); Art.bulbs(x, W / BG, Math.max(2, G.cy / BG - 3), clock); x.restore();
   const { u, s, ox, oy } = G, jx = Math.round(Math.sin(clock * 70) * shake * 2) * s, jy = Math.round(Math.cos(clock * 83) * shake * 2) * s; x.save(); x.translate(ox + jx, oy + jy); x.drawImage(low, -PADX * s, -PADY * s, low.width * s, low.height * s);
-  for (const f of fx) if (f.t) { x.globalAlpha = Math.min(1, f.l * 2.2); x.font = font(20); const q = x.measureText(f.t).width / 2 + 4; say(f.t, clamp(f.x * u, q, u * 8 - q), Math.max(18, f.y * u), 20, f.c); } x.globalAlpha = 1;
-  for (const i of [0, 1]) { dizzy[i] = Math.max(0, dizzy[i] - dt); if ((bub[i] -= dt) > 0 && S.pl[i]) { const t = SHOUT[S.say[i]], p = S.pl[i]; x.font = font(17); const w = Math.ceil(x.measureText(t).width) + 18, a = clamp(p.x * u, w / 2, u * 8 - w / 2), b = p.y * u - u * 1.35; slab(a - w / 2, b - 16, w, 28, i ? '#b8f4ff' : '#ffc4d0'); x.fillStyle = Art.INK; x.fillRect(p.x * u - 6, b + 15, 12, 3); x.fillRect(p.x * u - 3, b + 18, 6, 4); x.textAlign = 'center'; x.fillText(t, a, b + 4); } }
-  if (S.phase === 'play' && inGame() && LV[S.lv].swap && S.swapAt <= 3) { slab(u * 4 - 105, u * .25, 210, 40, Math.sin(clock * 14) > 0 ? '#fff' : '#ffd84a'); x.fillStyle = Art.INK; x.font = font(26); x.textAlign = 'center'; x.fillText(Math.ceil(S.swapAt) + (S.solo ? ' 秒後傳送！' : ' 秒後換班！'), u * 4, u * .25 + 29); }
+  for (const f of fx) if (f.t) { x.globalAlpha = Math.min(1, f.l * 2.2); x.font = font(20); const q = x.measureText(f.t).width / 2 + 4; say(f.t, clamp(f.x * u, q, u * COLS - q), Math.max(18, f.y * u), 20, f.c); } x.globalAlpha = 1;
+  for (const i of [0, 1]) { dizzy[i] = Math.max(0, dizzy[i] - dt); if ((bub[i] -= dt) > 0 && S.pl[i]) { const t = SHOUT[S.say[i]], p = S.pl[i]; x.font = font(17); const w = Math.ceil(x.measureText(t).width) + 18, a = clamp(p.x * u, w / 2, u * COLS - w / 2), b = p.y * u - u * 1.35; slab(a - w / 2, b - 16, w, 28, i ? '#b8f4ff' : '#ffc4d0'); x.fillStyle = Art.INK; x.fillRect(p.x * u - 6, b + 15, 12, 3); x.fillRect(p.x * u - 3, b + 18, 6, 4); x.textAlign = 'center'; x.fillText(t, a, b + 4); } }
+  if (S.phase === 'play' && inGame() && LV[S.lv].swap && S.swapAt <= 3) { slab(u * COLS / 2 - 105, u * .25, 210, 40, Math.sin(clock * 14) > 0 ? '#fff' : '#ffd84a'); x.fillStyle = Art.INK; x.font = font(26); x.textAlign = 'center'; x.fillText(Math.ceil(S.swapAt) + (S.solo ? ' 秒後傳送！' : ' 秒後換班！'), u * COLS / 2, u * .25 + 29); }
   x.restore(); pressure(dt); customers(dt);
   for (let i = junk.length - 1; i >= 0; i--) { const j = junk[i]; j.vy += 900 * dt; j.x += j.vx * dt; j.y += j.vy * dt; j.a += j.w * dt; if (j.y > H + 80) { junk.splice(i, 1); continue; } const c = j.c === 'table' ? Art.table() : Art.food(j.c); x.save(); x.translate(j.x, j.y); x.rotate(Math.round(j.a * 4) / 4); x.drawImage(c, -c.width * 1.25, -c.height * 1.25, c.width * 2.5, c.height * 2.5); x.restore(); }
   if (flash > 0) { x.globalAlpha = flash * .6; x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.globalAlpha = 1; }
@@ -335,12 +337,12 @@ function ui() {
   const sh = $('sheet'); sh.hidden = play; let h = '';
   if (mode === 'menu') h = `<div class="two"><button class="go" data-a="net" ${WEB ? '' : 'disabled style="opacity:.5"'}>兩支手機連線玩</button><button data-a="solo">一個人玩</button></div>${WEB ? (APPLE && !navigator.standalone ? '<p class="s">想要全螢幕：按瀏覽器的分享，再選「加入主畫面」，從主畫面打開。</p>' : '') : '<p class="s">這裡是試玩版，只能一個人玩。兩支手機連線要用網站版。</p>'}`;
   else if (mode === 'code') { const full = code.length === 5; h = `<div class="col"><h2>${full ? '加入房間' : '兩支手機連線'}</h2>${err ? `<p role="alert">${esc(err)}</p>` : ''}<button data-a="create" class="${full ? '' : 'go'}">${full ? '改開新房間' : '開新房間'}</button><p class="s">或輸入對方的房號：</p><div id="code" aria-label="房號 ${esc(code)}">${[0, 1, 2, 3, 4].map(i => `<b>${esc(code[i] || '')}</b>`).join('')}</div><div class="two"><button data-a="menu">返回</button><button data-a="join" ${full ? 'class="go"' : 'disabled style="opacity:.5"'}>加入</button></div></div><div class="col"><div id="abc">${[...ABC].map(c => `<button data-a="key" data-k="${c}">${c}</button>`).join('')}<button data-a="key" data-k="" aria-label="刪除">←</button></div></div>`; }
-  else if (mode === 'wait') h = `<h2>房號 ${esc(code)}</h2><p>${note ? esc(note) : '等對方進來。把連結傳給對方，或請對方輸入這個房號，誰先到都可以。'}</p><p class="s">可以切去 LINE 傳連結，傳完記得回到這個畫面。</p><button class="go" data-a="copy">複製邀請連結</button><button data-a="menu">返回</button>`;
+  else if (mode === 'wait') h = `<div class="col"><h2>房號 ${esc(code)}</h2><p>${note ? esc(note) : '等對方進來。把連結傳給對方，或請對方輸入這個房號，誰先到都可以。'}</p><p class="s">可以切去 LINE 傳連結，傳完記得回到這個畫面。</p></div><div class="col"><button class="go" data-a="copy">複製邀請連結</button><button data-a="menu">返回</button></div>`;
   else if (ph === 'sync') h = '<h2>進廚房中…</h2>';
-  else if (ph === 'ready') { const L = LV[S.lv]; h = `<div class="col"><h2>${net() ? `你是${NAME[seat()]}` : '選一間廚房'}</h2><div id="lv">${LV.map((l, i) => `<button data-a="pick" data-v="${i}" aria-pressed="${i === S.lv}">${l.n}<small>${done[i] ? '♥'.repeat(int(done[i], 1, 3)) + ' 過關' : '還沒過'}</small></button>`).join('')}</div><p class="s">${S.solo && L.tip1 || L.tip}</p><button data-a="menu">${net() ? '離開連線' : '返回'}</button></div><div class="col"><div class="menu">${[...new Set(L.r)].map(r => `<div><img alt="" src="${Art.icon('p' + r)}"><span><b>${Sim.RECIPES[r]}</b>${S.lv && r === L.r.at(-1) ? '<em>新菜</em>' : ''}<br>${[...r].map(c => PART[c]).join('＋')}</span></div>`).join('')}</div><button class="go" data-a="start" data-v="${S.lv}">開店</button></div>`; }
+  else if (ph === 'ready') { const L = LV[S.lv]; h = `<div class="col"><h2>${net() ? `你是${NAME[seat()]}` : '選一間廚房'}</h2><div id="lv">${LV.map((l, i) => `<button data-a="pick" data-v="${i}" aria-pressed="${i === S.lv}">${l.n}<small>${done[i] ? '♥'.repeat(int(done[i], 1, 3)) + ' 過關' : '還沒過'}</small></button>`).join('')}</div><p class="s">${S.solo && L.tip1 || L.tip}</p><button data-a="menu">${net() ? '離開連線' : '返回'}</button></div><div class="col"><div class="menu">${L.add.map((r, i, l) => `<div class="new${i === l.length - 1 && l.length % 2 ? ' whole' : ''}"><img alt="" src="${Art.icon('p' + r)}"><span><b>${Sim.RECIPES[r]}</b>${S.lv ? '<em>新菜</em>' : ''}<br>${[...r].map(c => PART[c]).join('＋')}</span></div>`).join('')}${L.r.slice(0, -L.add.length).map(r => `<div class="old"><b>${Sim.RECIPES[r]}</b><span>${[...r].map(c => `<img alt="${PART[c]}" src="${Art.icon(c)}">`).join('')}</span></div>`).join('')}</div><button class="go" data-a="start" data-v="${S.lv}">開店</button></div>`; }
   else { const w = ph === 'win', rows = [['切菜', 'chop', '刀'], ['上菜', 'serve', '盤'], ['煮到失火', 'burn', '次'], ['丟掉食物', 'bin', '次'], ['放屁', 'gas', '個']];
     h = `<div class="col"><h2>${w ? '打烊，賺到了！' : '客人翻桌，倒店了'}</h2><p>${w ? `${LV[S.lv].goal} 位客人都吃到了，剩 ${S.hp} 顆心。` : `上了 ${num(S.served)} 道菜，還差 ${num(LV[S.lv].goal - S.served)} 道。`}${w ? '' : blame()}</p>${w ? `<p class="s">${S.solo ? '' : '硬要怪一個人的話，'}${blame()}</p>` : ''}</div><div class="col"><table>${S.solo ? '' : `<tr><td></td><th>${NAME[0]}</th><th>${NAME[1]}</th></tr>`}${rows.map(([t, f, z]) => `<tr><td>${t}</td>${S.st.slice(0, S.pl.length).map(s => `<td>${num(s[f])} ${z}</td>`).join('')}</tr>`).join('')}</table>${w && S.lv < 5 ? `<button class="go" data-a="start" data-v="${S.lv + 1}">下一間：${LV[S.lv + 1].n}</button><button data-a="start" data-v="${S.lv}">再玩一次</button>` : `<button class="go" data-a="start" data-v="${S.lv}">再來一次</button>`}<button data-a="lobby">選關</button></div>`; }
-  sh.classList.toggle('one', !h.includes('class="col"')); sh.innerHTML = h; sh.scrollTop = 0; place();
+  sh.classList.toggle('one', mode === 'menu'); sh.innerHTML = h; sh.scrollTop = 0; place();
 }
 const type = c => { code = c ? clean(code + c) : code.slice(0, -1); err = ''; ui(); };
 document.addEventListener('click', e => {
@@ -368,7 +370,7 @@ const stickTo = e => {
   const [px, py] = spot(e); let a = px - st.ox, b = py - st.oy, z = Math.hypot(a, b);
   if (z > REACH * 1.5) { const k = 1 - REACH * 1.5 / z; st.ox += a * k; st.oy += b * k; a *= 1 - k; b *= 1 - k; z = REACH * 1.5; }
   const on = z > 9, k = Math.min(1, REACH / (z || 1)); st.x = on ? a / z : 0; st.y = on ? b / z : 0;
-  const edge = wide() ? Math.max(66, G.ox - 74) : W; base.style.left = Math.min(st.ox, edge) + 'px'; base.style.top = Math.max(Math.min(st.oy, H - 66), Math.min(wide() ? G.low + 68 : 0, H - 66)) + 'px'; knob.style.transform = `translate(${a * k}px,${b * k}px)`;
+  base.style.left = Math.max(66, st.ox) + 'px'; base.style.top = Math.min(st.oy, H - 66) + 'px'; knob.style.transform = `translate(${a * k}px,${b * k}px)`;
 };
 $('stick').addEventListener('pointerdown', e => { e.preventDefault(); if (st.id !== null) return; Sound.wake(); st.id = e.pointerId; $('stick').setPointerCapture(e.pointerId); [st.ox, st.oy] = spot(e); base.classList.add('on'); stickTo(e); });
 $('stick').addEventListener('pointermove', e => { if (e.pointerId === st.id) stickTo(e); });
@@ -393,9 +395,9 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { Sou
 
 /* ---------- the scene behind the menu ---------- */
 let goals = [];
-function demo() { S = Sim.fresh(1); S.cells = { 27: 'pNT', 28: 'T', 35: 'pK', 36: 'T', 8: 'K', 57: 'on', 58: 'oN', 61: 'o' }; S.pots = 0; S.pr = { 57: .5 }; S.pl[0].h = 'pKT'; S.pl[1].h = 'n'; goals = [null, null]; }
+function demo() { S = Sim.fresh(1); S.cells = { 34: 'pNT', 35: 'T', 48: 'pK', 49: 'T', 41: 'K', 74: 'on', 75: 'oN' }; S.pots = 1; S.pr = { 74: .5 }; S.pl[0].h = 'pKT'; S.pl[1].h = 'n'; goals = [null, null]; }
 function wander(dt) {
-  S.pl.forEach((p, i) => { let g = goals[i]; if (!g || Math.hypot(g.x - p.x, g.y - p.y) < .2 || (g.l -= dt) < 0) { const f = [...Array(64).keys()].filter(c => Sim.tile(S.lv, c) === '.'), c = f[Math.floor(Math.random() * f.length)]; g = goals[i] = { x: (c & 7) + .5, y: (c >> 3) + .5, l: 2.5 }; if (Math.random() < .4) { S.fa[i]++; Sim.shove(p, p.dx * 8, p.dy * 8); } } Sim.walk(S.lv, p, (g.x - p.x) * 2, (g.y - p.y) * 2, dt, S.pl[1 - i]); });
+  S.pl.forEach((p, i) => { let g = goals[i]; if (!g || Math.hypot(g.x - p.x, g.y - p.y) < .2 || (g.l -= dt) < 0) { const f = [...Array(CELLS).keys()].filter(c => Sim.tile(S.lv, c) === '.'), c = f[Math.floor(Math.random() * f.length)]; g = goals[i] = { x: (c % COLS) + .5, y: Math.floor(c / COLS) + .5, l: 2.5 }; if (Math.random() < .4) { S.fa[i]++; Sim.shove(p, p.dx * 8, p.dy * 8); } } Sim.walk(S.lv, p, (g.x - p.x) * 2, (g.y - p.y) * 2, dt, S.pl[1 - i]); });
 }
 /* ---------- loop ---------- */
 let prev = performance.now(), acc = 0; const DT = 1 / 60;
@@ -419,6 +421,17 @@ function tick(now) {
   requestAnimationFrame(tick);
 }
 window.__kit = { get S() { return S; }, press, down, get info() { return { mode, host, paused, G, seat: seat() }; }, sound: () => Sound.info };
+/* A phone may keep an old copy of the page for a while, above all when opened from the home screen.
+   Outside a game, look for a newer one and switch to it. Tried once per version, so it can never loop. */
+const VER = document.querySelector('script[src*="sim.js"]').src.split('v=')[1]; let looked = -1e9;
+async function renew() {
+  if (!WEB || inGame() || performance.now() - looked < 6e4) return; looked = performance.now();
+  try {
+    const t = await (await fetch(location.pathname + location.search, { cache: 'reload' })).text(), v = t.match(/sim\.js\?v=(\d+)/)?.[1];
+    if (v && +v > +VER && !inGame() && sessionStorage.getItem('kit.ver') !== v) { sessionStorage.setItem('kit.ver', v); location.reload(); }
+  } catch {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) renew(); }); renew();
 demo(); sndUi(); size(); ui();
 if (WEB && code.length === 5) { const last = store.get('room', null); if (last?.code === code && Date.now() - num(last.t) < 36e5) join(); else { mode = 'code'; ui(); } }
 document.fonts?.load('12px "Cubic 11"').then(place, () => {}); requestAnimationFrame(tick);

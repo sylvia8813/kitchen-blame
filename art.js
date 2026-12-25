@@ -119,7 +119,7 @@ function guest(k, mood, blink) {
 }
 /* ---------- kitchen ---------- */
 const TUB = { k: ['#2f7de0', '#1b4f9c'], t: ['#ffc42e', '#c07f0e'], m: ['#ff4a5e', '#a81f3c'], n: ['#b76bff', '#7434b8'], b: ['#ff86b8', '#b8467c'] };
-const floor = () => { for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const a = c * 24, b = r * 24, d = (r + c) % 2; R(x, a, b, 24, 24, d ? '#77709f' : '#827bab'); R(x, a, b, 24, 1, d ? '#827bab' : '#918ab9'); R(x, a, b + 23, 24, 1, '#6a638f'); if ((r * 5 + c * 3) % 7 === 0) { R(x, a + 6, b + 9, 3, 1, '#6a638f'); R(x, a + 14, b + 16, 2, 1, '#918ab9'); } } };
+const floor = () => { for (let r = 0; r < Sim.ROWS; r++) for (let c = 0; c < Sim.COLS; c++) { const a = c * 24, b = r * 24, d = (r + c) % 2; R(x, a, b, 24, 24, d ? '#77709f' : '#827bab'); R(x, a, b, 24, 1, d ? '#827bab' : '#918ab9'); R(x, a, b + 23, 24, 1, '#6a638f'); if ((r * 5 + c * 3) % 7 === 0) { R(x, a + 6, b + 9, 3, 1, '#6a638f'); R(x, a + 14, b + 16, 2, 1, '#918ab9'); } } };
 function top(t, open) {
   return sprite('s' + t + open, 24, 32, g => {
     const tub = TUB[t], main = tub ? tub[0] : t === 'S' ? '#3c3f5c' : t === 'O' ? '#ffb52e' : '#b9c9e2', side = tub ? tub[1] : t === 'S' ? '#23243a' : t === 'O' ? '#c2700e' : '#6b7ba4';
@@ -171,7 +171,7 @@ const walker = (k, f) => sprite(['w', k, f].join(), 14, 23, g => {
 const crowd = (g, w, y, clock) => { for (let i = 0; i < 7; i++) { const v = 7 + (i * 5) % 9, span = w + 60, d = i % 2 ? 1 : -1, a = Math.round(((i * 71 + clock * v) % span) - 30), f = Math.floor(clock * v * .5 + i) % 2, c = walker(i, f); g.save(); g.translate(d > 0 ? a : w - a, y + (i * 3) % 7 - f); g.scale(d, 1); g.drawImage(c, -7, -23); g.restore(); } };
 /* shop signs, some with a loose wire */
 const SIGN = [['麵', '#ff4f8b'], ['茶', '#3fe0d8'], ['冰', '#7fb4ff'], ['炸', '#ffd84a'], ['湯', '#ff8a1f']];
-const signs = (g, w, h, clock) => { g.textAlign = 'center'; g.font = '12px "Cubic 11","PingFang TC",monospace'; SIGN.forEach(([t, c], i) => { const a = Math.round(w * (.04 + i * .23)), b = Math.round(h * (.36 + (i * 7 % 3) * .06)), on = i % 2 ? Math.sin(clock * 2 + i) > -.8 : Math.sin(clock * 17 + i * 5) + Math.sin(clock * 3.1 + i) > -1.3; R(g, a - 10, b - 14, 20, 20, INK); R(g, a - 9, b - 13, 18, 18, on ? c : '#4a3f6b'); R(g, a - 8, b - 12, 16, 16, '#1c1036'); g.fillStyle = on ? c : '#5a4a78'; g.fillText(t, a, b); }); };
+const signs = (g, w, h, clock) => { g.textAlign = 'center'; g.font = '12px "Cubic 11","PingFang TC",monospace'; SIGN.forEach(([t, c], i) => { const a = Math.round(w * (.11 + i * .195)), b = Math.round(h * (.36 + (i * 7 % 3) * .06)), on = i % 2 ? Math.sin(clock * 2 + i) > -.8 : Math.sin(clock * 17 + i * 5) + Math.sin(clock * 3.1 + i) > -1.3; R(g, a - 10, b - 14, 20, 20, INK); R(g, a - 9, b - 13, 18, 18, on ? c : '#4a3f6b'); R(g, a - 8, b - 12, 16, 16, '#1c1036'); g.fillStyle = on ? c : '#5a4a78'; g.fillText(t, a, b); }); };
 /* bulbs on a sagging wire, blinking */
 function bulbs(g, w, y, clock) { for (let a = 0; a < w; a++) R(g, a, Math.round(y + Math.sin((a % 48) / 48 * Math.PI) * (7 + Math.sin(clock * 1.3 + (a / 48 | 0)))), 1, 1, '#0d0720'); for (let i = 0; i * 12 < w; i++) { const a = i * 12 + 5, b = Math.round(y + Math.sin((a % 48) / 48 * Math.PI) * (7 + Math.sin(clock * 1.3 + (a / 48 | 0)))), on = Math.sin(clock * 3 + i * 2.1) > -.5; R(g, a - 1, b + 1, 3, 4, on ? ['#ffd84a', '#ff4f8b', '#3fe0d8'][i % 3] : '#5a4a78'); if (on) R(g, a - 1, b + 1, 1, 1, '#fff'); } }
 /* the walking stick: 0 is the base with four arrows, 1 is the knob */

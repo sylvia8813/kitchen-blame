@@ -1,18 +1,18 @@
 // a slow pair: only ONE of the two moves at any time, with a pause before every press
 const S=require('./sim.js');
-const DT=1/60;
+const DT=1/60,W=S.COLS,N=W*S.ROWS;
 const PAUSE=+process.argv[2]||.3;
 function run(lv,seed,solo,pause=PAUSE){let a=seed;const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
  const s=S.fresh(lv,solo);S.start(s,lv);const ids=s.pl.map((_,i)=>i);const tick=()=>{S.step(s,DT,rnd);if(s.phase==='dead'||s.phase==='win'||s.t>900)throw s.phase};
- const adj=c=>[c-8,c+8,c-1,c+1].filter(n=>n>=0&&n<64&&Math.abs((n&7)-(c&7))<2);
- const cellOf=i=>Math.floor(s.pl[i].y)*8+Math.floor(s.pl[i].x);
+ const adj=c=>[c-W,c+W,c-1,c+1].filter(n=>n>=0&&n<N&&Math.abs((n%W)-(c%W))<2);
+ const cellOf=i=>Math.floor(s.pl[i].y)*W+Math.floor(s.pl[i].x);
  const bfs=i=>{const st=cellOf(i),d={[st]:null},q=[st];for(const c of q)for(const n of adj(c))if(!(n in d)&&S.tile(lv,n)==='.'){d[n]=c;q.push(n)}return d};
  const stand=(i,c)=>{const d=bfs(i);let b=-1,bl=99;for(const n of adj(c))if(n in d){let l=0,k=n;while(d[k]!==null){k=d[k];l++}if(l<bl){bl=l;b=n}}return b<0?null:{n:b,l:bl,d}};
  const wait=t=>{for(let k=0;k<t;k+=DT)tick()};
  const go=(i,c)=>{for(;;){const ep=s.ep,w=stand(i,c);if(!w)return false;const path=[];for(let k=w.n;k!==null;k=w.d[k])path.unshift(k);
-   for(const k of path){let g=0;while(s.ep===ep&&Math.hypot((k&7)+.5-s.pl[i].x,(k>>3)+.5-s.pl[i].y)>.12){S.walk(lv,s.pl[i],((k&7)+.5-s.pl[i].x)*4,((k>>3)+.5-s.pl[i].y)*4,DT);tick();if(g++>400)throw 'stuck'}if(s.ep!==ep)break}
-   if(s.ep!==ep)continue;s.pl[i].dx=(c&7)-(w.n&7);s.pl[i].dy=(c>>3)-(w.n>>3);wait(pause);if(s.ep!==ep)continue;if(S.target(lv,s.pl[i])!==c)throw 'target '+c+' '+S.target(lv,s.pl[i]);return true}};
- const cells=f=>[...Array(64).keys()].filter(f),near=(i,cs)=>cs.map(c=>[c,stand(i,c)]).filter(e=>e[1]).sort((a,b)=>a[1].l-b[1].l)[0]?.[0];
+   for(const k of path){let g=0;while(s.ep===ep&&Math.hypot((k%W)+.5-s.pl[i].x,Math.floor(k/W)+.5-s.pl[i].y)>.12){S.walk(lv,s.pl[i],((k%W)+.5-s.pl[i].x)*4,(Math.floor(k/W)+.5-s.pl[i].y)*4,DT);tick();if(g++>400)throw 'stuck'}if(s.ep!==ep)break}
+   if(s.ep!==ep)continue;s.pl[i].dx=(c%W)-(w.n%W);s.pl[i].dy=Math.floor(c/W)-Math.floor(w.n/W);wait(pause);if(s.ep!==ep)continue;if(S.target(lv,s.pl[i])!==c)throw 'target '+c+' '+S.target(lv,s.pl[i]);return true}};
+ const cells=f=>[...Array(N).keys()].filter(f),near=(i,cs)=>cs.map(c=>[c,stand(i,c)]).filter(e=>e[1]).sort((a,b)=>a[1].l-b[1].l)[0]?.[0];
  const press=(i,c)=>{const e=s.evn;S.grab(s,i,c);const k=s.ev.at(-1);if(k[1]==='no'||k[1]==='wrong')throw k[1]+' '+S.tile(lv,c)+' '+s.pl[i].h+' on '+s.cells[c]};
  const plain=()=>cells(c=>S.tile(lv,c)==='#'&&!s.cells[c]);
  const busy=i=>s.pl[i].h!=='';

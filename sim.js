@@ -3,39 +3,43 @@
    Ready for a plate: K, T, M (fried), N (boiled), B (bun). d dirty plate, p + ready parts = plate,
    o = pot, o + n or c = cooking, o + N or M = done, ox = burnt. Nothing cooks without a pot. */
 const Sim = (() => {
-const COLS = 8, ROWS = 8, SPEED = 4.2, BODY = .31;
+const COLS = 14, ROWS = 6, SPEED = 4.2, BODY = .31;
 const CHOP = { k: 'K', t: 'T', m: 'c' }, COOK = { c: 'M', n: 'N' }, READY = 'BKMNT';
 const RECIPES = {
-  K: '涼拌小黃瓜', KT: '番茄黃瓜盤', NT: '番茄麵', MN: '肉片麵', BKM: '黃瓜刈包', KMN: '黃瓜肉片麵', BMT: '番茄刈包'
+  K: '涼拌小黃瓜', T: '冰鎮番茄', KT: '番茄黃瓜盤', BK: '黃瓜刈包', BT: '番茄刈包', NT: '番茄麵', KN: '黃瓜涼麵',
+  MN: '肉片麵', BKM: '黃瓜肉刈包', KMN: '黃瓜肉片麵', BMT: '番茄肉刈包'
 };
-/* r: every dish so far, the new one twice. Orders are dealt from a shuffled pile of these, so all of them turn up. */
-/* Map: 1 2 start spots, k t m n b crates, C board, S stove, G pot rack, P plates, R dirty plates come back, W sink, O serving window, X bin */
+/* add: dishes this level brings in. Every earlier dish stays on the menu, each customer orders a different one,
+   and the level ends when the whole menu has been served, so goal is the length of the menu. */
+/* Maps are wide to fill a phone held sideways. The bottom corners stay plain, because thumbs rest there.
+   1 2 start spots, k t m n b crates, C board, S stove, G pot rack, P plates, R dirty plates come back, W sink, O serving window, X bin */
 const LV = [
-  { n: '第一天擺攤', tip: '盤子先放桌上，切好的菜放進去，再端到窗口。', goal: 5, gap: 13, wait: 50, r: ['K', 'KT'],
-    m: ['###OO###', 'k......P', 'k.1..2.P', '#......#', 't..##..C', 't..##..C', '#......#', '###X####'] },
-  { n: '誰在顧火', tip: '先拿鍋子放上爐子，再把麵下鍋。煮太久會燒起來。', goal: 6, gap: 17, wait: 68, r: ['K', 'KT', 'NT', 'NT'],
-    m: ['#P#OO#P#', 'C......k', 'C.1..2.t', '#..##..#', 'n..##..#', 'n......G', '#......X', '#SS##SS#'] },
-  { n: '一人一半', tip: '廚房被隔開了，東西放在中間的檯子傳過去。', goal: 7, gap: 21, wait: 88, door: 1, tip1: '中間的檯子擋路，只有一個缺口可以走。', r: ['K', 'KT', 'NT', 'MN', 'MN'],
-    m: ['###X#OO#', 'k...#..P', 'm.1.#..P', 't...#..G', 'n...#.2S', 'C...#..X', 'C...#..#', '#####SS#'] },
-  { n: '突然換班', tip: '每隔一陣子，兩人會突然對調位置。', goal: 7, gap: 22, wait: 92, swap: 28, door: 1, tip1: '每隔一陣子，你會突然被傳送到另一邊。', r: ['K', 'KT', 'NT', 'MN', 'BKM', 'BKM'],
-    m: ['##X##OO#', 'k...#..P', 't.1.#..P', 'm...#..b', 'n...#.2G', 'C...#..S', 'C...#..S', '######X#'] },
-  { n: '洗碗地獄', tip: '盤子只有 3 個，用完要洗。', goal: 8, gap: 26, wait: 105, plates: 3, r: ['K', 'KT', 'NT', 'MN', 'BKM', 'KMN', 'KMN'],
-    m: ['#R#OO#P#', 'W......k', 'W.1..2.t', '#..##..m', 'C..##..n', 'C......G', '#......b', '#SSS#X##'] },
-  { n: '尖峰時間', tip: '隔開、換班、洗碗，全部一起來。', goal: 9, gap: 29, wait: 120, plates: 3, swap: 32, door: 1, tip1: '繞路、傳送、洗碗，全部一起來。', r: ['K', 'KT', 'NT', 'MN', 'BKM', 'KMN', 'BMT', 'BMT'],
-    m: ['#X###OR#', 'k...#..P', 'm.1.#..t', 'G...#..n', 'W...#..b', 'S...#.2C', 'S...#..C', '##SS##X#'] }
+  { n: '第一天擺攤', tip: '盤子先放桌上，切好的菜放進去，再端到窗口。', gap: 13, wait: 50, add: ['K', 'T', 'KT', 'BK', 'BT'],
+    m: ['#k#P##OO##P#t#', '#............#', 'b...1.##.2...b', '#.....##.....#', '#............#', '###CXXC#######'] },
+  { n: '誰在顧火', tip: '先拿鍋子放上爐子，再把麵下鍋。煮太久會燒起來。', gap: 17, wait: 72, add: ['NT', 'KN'],
+    m: ['#kt#P#OO#P#G##', '#............#', 'n..1..##..2..C', 'b.....##.....C', '#............#', '##X#SS#S######'] },
+  { n: '一人一半', tip: '廚房被隔開了，東西放在中間的檯子傳過去。', gap: 21, wait: 88, door: 1, tip1: '中間的檯子擋路，只有一個缺口可以走。', add: ['MN'],
+    m: ['#kt#C###POOSS#', '#......#.....G', 'm..1...#..2..b', 'n......#.....X', '#......#.....#', '####C#########'] },
+  { n: '突然換班', tip: '每隔一陣子，兩人會突然對調位置。', gap: 22, wait: 92, swap: 28, door: 1, tip1: '每隔一陣子，你會突然被傳送到另一邊。', add: ['BKM'],
+    m: ['#k#t#X##SSPOO#', '#......#.....G', 'm..1...#..2..b', 'n......#.....X', '#......#.....#', '###CC#########'] },
+  { n: '洗碗地獄', tip: '盤子只有 3 個，用完要洗。', gap: 26, wait: 112, plates: 3, add: ['KMN'],
+    m: ['#kt#P#OO#R#m##', '#............#', 'W..1..##..2..n', 'G.....##.....b', '#............#', '#X#CCSSS######'] },
+  { n: '尖峰時間', tip: '隔開、換班、洗碗，全部一起來。', gap: 29, wait: 130, plates: 3, swap: 32, door: 1, tip1: '繞路、傳送、洗碗，全部一起來。', add: ['BMT'],
+    m: ['#R#P#OO##ktCC#', '#......#.....m', 'W..1...#..2..n', 'G......#.....b', '#......#.....#', '###SS#X#######'] }
 ];
 /* One cook alone gets a doorway through the kitchens that are split in two. */
 let alone = false;
-for (const L of LV) L.one = L.door ? L.m.map((r, y) => y === 3 || y === 4 ? r.slice(0, 4) + '.' + r.slice(5) : r) : L.m;
+LV.reduce((menu, L) => { L.r = [...menu, ...L.add]; L.goal = L.r.length; return L.r; }, []);
+for (const L of LV) L.one = L.door ? L.m.map((r, y) => y === 2 || y === 3 ? r.slice(0, 7) + '.' + r.slice(8) : r) : L.m;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const tile = (lv, c) => { const t = LV[lv][alone ? 'one' : 'm'][c >> 3]?.[c & 7] ?? '#'; return t === '1' || t === '2' ? '.' : t; };
-const solid = (lv, x, y) => x < 0 || y < 0 || x >= COLS || y >= ROWS || tile(lv, y * 8 + x) !== '.';
+const tile = (lv, c) => { const t = LV[lv][alone ? 'one' : 'm'][Math.floor(c / COLS)]?.[c % COLS] ?? '#'; return t === '1' || t === '2' ? '.' : t; };
+const solid = (lv, x, y) => x < 0 || y < 0 || x >= COLS || y >= ROWS || tile(lv, y * COLS + x) !== '.';
 const spawn = lv => ['1', '2'].map(k => { const y = LV[lv].m.findIndex(r => r.includes(k)); return { x: LV[lv].m[y].indexOf(k) + .5, y: y + .5 }; });
 
 /* solo: one cook, more patient customers. It also picks which map tile() reads. */
 function fresh(lv, solo) {
   alone = !!solo;
-  return { phase: 'ready', lv, solo: alone, hp: 3, t: 0, pt: 0, served: 0, cells: {}, pr: {}, fire: {}, by: {}, orders: [], next: 0, oid: 0, last: '', bag: [],
+  return { phase: 'ready', lv, solo: alone, hp: 3, t: 0, pt: 0, served: 0, cells: {}, pr: {}, fire: {}, by: {}, orders: [], next: 0, oid: 0, bag: [...LV[lv].r],
     clean: LV[lv].plates ?? 0, pots: 3, dirty: 0, back: [], swapAt: LV[lv].swap ?? 0, ep: 0, evn: 0, ev: [], tries: 0,
     pl: spawn(lv).slice(0, solo ? 1 : 2).map(p => ({ ...p, dx: 0, dy: 1, vx: 0, vy: 0, h: '', mv: 0 })),
     st: [0, 1].map(() => ({ chop: 0, serve: 0, burn: 0, bin: 0, gas: 0 })), fa: [0, 0], say: [0, 0], sn: [0, 0] };
@@ -68,10 +72,10 @@ function downwind(p, x, y, r) { const dx = x - p.x, dy = y - p.y, d = Math.hypot
 function target(lv, p) {
   let best = -1, top = -9;
   for (let y = Math.floor(p.y) - 1; y <= Math.floor(p.y) + 1; y++) for (let x = Math.floor(p.x) - 1; x <= Math.floor(p.x) + 1; x++) {
-    if (x < 0 || y < 0 || x > 7 || y > 7 || !solid(lv, x, y)) continue;
+    if (x < 0 || y < 0 || x >= COLS || y >= ROWS || !solid(lv, x, y)) continue;
     const dx = x + .5 - p.x, dy = y + .5 - p.y, d = Math.hypot(dx, dy), dot = (dx * p.dx + dy * p.dy) / d;
     if (d > 1.3 || dot < .4) continue;
-    const v = dot - d * .7; if (v > top) { top = v; best = y * 8 + x; }
+    const v = dot - d * .7; if (v > top) { top = v; best = y * COLS + x; }
   }
   return best;
 }
@@ -149,13 +153,11 @@ function act(s, i, c) {
 function fart(s, i) {
   if (s.phase !== 'play') return;
   const p = s.pl[i]; s.fa[i]++; s.st[i].gas++;
-  for (let c = 0; c < 64; c++) if (tile(s.lv, c) === 'S' && s.pr[c] != null && !s.fire[c] && downwind(p, (c & 7) + .5, (c >> 3) + .5, 1.8)) { s.pr[c] += s.pr[c] < 1 ? .2 : .1; s.by[c] = i; event(s, 'whoosh', i, c); }
+  for (let c = 0; c < COLS * ROWS; c++) if (tile(s.lv, c) === 'S' && s.pr[c] != null && !s.fire[c] && downwind(p, (c % COLS) + .5, Math.floor(c / COLS) + .5, 1.8)) { s.pr[c] += s.pr[c] < 1 ? .2 : .1; s.by[c] = i; event(s, 'whoosh', i, c); }
 }
 /* ---------- time ---------- */
 function order(s, rnd) {
-  if (!s.bag.length) s.bag = [...LV[s.lv].r];
-  const pool = s.bag.filter(r => r !== s.last), r = (pool.length ? pool : s.bag)[Math.floor(rnd() * (pool.length || s.bag.length))];
-  s.bag.splice(s.bag.indexOf(r), 1); s.last = r; const max = (LV[s.lv].wait + (s.oid || !s.pots || s.lv < 1 ? 0 : 15)) * (s.solo ? 1.1 : 1);
+  const r = s.bag.splice(Math.floor(rnd() * s.bag.length), 1)[0]; const max = (LV[s.lv].wait + (s.oid || !s.pots || s.lv < 1 ? 0 : 15)) * (s.solo ? 1.1 : 1);
   s.orders.push({ id: ++s.oid, r, t: max, max }); event(s, 'order');
 }
 function step(s, dt, rnd = Math.random) {
@@ -166,7 +168,7 @@ function step(s, dt, rnd = Math.random) {
   s.next -= dt;
   if (s.orders.length < 3 && s.served + s.orders.length < L.goal && (s.next <= 0 || !s.orders.length)) { order(s, rnd); s.next = L.gap * (s.solo ? 1.3 : 1) * (1 - .25 * s.served / L.goal); /* the queue speeds up as the night goes on */ }
   for (const o of [...s.orders]) if ((o.t -= dt) <= 0) {
-    s.orders.splice(s.orders.indexOf(o), 1); s.hp--; event(s, 'flip');
+    s.orders.splice(s.orders.indexOf(o), 1); s.bag.push(o.r); s.hp--; event(s, 'flip');
     if (s.hp <= 0) { s.phase = 'dead'; s.pt = 0; event(s, 'dead'); return; }
   }
   while (s.back.length && s.back[0] <= s.t) { s.back.shift(); s.dirty++; event(s, 'back'); }
@@ -183,6 +185,6 @@ function step(s, dt, rnd = Math.random) {
     if (s.swapAt <= 0) { const [a, b = spawn(s.lv).sort((p, q) => Math.hypot(q.x - a.x, q.y - a.y) - Math.hypot(p.x - a.x, p.y - a.y))[0]] = s.pl; [a.x, b.x] = [b.x, a.x]; [a.y, b.y] = [b.y, a.y]; a.vx = a.vy = b.vx = b.vy = 0; s.ep++; s.swapAt = L.swap; event(s, 'swap'); }
   }
 }
-return { LV, RECIPES, CHOP, COOK, clamp, tile, solid, fresh, start, walk, shove, downwind, target, plan, grab, work, act, fart, step, event, isPlate, isPot };
+return { COLS, ROWS, LV, RECIPES, CHOP, COOK, clamp, tile, solid, fresh, start, walk, shove, downwind, target, plan, grab, work, act, fart, step, event, isPlate, isPot };
 })();
 if (typeof module !== 'undefined') module.exports = Sim;
