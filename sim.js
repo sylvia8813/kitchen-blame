@@ -47,7 +47,7 @@ function walk(lv, p, ix, iy, dt, other) {
   if (p.mv) { p.dx = ix / Math.min(1, q); p.dy = iy / Math.min(1, q); const z = Math.hypot(p.dx, p.dy); p.dx /= z; p.dy /= z; }
   p.x += ((p.mv ? ix * SPEED : 0) + p.vx) * dt; p.y += ((p.mv ? iy * SPEED : 0) + p.vy) * dt;
   const k = Math.exp(-6 * dt); p.vx *= k; p.vy *= k;
-  if (other) { const dx = p.x - other.x, dy = p.y - other.y, d = Math.hypot(dx, dy); if (d < .6 && d > .001) { p.x += dx / d * (.6 - d) * .5; p.y += dy / d * (.6 - d) * .5; } }
+  if (other) { const dx = p.x - other.x, dy = p.y - other.y, d = Math.hypot(dx, dy); if (d < .46 && d > .001) { p.x += dx / d * (.46 - d) * .5; p.y += dy / d * (.46 - d) * .5; } }
   for (let n = 0; n < 2; n++) for (let y = Math.floor(p.y) - 1; y <= Math.floor(p.y) + 1; y++) for (let x = Math.floor(p.x) - 1; x <= Math.floor(p.x) + 1; x++) {
     if (!solid(lv, x, y)) continue;
     const cx = clamp(p.x, x, x + 1), cy = clamp(p.y, y, y + 1), dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy);
