@@ -13,30 +13,35 @@ const LV = [
     m: ['###OO###', 'k......P', 'k.1..2.P', '#......#', 't..##..C', 't..##..C', '#......#', '###X####'] },
   { n: '誰在顧火', tip: '麵煮太久會燒起來，要有人盯著。', goal: 6, gap: 17, wait: 80, r: ['NT', 'NT', 'KT'],
     m: ['#P#OO#P#', 'C......k', 'C.1..2.t', '#..##..#', 'n..##..#', 'n......#', '#......X', '#SS##SS#'] },
-  { n: '一人一半', tip: '廚房被隔開了，東西放在中間的檯子傳過去。', goal: 7, gap: 19, wait: 90, r: ['NT', 'MN', 'MN'],
+  { n: '一人一半', tip: '廚房被隔開了，東西放在中間的檯子傳過去。', goal: 7, gap: 19, wait: 90, door: 1, tip1: '中間的檯子擋路，只有一個缺口可以走。', r: ['NT', 'MN', 'MN'],
     m: ['###X#OO#', 'm...#..P', 'm.1.#..P', 't...#..#', 'n...#.2S', 'C...#..X', 'C...#..#', '#####SS#'] },
-  { n: '突然換班', tip: '每隔一陣子，兩人會突然對調位置。', goal: 7, gap: 21, wait: 100, swap: 28, r: ['BKM', 'NT', 'MN'],
+  { n: '突然換班', tip: '每隔一陣子，兩人會突然對調位置。', goal: 7, gap: 21, wait: 100, swap: 28, door: 1, tip1: '每隔一陣子，你會突然被傳送到另一邊。', r: ['BKM', 'NT', 'MN'],
     m: ['##X##OO#', 'k...#..P', 't.1.#..P', 'm...#..b', 'n...#.2#', 'C...#..S', 'C...#..S', '######X#'] },
   { n: '洗碗地獄', tip: '盤子只有 3 個，用完要洗。', goal: 8, gap: 19, wait: 95, plates: 3, r: ['KT', 'MN', 'BKM'],
     m: ['#R#OO#P#', 'W......k', 'W.1..2.t', '#..##..m', 'C..##..n', 'C......#', '#......b', '#SSS#X##'] },
-  { n: '尖峰時間', tip: '隔開、換班、洗碗，全部一起來。', goal: 9, gap: 23, wait: 120, plates: 3, swap: 32, r: ['NT', 'MN', 'BKM', 'KT'],
+  { n: '尖峰時間', tip: '隔開、換班、洗碗，全部一起來。', goal: 9, gap: 23, wait: 120, plates: 3, swap: 32, door: 1, tip1: '繞路、傳送、洗碗，全部一起來。', r: ['NT', 'MN', 'BKM', 'KT'],
     m: ['#X###OR#', 'k...#..P', 'm.1.#..t', '#...#..n', 'W...#..b', 'S...#.2C', 'S...#..C', '##SS##X#'] }
 ];
+/* One cook alone gets a doorway through the kitchens that are split in two. */
+let alone = false;
+for (const L of LV) L.one = L.door ? L.m.map((r, y) => y === 3 || y === 4 ? r.slice(0, 4) + '.' + r.slice(5) : r) : L.m;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const tile = (lv, c) => { const t = LV[lv].m[c >> 3]?.[c & 7] ?? '#'; return t === '1' || t === '2' ? '.' : t; };
+const tile = (lv, c) => { const t = LV[lv][alone ? 'one' : 'm'][c >> 3]?.[c & 7] ?? '#'; return t === '1' || t === '2' ? '.' : t; };
 const solid = (lv, x, y) => x < 0 || y < 0 || x >= COLS || y >= ROWS || tile(lv, y * 8 + x) !== '.';
 const spawn = lv => ['1', '2'].map(k => { const y = LV[lv].m.findIndex(r => r.includes(k)); return { x: LV[lv].m[y].indexOf(k) + .5, y: y + .5 }; });
 
-function fresh(lv, easy) {
-  return { phase: 'ready', lv, easy: !!easy, hp: 3, t: 0, pt: 0, served: 0, cells: {}, pr: {}, fire: {}, by: {}, orders: [], next: 0, oid: 0, last: '',
+/* solo: one cook, more patient customers. It also picks which map tile() reads. */
+function fresh(lv, easy, solo) {
+  alone = !!solo;
+  return { phase: 'ready', lv, easy: !!easy, solo: alone, hp: 3, t: 0, pt: 0, served: 0, cells: {}, pr: {}, fire: {}, by: {}, orders: [], next: 0, oid: 0, last: '',
     clean: LV[lv].plates ?? 0, dirty: 0, back: [], swapAt: LV[lv].swap ?? 0, ep: 0, evn: 0, ev: [], tries: 0,
-    pl: spawn(lv).map(p => ({ ...p, dx: 0, dy: 1, vx: 0, vy: 0, h: '', mv: 0 })),
+    pl: spawn(lv).slice(0, solo ? 1 : 2).map(p => ({ ...p, dx: 0, dy: 1, vx: 0, vy: 0, h: '', mv: 0 })),
     st: [0, 1].map(() => ({ chop: 0, serve: 0, burn: 0, bin: 0, gas: 0 })), fa: [0, 0], say: [0, 0], sn: [0, 0] };
 }
 /* k: kind, i: player or -1, c: cell or -1. The last few travel with every update so the other phone misses none. */
 function event(s, k, i = -1, c = -1) { s.ev.push([++s.evn, k, i, c]); if (s.ev.length > 10) s.ev.shift(); }
 function start(s, lv) {
-  const n = fresh(lv, s.easy);
+  const n = fresh(lv, s.easy, s.solo);
   Object.assign(s, n, { phase: 'count', ep: s.ep + 1, evn: s.evn, ev: s.ev, fa: s.fa, say: s.say, sn: s.sn, tries: (s.lv === lv && s.phase !== 'win' ? s.tries : 0) + 1 });
 }
 /* ---------- moving ---------- */
@@ -137,7 +142,7 @@ function fart(s, i) {
 function order(s, rnd) {
   const all = LV[s.lv].r; let r = all[Math.floor(rnd() * all.length)];
   if (r === s.last && rnd() < .6) r = all[Math.floor(rnd() * all.length)];
-  s.last = r; const max = LV[s.lv].wait * (s.easy ? 1.8 : 1);
+  s.last = r; const max = LV[s.lv].wait * (s.easy ? 1.8 : 1) * (s.solo ? 1.5 : 1);
   s.orders.push({ id: ++s.oid, r, t: max, max }); event(s, 'order');
 }
 function step(s, dt, rnd = Math.random) {
@@ -146,7 +151,7 @@ function step(s, dt, rnd = Math.random) {
   if (s.phase !== 'play') return;
   s.t += dt;
   s.next -= dt;
-  if (s.orders.length < 3 && s.served + s.orders.length < L.goal && (s.next <= 0 || !s.orders.length)) { order(s, rnd); s.next = L.gap * (s.easy ? 1.3 : 1); }
+  if (s.orders.length < 3 && s.served + s.orders.length < L.goal && (s.next <= 0 || !s.orders.length)) { order(s, rnd); s.next = L.gap * (s.easy ? 1.3 : 1) * (s.solo ? 1.4 : 1); }
   for (const o of [...s.orders]) if ((o.t -= dt) <= 0) {
     s.orders.splice(s.orders.indexOf(o), 1); s.hp--; event(s, 'flip');
     if (s.hp <= 0) { s.phase = 'dead'; s.pt = 0; event(s, 'dead'); return; }
@@ -154,7 +159,7 @@ function step(s, dt, rnd = Math.random) {
   while (s.back.length && s.back[0] <= s.t) { s.back.shift(); s.dirty++; event(s, 'back'); }
   for (const k in s.cells) {
     const c = +k; if (tile(s.lv, c) !== 'S' || s.cells[c] === 'x') continue;
-    const was = s.pr[c]; s.pr[c] += dt / (was < 1 ? 8 : s.easy ? 18 : 11);
+    const was = s.pr[c]; s.pr[c] += dt / (was < 1 ? 8 : (s.easy ? 18 : 11) * (s.solo ? 1.5 : 1));
     if (was < 1 && s.pr[c] >= 1 || COOK[s.cells[c]] && s.pr[c] >= 1) { s.cells[c] = COOK[s.cells[c]] || s.cells[c]; event(s, 'cooked', -1, c); }
     if (was < 1.55 && s.pr[c] >= 1.55) event(s, 'smoke', -1, c);
     if (s.pr[c] >= 2) { s.cells[c] = 'x'; delete s.pr[c]; s.fire[c] = 1; s.st[s.by[c] ?? 0].burn++; event(s, 'fire', s.by[c] ?? 0, c); }
@@ -162,7 +167,7 @@ function step(s, dt, rnd = Math.random) {
   if (L.swap) {
     const was = s.swapAt; s.swapAt -= dt;
     if (was > 3 && s.swapAt <= 3) event(s, 'warn');
-    if (s.swapAt <= 0) { const [a, b] = s.pl; [a.x, b.x] = [b.x, a.x]; [a.y, b.y] = [b.y, a.y]; a.vx = a.vy = b.vx = b.vy = 0; s.ep++; s.swapAt = L.swap; event(s, 'swap'); }
+    if (s.swapAt <= 0) { const [a, b = spawn(s.lv).sort((p, q) => Math.hypot(q.x - a.x, q.y - a.y) - Math.hypot(p.x - a.x, p.y - a.y))[0]] = s.pl; [a.x, b.x] = [b.x, a.x]; [a.y, b.y] = [b.y, a.y]; a.vx = a.vy = b.vx = b.vy = 0; s.ep++; s.swapAt = L.swap; event(s, 'swap'); }
   }
 }
 return { LV, RECIPES, CHOP, COOK, clamp, tile, solid, fresh, start, walk, shove, downwind, target, plan, grab, work, act, fart, step, event, isPlate };

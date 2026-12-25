@@ -48,12 +48,15 @@ function food(code) {
 }
 const item = (code, a, b) => { if (code) stamp(food(code), a, b); };
 /* ---------- the cooks: 0 is the black bear, 1 is the leopard cat; look is d, u or s (right) ---------- */
-function cookSprite(i, look, f, ill) {
-  return sprite(['c', i, look, f, ill].join(), 30, 34, g => {
-    const fur = ill ? '#8fb04a' : i ? '#e8ab58' : '#3a3a55', dark = ill ? '#5f7a2c' : i ? '#6b3f22' : '#26263c', band = i ? '#25c7e8' : '#ff3b5c', bandL = i ? '#a5f3ff' : '#ff9aac', s = look === 's' ? 4 : 0, y = f ? -1 : 0;
-    R(g, 9, 29 - (f === 1 ? 2 : 0), 5, 3, dark); R(g, 16, 29 - (f === 2 ? 2 : 0), 5, 3, dark);
-    if (i) { const t = look === 's' ? 3 : 22; for (let k = 0; k < 4; k++) R(g, t + (look === 's' ? 0 : k > 2 ? 1 : 0), 20 + k * 2 + y, 4, 2, k % 2 ? dark : fur); }
+/* face: '' calm, z blink, g straining, j happy, o shocked */
+function cookSprite(i, look, f, ill, face, wag) {
+  return sprite(['c', i, look, f, ill, face, wag].join(), 30, 34, g => {
+    const fur = ill ? '#8fb04a' : i ? '#e8ab58' : '#3a3a55', dark = ill ? '#5f7a2c' : i ? '#6b3f22' : '#26263c', band = i ? '#25c7e8' : '#ff3b5c', bandL = i ? '#a5f3ff' : '#ff9aac', s = look === 's' ? 4 : 0, y = f % 2 ? -1 : 0;
+    const st = look === 's' ? [[0, 0], [3, -2], [0, 0], [-3, 0]][f] : [[0, 0], [0, -2], [0, 0], [0, 0]][f], sw = look === 's' ? [[0, 0], [-3, 0], [0, 0], [3, -2]][f] : [[0, 0], [0, 0], [0, 0], [0, -2]][f];
+    R(g, 9 + st[0], 29 + st[1], 5, 3, dark); R(g, 16 + sw[0], 29 + sw[1], 5, 3, dark);
+    if (i) { const t = look === 's' ? 3 : 22; for (let k = 0; k < 4; k++) R(g, t + (wag ? (3 - k >> 1) * (look === 's' ? -1 : 1) : 0), 20 + k * 2 + y, 4, 2, k % 2 ? dark : fur); }
     E(g, 15, 24.5 + y, 7, 6, fur);
+    const arm = face === 'j' ? -7 : face === 'o' ? -4 : 0; for (const a of [6, 21]) { R(g, a, 21 + y + arm, 3, 6, dark); R(g, a, 25 + y + arm - (arm ? 5 : 0), 3, 2, i ? '#fff1d6' : '#e3b98c'); }
     if (look !== 'u') { if (i) { E(g, 15 + s / 2, 25 + y, 4, 4, '#fff1d6'); R(g, 10 + s / 2, 20 + y, 10, 3, band); R(g, 13 + s / 2, 23 + y, 4, 2, band); } else { const v = 15 + s / 2; for (let k = 0; k < 4; k++) { R(g, v - 5 + k, 20 + k + y, 2, 2, '#fff6dc'); R(g, v + 3 - k, 20 + k + y, 2, 2, '#fff6dc'); } } }
     else if (i) P(g, dark, [12, 23], [17, 24], [14, 27], [18, 21], [11, 26]);
     if (i) { for (const a of [5, 20]) { R(g, a, 4 + y, 5, 5, dark); R(g, a + 1, 2 + y, 3, 2, dark); R(g, a + 1, 5 + y, 3, 3, look === 'u' ? '#fff1d6' : '#ff9ab0'); } } else { E(g, 7, 5.5 + y, 3.4, 3.4, fur); E(g, 23, 5.5 + y, 3.4, 3.4, fur); if (look !== 'u') { E(g, 7, 6 + y, 1.6, 1.6, '#8a6a7a'); E(g, 23, 6 + y, 1.6, 1.6, '#8a6a7a'); } }
@@ -61,24 +64,34 @@ function cookSprite(i, look, f, ill) {
     if (look === 'u') { if (i) { for (const a of [11, 15, 19]) R(g, a - 1, 10 + y, 2, 6, dark); } }
     else {
       if (i) { R(g, 12 + s, 8 + y, 1, 3, dark); R(g, 17 + s, 8 + y, 1, 3, dark); if (!s) R(g, 6, 13 + y, 2, 1, dark); R(g, s ? 8 : 22, 13 + y, 2, 1, dark); }
-      E(g, 15 + s * 1.25, 16.5 + y, i ? 5 : 4.6, 3.4, i ? '#fff1d6' : '#e3b98c'); R(g, 14 + Math.round(s * 1.25), 14 + y, 3, 2, i ? '#ff6f91' : INK); R(g, 15 + Math.round(s * 1.25), 17 + y, 1, 1, INK);
-      for (const a of [9 + s, 18 + s]) { if (ill) { P(g, INK, [a, 11 + y], [a + 1, 12 + y], [a + 2, 13 + y], [a + 2, 11 + y], [a, 13 + y]); continue; } R(g, a, 11 + y, 3, 4, '#fff'); R(g, a + (s ? 1 : a < 15 ? 1 : 0), 12 + y, 2, 3, INK); }
+      E(g, 15 + s * 1.25, 16.5 + y, i ? 5 : 4.6, 3.4, i ? '#fff1d6' : '#e3b98c'); R(g, 14 + Math.round(s * 1.25), 14 + y, 3, 2, i ? '#ff6f91' : INK); { const m = 14 + Math.round(s * 1.25); if (face === 'j') { R(g, m, 17 + y, 4, 2, INK); R(g, m + 1, 18 + y, 2, 1, '#ff5f7f'); } else if (face === 'o') R(g, m, 17 + y, 3, 3, INK); else if (face === 'g') { R(g, m - 1, 18 + y, 5, 1, INK); } else R(g, m + 1, 17 + y, 1, 1, INK); }
+      for (const a of [9 + s, 18 + s]) { if (ill) { P(g, INK, [a, 11 + y], [a + 1, 12 + y], [a + 2, 13 + y], [a + 2, 11 + y], [a, 13 + y]); continue; }
+        const lit = i ? INK : '#fff'; if (face === 'z') { R(g, a, 13 + y, 3, 1, lit); continue; } if (face === 'j') { P(g, lit, [a, 13 + y], [a + 1, 12 + y], [a + 2, 13 + y]); R(g, a, 14 + y, 3, 1, '#ff8fa8'); continue; } if (face === 'g') { const l = a < 13 + s; P(g, lit, [l ? a : a + 2, 11 + y], [a + 1, 12 + y], [l ? a : a + 2, 13 + y]); R(g, a, 15 + y, 3, 1, '#ff5f7f'); continue; }
+        if (face === 'o') { R(g, a - 1, 10 + y, 4, 5, '#fff'); R(g, a, 12 + y, 1, 2, INK); continue; } R(g, a, 11 + y, 3, 4, '#fff'); R(g, a + (s ? 1 : a < 15 ? 1 : 0), 12 + y, 2, 3, INK); }
     }
     R(g, 5, 6 + y, 20, 3, band); R(g, 6, 6 + y, 18, 1, bandL); if (look !== 'd') { const a = look === 's' ? 2 : 13; R(g, a, 8 + y, 4, 3, band); R(g, a + (look === 's' ? -1 : 1), 11 + y, 2, 3, bandL); }
   });
 }
 function cook(i, a, b, p, clock, o = {}) {
-  a = Math.round(a); b = Math.round(b); const side = Math.abs(p.dx) > Math.abs(p.dy) * 1.1, look = side ? 's' : p.dy < 0 ? 'u' : 'd', f = p.mv ? 1 + Math.floor(clock * 9 + i) % 2 : 0;
-  x.globalAlpha = .35; E(x, a, b + 6, 9, 3.5, INK); x.globalAlpha = 1;
+  a = Math.round(a); b = Math.round(b); const side = Math.abs(p.dx) > Math.abs(p.dy) * 1.1, look = side ? 's' : p.dy < 0 ? 'u' : 'd', f = p.mv ? Math.floor(clock * 11 + i * 2) % 4 : 0, left = side && p.dx < 0;
+  const joy = o.joy > 0 ? Math.round(Math.abs(Math.sin(o.joy * 9)) * 7) : 0, face = o.gas > 0 ? 'g' : o.joy > 0 ? 'j' : o.scared ? 'o' : (clock * .9 + i * .37) % 3 < .13 ? 'z' : '';
+  /* squash and stretch, in whole pixels: breathing, landing, pushing one out */
+  const q = o.gas > 0 ? Math.round(Math.sin(o.gas * 28) * 3) : o.work > 0 ? Math.round(o.work * 2) : !p.mv && Math.sin(clock * 3.4 + i) > .4 ? 1 : 0;
+  x.globalAlpha = .35; E(x, a, b + 6, 9 - joy / 3, 3.5, INK); x.globalAlpha = 1;
   if (o.me) { const c = i ? '#25c7e8' : '#ff3b5c'; for (let k = 0; k < 16; k++) { const t = k * Math.PI / 8 + clock * 1.5; if (k % 4 < 3) R(x, Math.round(a + Math.cos(t) * 12), Math.round(b + 6 + Math.sin(t) * 5), 2, 2, c); } }
-  const hold = () => item(p.h, a + (look === 's' ? (p.dx < 0 ? -9 : 9) : 0), b + (look === 'u' ? -3 : 3) - (f ? 1 : 0));
+  const hold = () => item(p.h, a + (look === 's' ? (left ? -9 : 9) : 0), b + (look === 'u' ? -3 : 3) - (f % 2) - joy);
   if (p.h && look === 'u') hold();
-  stamp(cookSprite(i, look, f, !!o.dizzy), a + (o.dizzy ? Math.round(Math.sin(clock * 30)) : 0), b - 9, side && p.dx < 0);
+  const c = cookSprite(i, look, f, !!o.dizzy, face, Math.sin(clock * 6) > 0), w = c.width + q, h = c.height - q, dx = o.dizzy ? Math.round(Math.sin(clock * 30)) : 0;
+  x.save(); x.translate(a + dx, b + 8 - joy); if (left) x.scale(-1, 1); x.drawImage(c, -Math.round(w / 2), -h, w, h); x.restore();
+  if (o.dizzy) for (let k = 0; k < 3; k++) { const t = clock * 6 + k * 2.1; R(x, Math.round(a + Math.cos(t) * 9), Math.round(b - 27 + Math.sin(t) * 3), 2, 2, '#ffe14a'); }
+  if (o.scared && !o.dizzy) for (const k of [-1, 1]) { const t = (clock * 2 + k) % 1; R(x, a + k * Math.round(11 + t * 5), Math.round(b - 22 - t * 5), 2, 3, '#7fe3ff'); }
   if (p.h && look !== 'u') hold();
+  /* the cleaver comes down on the board, or a sponge goes round */
+  if (o.work > 0 && o.tool) { const m = a + Math.round(p.dx * 17), n = b - 6 + Math.round(p.dy * 14), u = Math.round((1 - o.work) * 9); if (o.tool === '切') { const k = Math.round(o.work * 9); R(x, m - 6, n - 9 + (9 - k), 11, 8, INK); R(x, m - 5, n - 8 + (9 - k), 9, 6, '#eef6ff'); R(x, m - 5, n - 3 + (9 - k), 9, 1, '#9db4d4'); R(x, m + 4, n - 8 + (9 - k), 5, 3, '#7a3f1e'); } else { R(x, m - 5 + u, n - 5, 9, 6, INK); R(x, m - 4 + u, n - 4, 7, 4, o.tool === '洗' ? '#ffd84a' : '#ff9ac0'); } }
 }
 /* ---------- customers from the night market: grandma, student, office worker, uncle, girl with buns ---------- */
-function guest(k, mood) {
-  k %= 5; return sprite('g' + k + mood, 26, 28, g => {
+function guest(k, mood, blink) {
+  k %= 5; return sprite('g' + k + mood + !!blink, 26, 28, g => {
     const skin = mood === 2 ? '#ff6a4d' : mood ? '#ffb27a' : '#ffd0a0', hair = ['#b57aff', '#4a2c1c', '#2d2a44', '#8a8a9c', '#ff5fa8'][k];
     if (k === 0) for (const [a, b] of [[5, 9], [7, 5], [13, 3.5], [19, 5], [21, 9], [21, 14], [5, 14]]) E(g, a, b, 4.2, 4.2, hair);
     if (k === 4) { E(g, 5, 5, 4, 4, hair); E(g, 21, 5, 4, 4, hair); }
@@ -88,7 +101,7 @@ function guest(k, mood) {
     if (k === 1) { R(g, 4, 6, 18, 5, '#ffd84a'); R(g, 6, 3, 14, 3, '#ffd84a'); R(g, 3, 10, 20, 2, '#e09a1c'); R(g, 11, 6, 4, 3, '#fff'); }
     if (k === 2) R(g, 5, 6, 16, 4, hair); if (k === 4) { R(g, 5, 7, 16, 3, hair); R(g, 5, 10, 3, 4, hair); R(g, 18, 10, 3, 4, hair); }
     if (k === 3) { R(g, 4, 11, 2, 5, hair); R(g, 20, 11, 2, 5, hair); R(g, 9, 7, 4, 1, '#fff2dc'); }
-    for (const a of [9, 15]) { R(g, a, 13, 2, 3, INK); if (mood) P(g, INK, ...(a < 12 ? [[a - 2, 10], [a - 1, 10], [a, 11], [a + 1, 11], [a + 2, 12]] : [[a + 3, 10], [a + 2, 10], [a + 1, 11], [a, 11], [a - 1, 12]])); }
+    for (const a of [9, 15]) { R(g, a, blink ? 15 : 13, 2, blink ? 1 : 3, INK); if (mood) P(g, INK, ...(a < 12 ? [[a - 2, 10], [a - 1, 10], [a, 11], [a + 1, 11], [a + 2, 12]] : [[a + 3, 10], [a + 2, 10], [a + 1, 11], [a, 11], [a - 1, 12]])); }
     if (k === 0 || k === 2) { for (const a of [7, 14]) { R(g, a, 12, 5, 1, '#39406b'); R(g, a, 16, 5, 1, '#39406b'); } R(g, 12, 13, 2, 1, '#39406b'); }
     if (k === 3) R(g, 9, 17, 8, 2, '#5a5266');
     if (mood === 2) { R(g, 10, 19, 6, 3, INK); R(g, 11, 19, 4, 1, '#fff'); } else if (mood) R(g, 10, 20, 6, 1, INK); else { R(g, 10, 19, 6, 1, INK); R(g, 11, 20, 4, 1, '#e0405a'); }
@@ -137,9 +150,24 @@ function street(w, h) {
   const y = Math.floor(h * .62); R(g, 0, y, w, h - y, '#241640'); for (let q = y; q < h; q += 8) { R(g, 0, q, w, 1, '#30204f'); for (let a = (q / 8 | 0) % 2 * 10; a < w; a += 20) R(g, a, q, 1, 8, '#30204f'); }
   return c;
 }
+/* people strolling past, 14 x 22 */
+const walker = (k, f) => sprite(['w', k, f].join(), 14, 23, g => {
+  const hair = ['#4a2c1c', '#ff5fa8', '#2d2a44', '#ffd84a', '#8a8a9c', '#b57aff'][k % 6], shirt = ['#25c7e8', '#ffd84a', '#ff4f8b', '#7fe08a', '#ff9a3c', '#e8eefc'][k * 5 % 6];
+  E(g, 7, 5.5, 4.5, 4.5, hair); R(g, 6, 5, 5, 4, '#ffd0a0'); R(g, 9, 6, 1, 2, INK); R(g, 4, 10, 7, 7, shirt); R(g, 6, 11, 2, 5, '#00000030');
+  if (f) { R(g, 3, 17, 3, 4, '#39406b'); R(g, 9, 17, 3, 3, '#39406b'); } else { R(g, 5, 17, 2, 5, '#39406b'); R(g, 8, 17, 2, 5, '#39406b'); }
+  if (k % 3 === 0) { R(g, 11, 9, 2, 5, '#fff'); R(g, 11, 11, 2, 3, '#a8562a'); } else if (k % 3 === 1) { R(g, 11, 6, 1, 9, '#d8942c'); for (const b of [6, 9]) R(g, 10, b, 3, 2, '#e01f3a'); }
+});
+const crowd = (g, w, y, clock) => { for (let i = 0; i < 7; i++) { const v = 7 + (i * 5) % 9, span = w + 60, d = i % 2 ? 1 : -1, a = Math.round(((i * 71 + clock * v) % span) - 30), f = Math.floor(clock * v * .5 + i) % 2, c = walker(i, f); g.save(); g.translate(d > 0 ? a : w - a, y + (i * 3) % 7 - f); g.scale(d, 1); g.drawImage(c, -7, -23); g.restore(); } };
+/* shop signs, some with a loose wire */
+const SIGN = [['麵', '#ff4f8b'], ['茶', '#3fe0d8'], ['冰', '#7fb4ff'], ['炸', '#ffd84a'], ['湯', '#ff8a1f']];
+const signs = (g, w, h, clock) => { g.textAlign = 'center'; g.font = '12px "Cubic 11","PingFang TC",monospace'; SIGN.forEach(([t, c], i) => { const a = Math.round(w * (.04 + i * .23)), b = Math.round(h * (.36 + (i * 7 % 3) * .06)), on = i % 2 ? Math.sin(clock * 2 + i) > -.8 : Math.sin(clock * 17 + i * 5) + Math.sin(clock * 3.1 + i) > -1.3; R(g, a - 10, b - 14, 20, 20, INK); R(g, a - 9, b - 13, 18, 18, on ? c : '#4a3f6b'); R(g, a - 8, b - 12, 16, 16, '#1c1036'); g.fillStyle = on ? c : '#5a4a78'; g.fillText(t, a, b); }); };
 /* bulbs on a sagging wire, blinking */
-function bulbs(g, w, y, clock) { for (let a = 0; a < w; a++) R(g, a, Math.round(y + Math.sin((a % 48) / 48 * Math.PI) * 7), 1, 1, '#0d0720'); for (let i = 0; i * 12 < w; i++) { const a = i * 12 + 5, b = Math.round(y + Math.sin((a % 48) / 48 * Math.PI) * 7), on = Math.sin(clock * 3 + i * 2.1) > -.5; R(g, a - 1, b + 1, 3, 4, on ? ['#ffd84a', '#ff4f8b', '#3fe0d8'][i % 3] : '#5a4a78'); if (on) R(g, a - 1, b + 1, 1, 1, '#fff'); } }
+function bulbs(g, w, y, clock) { for (let a = 0; a < w; a++) R(g, a, Math.round(y + Math.sin((a % 48) / 48 * Math.PI) * (7 + Math.sin(clock * 1.3 + (a / 48 | 0)))), 1, 1, '#0d0720'); for (let i = 0; i * 12 < w; i++) { const a = i * 12 + 5, b = Math.round(y + Math.sin((a % 48) / 48 * Math.PI) * (7 + Math.sin(clock * 1.3 + (a / 48 | 0)))), on = Math.sin(clock * 3 + i * 2.1) > -.5; R(g, a - 1, b + 1, 3, 4, on ? ['#ffd84a', '#ff4f8b', '#3fe0d8'][i % 3] : '#5a4a78'); if (on) R(g, a - 1, b + 1, 1, 1, '#fff'); } }
+/* the walking stick: 0 is the base with four arrows, 1 is the knob */
+const stick = k => (k ? sprite('knob', 21, 21, g => { E(g, 10.5, 10.5, 9.5, 9.5, '#b3265c'); E(g, 10.5, 9.8, 9.2, 8.6, '#ff4f8b'); E(g, 10, 7, 6, 3.6, '#ff9cc0'); })
+  : sprite('base', 44, 44, g => { E(g, 22, 22, 21, 21, '#8d74d8'); E(g, 22, 22, 19, 19, '#2c1c56'); E(g, 22, 22, 13, 13, '#3d2a72'); for (let i = 0; i < 4; i++) for (const [a, b, w, h] of [[21 - i, 5 + i, 2 + i * 2, 1], [21 - i, 38 - i, 2 + i * 2, 1], [5 + i, 21 - i, 1, 2 + i * 2], [38 - i, 21 - i, 1, 2 + i * 2]]) R(g, a, b, w, h, '#c9b8f0'); })).toDataURL();
+const table = () => sprite('table', 40, 24, g => { R(g, 2, 4, 36, 5, '#c4763a'); R(g, 2, 4, 36, 2, '#f2bf74'); R(g, 6, 9, 3, 13, '#7a3f1e'); R(g, 31, 9, 3, 13, '#7a3f1e'); });
 const icons = {};
 const icon = code => icons[code] ??= food(code).toDataURL();
-return { use: c => { x = c; }, R, item, food, cook, guest, floor, station, flame, meter, frame, street, bulbs, icon, INK };
+return { use: c => { x = c; x.imageSmoothingEnabled = false; }, R, item, food, cook, guest, floor, station, flame, meter, frame, street, crowd, signs, bulbs, table, icon, stick, INK };
 })();
