@@ -3,7 +3,7 @@ const S=require('./sim.js');
 const DT=1/60,W=S.COLS,N=W*S.ROWS;
 const PAUSE=+process.argv[2]||.3;
 function run(lv,seed,solo,pause=PAUSE){let a=seed;const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
- const s=S.fresh(lv,solo);S.start(s,lv);const ids=s.pl.map((_,i)=>i);const tick=()=>{S.step(s,DT,rnd);if(s.phase==='dead'||s.phase==='win'||s.t>900)throw s.phase};
+ const s=S.fresh(lv,solo);S.start(s,lv);const ids=s.pl.map((_,i)=>i);const tick=()=>{S.step(s,DT,rnd);ids.forEach(i=>S.whack(s,i));if(s.phase==='dead'||s.phase==='win'||s.t>900)throw s.phase};
  const adj=c=>[c-W,c+W,c-1,c+1].filter(n=>n>=0&&n<N&&Math.abs((n%W)-(c%W))<2);
  const cellOf=i=>Math.floor(s.pl[i].y)*W+Math.floor(s.pl[i].x);
  const bfs=i=>{const st=cellOf(i),d={[st]:null},q=[st];for(const c of q)for(const n of adj(c))if(!(n in d)&&S.tile(lv,n)==='.'){d[n]=c;q.push(n)}return d};
@@ -20,11 +20,11 @@ function run(lv,seed,solo,pause=PAUSE){let a=seed;const rnd=()=>{a|=0;a=a+0x6D2B
  // move what i holds to a cell in set(); returns holder
  const carry=(i,set)=>{for(let g=0;g<30;g++){const c=near(i,set());if(c!==undefined){if(!go(i,c))continue;press(i,c);return[i,c]}
    const o=1-i;if(busy(o))drop(o);const sh=plain().filter(c=>stand(0,c)&&stand(1,c));const h=near(i,sh);if(h===undefined){throw'nohand'}if(!go(i,h))continue;press(i,h);if(go(o,h)){press(o,h);i=o}else{go(i,h);press(i,h)}}throw 'carry'};
- const pick=set=>{for(let g=0;g<30;g++){const cs=set();if(!cs.length){wait(.2);g-=.5;continue}for(const i of ids){const c=near(i,cs);if(c===undefined)continue;if(busy(i))drop(i);if(!go(i,c))break;press(i,c);return i}}throw 'pick'};
+ const pick=set=>{for(let g=0;g<30;g++){const cs=set();if(!cs.length){wait(.2);g+=.5;continue}for(const i of ids){const c=near(i,cs);if(c===undefined)continue;if(busy(i))drop(i);if(!go(i,c))break;press(i,c);return i}}throw 'pick'};
  const T=t=>()=>cells(c=>S.tile(lv,c)===t&&!s.cells[c]);
  const mash=(c,k)=>{while(S.work(s,c)===k){const i=ids.find(i=>stand(i,c));if(!go(i,c))continue;const ep=s.ep;while(S.work(s,c)===k&&s.ep===ep){S.act(s,i,c);wait(.16)}}};
  const chopped=k=>{const i=pick(T(k)),[,c]=carry(i,T('C'));mash(c,'切');return pick(()=>[c])};
- try{for(;;){if(!s.orders.length){tick();continue}const o=s.orders[0].r;
+ const cook=()=>{for(;;){if(!s.orders.length){tick();continue}const o=s.orders[0].r;
   while(S.LV[lv].plates!=null&&!s.clean){const i=pick(()=>s.dirty?T('R')():[]);const[,c]=carry(i,T('W'));mash(c,'洗');const j=pick(()=>[c]);carry(j,T('P'))}
   let i=pick(T('P')),dish;[i,dish]=carry(i,plain);const onto=i=>carry(i,()=>[dish]);
   for(const p of [...o].sort((a,b)=>'KTBMN'.indexOf(a)-'KTBMN'.indexOf(b))){
@@ -35,5 +35,9 @@ function run(lv,seed,solo,pause=PAUSE){let a=seed;const rnd=()=>{a|=0;a=a+0x6D2B
    const[,st]=carry(j,pots);while(S.COOK[s.cells[st][1]])tick();if(s.cells[st]==='ox')throw 'burnt';[j]=onto(pick(()=>[st]));if(s.pl[j].h!=='o')throw 'pour '+s.pl[j].h;carry(j,T('S'))}
   i=pick(()=>[dish]);
   if(s.orders.some(q=>q.r===o)){[i]=carry(i,T('O'))}else{[i]=carry(i,T('X'));[i]=carry(i,T('P'))}
- }}catch(e){if(e instanceof Error)throw e;return{r:e,hp:s.hp,served:s.served,t:Math.round(s.t)}}}
-for(const solo of[false,true])for(let lv=0;lv<6;lv++)console.log(solo?'solo':'pair',lv+1,[1,2,3,4,5].map(k=>{const r=run(lv,k*77,solo);return `${r.r}:${r.served}♥${r.hp}@${r.t}`}).join('  '));
+ }};
+ /* something was stolen or an order ran out: clear up and start the next dish */
+ const tidy=()=>{for(const i of ids)drop(i);for(;;){const c=cells(c=>s.cells[c]&&S.tile(lv,c)!=='S'&&s.cells[c][0]!=='d'&&s.cells[c]!=='o')[0];if(c===undefined)return;
+  let i=pick(()=>[c]);if(s.pl[i].h!=='p')[i]=carry(i,T('X'));if(s.pl[i].h==='p')carry(i,T('P'));else if(s.pl[i].h==='o')carry(i,()=>[...T('S')(),...T('G')()])}};
+ const flow=[];for(let slip=0;;){try{if(slip)tidy();cook()}catch(e){if(e instanceof Error)throw e;if(s.phase!=='play'||slip++>60)return{r:s.phase,hp:s.hp,served:s.served,score:s.score,n:S.rank(s),slip,t:Math.round(s.t)};flow.push(e)}}}
+for(const solo of[false,true])for(let lv=0;lv<6;lv++)console.log(solo?'solo':'pair',lv+1,[1,2,3,4,5].map(k=>{const r=run(lv,k*77,solo);return `${r.r}:${r.score}分${r.n}★ ${r.served}道 ♥${r.hp} s${r.slip}`}).join('  '));

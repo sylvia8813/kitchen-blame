@@ -55,13 +55,16 @@ table{border-collapse:collapse;width:calc(100% - 6px);background:var(--deep)}td,
 .col{display:contents}
 #msg{position:absolute;left:16px;right:16px;top:34%;text-align:center;color:var(--gold);font-size:44px;line-height:1.2;text-shadow:3px 0 0 var(--ink),-3px 0 0 var(--ink),0 3px 0 var(--ink),0 -3px 0 var(--ink),0 6px 0 var(--ink);pointer-events:none}
 [role=alert]{color:#ff9db3}
-.wide #hud{top:calc(5px + var(--t));justify-content:space-between}.wide #hud button,.wide #mid{height:44px}.wide #mid{flex:none;width:112px;padding:0 8px;margin-right:auto;flex-direction:column;justify-content:center;gap:1px}.wide #mid #hp{font-size:16px}
+.wide #hud{top:calc(5px + var(--t));justify-content:space-between}.wide #hud button,.wide #mid{height:44px}#mid{flex-direction:column;align-items:stretch;justify-content:center;gap:2px}#mid>div:first-child{display:flex;justify-content:space-between;align-items:center}#clock{font-size:20px;line-height:20px}#clock.hot{color:#ff5a6e}#mid #hp{font-size:15px;line-height:20px}#bar{position:relative;height:16px;background:var(--ink);overflow:hidden}#bar i{position:absolute;inset:0 auto 0 0;background:#2fae7a}#bar.ok i{background:#d8922a}#bar b{position:absolute;top:0;bottom:0;width:2px;background:#ffd84a}#bar span{position:absolute;inset:0;text-align:center;font-size:13px;line-height:16px;color:#fff;text-shadow:1px 1px 0 var(--ink),-1px 1px 0 var(--ink),1px -1px 0 var(--ink),-1px -1px 0 var(--ink)}
+.wide #mid{flex:none;width:138px;padding:0 7px;margin-right:auto}
 /* controls lie over the kitchen, so they are glass: a clear label on a thin tint */
-.wide #stick{width:50%}.wide #base{left:calc(var(--l) + 92px);top:calc(100% - 84px - var(--b));opacity:.32}.wide #base.on{opacity:.5}
+/* the stick shows where it is during the countdown only; after that it works unseen, so it never hides the kitchen */
+#base,#base.on{opacity:0;transition:opacity .4s}.lead #base{opacity:.5}#msg.faint{opacity:.45}
+.wide #stick{width:50%}.wide #base{left:calc(var(--l) + 92px);top:calc(100% - 84px - var(--b))}
 .wide #pad{width:272px;height:calc(104px + var(--b));padding:0 0 calc(10px + var(--b));right:calc(10px + var(--r))}
 .wide #keys{grid-template:1fr 1fr/60px 1fr 1.12fr;gap:8px}.wide #keys .big{grid-row:1/3;font-size:19px}.wide #kw{grid-column:2}.wide #kg{grid-column:3}.wide #kf,.wide #ks{flex-direction:column;gap:0;font-size:13px;min-height:0;padding:0}.wide #kf i,.wide #ks i{width:20px;height:20px}.wide #kf.wide{grid-column:1;grid-row:1/3}.wide #kf.wide i{width:30px;height:30px}
 .wide #keys button{color:#fff;text-shadow:1px 1px 0 var(--ink),-1px 1px 0 var(--ink),1px -1px 0 var(--ink),-1px -1px 0 var(--ink);box-shadow:none;outline:3px solid #ffffff80;outline-offset:-3px;margin:0}
-.wide #keys .big:not(.off){outline-color:#fff}.wide #kw{background:#ffd84a99}.wide #kg{background:#3fe0d899}.wide #kf{background:#a5e04a80}.wide #ks{background:#c99bff80}.wide #keys .off{opacity:.5;filter:none}.wide #keys button.on{background-color:#ffffffa0}
+.wide #keys .big:not(.off){outline-color:#fff}.wide #kw{background:#ffd84a99}.wide #kg{background:#3fe0d899}.wide #kf{background:#a5e04a80}.wide #keys #kf.hit{background:#ff4f6ed0;outline-color:#fff;opacity:1}.wide #ks{background:#c99bff80}.wide #keys .off{opacity:.5;filter:none}.wide #keys button.on{background-color:#ffffffa0}
 /* sideways, a page of choices fills the screen; the title page keeps to the left so the kitchen stays in view */
 .wide .sheet{inset:0;max-width:none;grid-template-columns:1fr 1fr;align-items:start;align-content:center;column-gap:20px;box-shadow:none;padding:10px max(16px + var(--r),50% - 430px) calc(10px + var(--b)) max(16px + var(--l),50% - 430px)}.wide .col{display:grid;gap:7px}
 .wide .sheet.one{inset:auto calc(12px + var(--r)) calc(8px + var(--b)) calc(12px + var(--l));margin:0 auto;max-width:560px;display:block;padding:0;background:none;box-shadow:none;overflow:visible}.wide .one .two{gap:16px}.wide .one button{margin:0}.wide .one .s{font-size:13px;line-height:1.2;margin-top:8px;text-align:center}
@@ -69,24 +72,25 @@ table{border-collapse:collapse;width:calc(100% - 6px);background:var(--deep)}td,
 .tiny #keys .big{flex-direction:row;font-size:19px}.tiny #keys .big i{width:28px;height:28px}
 .short .sheet{gap:6px}.short .menu img{width:36px;height:30px}.short .go{min-height:50px}.short .menu{gap:2px 6px;padding:6px 8px}
 .wide .pick{grid-column:1/-1;width:min(100%,520px);justify-self:center;text-align:center}.pick .two{gap:14px}.pick .two button{padding:10px;line-height:1.25}.pick img{display:block;margin:0 auto 4px;height:min(128px,calc(30 * var(--vh)));image-rendering:pixelated}.pick b{display:block;font-weight:400;font-size:22px}.pick small{font-size:14px}.pick [aria-pressed=true]{background:var(--gold)}.pick [disabled]{filter:saturate(.3) brightness(.6)}h2 button{font-size:14px;min-height:36px;padding:2px 10px;margin:0 0 0 12px;vertical-align:middle}
+.goal{color:var(--gold);font-size:15px}.pts{font-size:34px;line-height:1.2;color:#fff}.pts span{color:var(--gold)}.sum{color:#d6c9f5;font-size:15px}
 #code{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#code b{font-weight:400;font-size:26px;line-height:42px;height:42px;text-align:center;background:var(--deep);color:var(--gold)}
 #abc{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}#abc button{padding:0;font-size:20px;min-height:46px;margin:2px}
 </style></head><body>
 <canvas id="c" aria-label="夜市廚房"></canvas>
 <div id="stick" hidden><div id="base"><i></i></div></div>
-<div id="hud" hidden><button id="quit" aria-label="回到選關">選關</button><div id="mid"><span id="name"></span><span id="hp"></span></div><button id="snd" aria-label="切換：有聲、只有音效、靜音">有聲</button></div>
+<div id="hud" hidden><button id="quit" aria-label="回到選關">選關</button><div id="mid"><div><span id="clock"></span><span id="hp"></span></div><div id="bar"><i></i><b></b><b></b><span id="name"></span></div></div><button id="snd" aria-label="切換：有聲、只有音效、靜音">有聲</button></div>
 <div id="msg" role="status"></div>
 <div id="pad" hidden><div id="keys"><button id="kf"><i></i><span>放屁</span></button><button id="ks"><i></i><span>喊</span></button><button id="kw" class="big"><i></i><span>切</span></button><button id="kg" class="big"><i></i><span>拿</span></button></div></div>
 <div id="title"><h1>廚房都你害的</h1><p>一起煮飯，一起翻臉</p></div>
 <div id="sheet" class="sheet"></div>
-<script src="sim.js?v=11"></script><script src="sound.js?v=11"></script><script src="art.js?v=11"></script>
+<script src="sim.js?v=12"></script><script src="sound.js?v=12"></script><script src="art.js?v=12"></script>
 <script>
 {
 const $ = i => document.getElementById(i), { clamp, LV, COLS, ROWS } = Sim, CELLS = COLS * ROWS, num = (v, d = 0) => Number.isFinite(v) ? v : d, int = (v, a, b) => clamp(Math.trunc(num(v)), a, b);
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('kit.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('kit.' + k, JSON.stringify(v)); } catch {} } };
 const NAME = ['黑熊', '石虎'], SHOUT = ['都你害的！', '快點啦！', '給我給我！', '我來我來！', '失火啦！', '沒盤子了！', '客人要翻桌了！'];
 /* mode: menu, code, wait, net, solo. In solo there is one cook and one person. */
-let mode = 'menu', S, pick = int(store.get('lv', 0), 0, 5), done = store.get('done', {}), snd = int(store.get('snd', 0), 0, 2), paused = false;
+let mode = 'menu', S, pick = int(store.get('lv', 0), 0, 5), done = store.get('done', {}), best = store.get('best', {}), snd = int(store.get('snd', 0), 0, 2), paused = false;
 
 /* ---------- two phones: the first to arrive runs the kitchen, the other sends its moves ---------- */
 let room = null, me = null, mate = null, host = false, ready = 0, sentAt = 0, cn = 0, cmds = [], seen = 0, got = null, mateHid = false, heardAt = 0, online = true, far = null, lastQ = -1, seq = 0;
@@ -98,7 +102,7 @@ function choose(v) {
   if (v >= 0 && cast[1 - seat()] === v) return;
   my = v; store.set('who', { code, v }); if (host) cast[0] = v; put({ ch: v }); sentAt = 0; ui();
 }
-const mine = { g: 0, a: 0, tg: -1 }; let farts = 0;
+const mine = { g: 0, a: 0, h: 0, o: 0, tg: -1, to: -1 }; let farts = 0;
 const net = () => mode === 'net', guest = () => net() && !host, seat = () => guest() ? 1 : 0, owns = i => net() ? i === seat() : i < S.pl.length, inGame = () => net() || mode === 'solo';
 /* Inside a Claude artifact WebRTC is blocked, so that copy is single-player only. */
 const WEB = !window.claude?.use, ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', clean = v => String(v).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
@@ -116,7 +120,7 @@ async function join(create) {
   if (create === true) code = Array.from(crypto.getRandomValues(new Uint8Array(5)), v => ABC[v % ABC.length]).join(''); 
   if (code.length < 5) { err = '房號是 5 個字。'; return ui(); }
   const w = store.get('who', null); my = w?.code === code ? int(w.v, -1, 1) : -1; cast = [-1, -1]; mode = 'wait'; S = Sim.fresh(pick); ui();
-  try { await (lib ??= script('vendor/peerjs.min.js').then(() => script('net.js?v=3'))); } catch { lib = null; err = ERR.lib; mode = 'code'; return ui(); }
+  try { await (lib ??= script('vendor/peerjs.min.js').then(() => script('net.js?v=4'))); } catch { lib = null; err = ERR.lib; mode = 'code'; return ui(); }
   if (mode !== 'wait') return;
   hangUp(); setHash(code); store.set('room', { code, tab: TAB, t: Date.now() }); online = true; cmds = []; ready = Date.now();
   const r = room = KitNet.open({ code, onStatus: k => { if (room === r) { note = NOTE[k] || ''; ui(); } }, onError: e => { if (room !== r) return; hangUp(); store.set('room', null); err = ERR[e] || ERR.network; mode = 'code'; ui(); } });
@@ -134,7 +138,7 @@ function peers(ps) {
 /* host side: the guest owns where it stands, the host owns everything else */
 function fromGuest(p) {
   const c = Number.isInteger(p.ch) ? int(p.ch, -1, 1) : -1; if (c < 0 || c !== cast[0]) cast[1] = c;
-  const n = ['g', 'a', 'f'].map(k => num(p.in?.[k])), cs = Array.isArray(p.cm) ? p.cm : [], v = p.at;
+  const n = ['g', 'a', 'f', 'h', 'o'].map(k => num(p.in?.[k])), cs = Array.isArray(p.cm) ? p.cm : [], v = p.at;
   if (!got) { got = n; seen = Math.max(0, ...cs.map(c => num(c?.n))); return; }
   const was = got; got = n;
   if (Array.isArray(v) && v[5] === S.ep) {
@@ -144,6 +148,8 @@ function fromGuest(p) {
       for (let i = 0; i < Math.min(3, n[0] - was[0]); i++) Sim.grab(S, 1, at);
       for (let i = 0; i < Math.min(6, n[1] - was[1]); i++) Sim.act(S, 1, at);
       for (let i = 0; i < Math.min(6, n[2] - was[2]); i++) Sim.fart(S, 1);
+      if (n[4] > was[4]) Sim.toss(S, 1, int(p.in?.to, -2, CELLS - 1));
+      if (n[3] > was[3]) Sim.whack(S, 1);
     }
   }
   for (const c of cs) if (c && num(c.n) > seen) { seen = c.n; act(String(c.k), num(c.v), 1); }
@@ -151,7 +157,7 @@ function fromGuest(p) {
 const PH = ['ready', 'count', 'play', 'dead', 'win'], r2 = v => Math.round(v * 100) / 100;
 function pack() {
   const s = S, m = (o, f) => Object.entries(o).map(([k, v]) => [+k, f ? r2(v) : v]);
-  return { q: ++seq, w: cast, p: PH.indexOf(s.phase), l: s.lv, v: [s.hp, r2(s.t), r2(s.pt), s.served, s.clean, s.dirty, r2(s.swapAt), s.ep, s.evn, s.tries, s.pots], ce: m(s.cells), pr: m(s.pr, 1), fi: m(s.fire, 1),
+  return { q: ++seq, w: cast, sc: [s.score, s.combo, ...s.sum], pi: Object.entries(s.pile).map(([k, v]) => [+k, v]), fl: s.fly.map(f => [f.h, r2(f.x), r2(f.y), r2(f.tx), r2(f.ty), r2(f.t), r2(f.len)]), ra: s.rats.map(r => [r.id, r2(r.x), r2(r.y), r.dx, r.h, r.a]), p: PH.indexOf(s.phase), l: s.lv, v: [s.hp, r2(s.t), r2(s.pt), s.served, s.clean, s.dirty, r2(s.swapAt), s.ep, s.evn, s.tries, s.pots], ce: m(s.cells), pr: m(s.pr, 1), fi: m(s.fire, 1),
     or: s.orders.map(o => [o.id, o.r, r2(o.t), o.max]), ev: s.ev, h: s.pl.map(p => p.h), a: [r2(s.pl[0].x), r2(s.pl[0].y), r2(s.pl[0].dx), r2(s.pl[0].dy), s.pl[0].mv], b: [r2(s.pl[1].x), r2(s.pl[1].y)], fa: s.fa, sy: s.say, sn: s.sn, st: s.st.map(o => [o.chop, o.serve, o.burn, o.bin, o.gas]) };
 }
 /* guest side: everything read from the other phone is checked before use */
@@ -161,6 +167,7 @@ function fromHost(g) {
   const arr = a => Array.isArray(a) ? a.slice(0, CELLS) : [], food = v => /^([ktmncKTMNBd]|o[ncNMx]?|p[BKMNT]{0,3})$/.test(v) ? v : '', cell = f => Object.fromEntries(arr(g[f]).filter(e => Array.isArray(e) && e[0] >= 0 && e[0] < CELLS).map(e => [int(e[0], 0, CELLS - 1), f === 'ce' ? food(e[1]) : num(e[1])]));
   const v = i => num(g.v?.[i]), old = S, lv = int(g.l, 0, 5), two = (a, hi = 1e9) => [int(a?.[0], 0, hi), int(a?.[1], 0, hi)], a = i => num(g.a?.[i]);
   const n = { ...Sim.fresh(lv), phase: PH[g.p] || 'ready', hp: int(v(0), 0, 3), t: v(1), pt: v(2), served: v(3), clean: int(v(4), 0, 9), dirty: int(v(5), 0, 9), swapAt: v(6), ep: v(7), evn: v(8), tries: v(9), pots: int(v(10), 0, 9), cells: cell('ce'), pr: cell('pr'), fire: cell('fi'),
+    score: num(g.sc?.[0]), combo: num(g.sc?.[1]), sum: [2, 3, 4, 5].map(i => num(g.sc?.[i])), pile: Object.fromEntries(arr(g.pi).filter(e => Array.isArray(e) && e[0] >= 0 && e[0] < CELLS && /^[ktm]{1,4}$/.test(e[1])).map(e => [int(e[0], 0, CELLS - 1), e[1]])), fly: arr(g.fl).filter(Array.isArray).slice(0, 9).map(f => ({ h: food(f[0]), x: num(f[1]), y: num(f[2]), tx: num(f[3]), ty: num(f[4]), t: num(f[5]), len: num(f[6], 1) || 1 })), rats: arr(g.ra).filter(Array.isArray).slice(0, 4).map(r => ({ id: num(r[0]), x: num(r[1]), y: num(r[2]), dx: num(r[3], 1) < 0 ? -1 : 1, h: food(r[4]), a: r[5] === 'eat' ? 'eat' : 'go' })),
     orders: arr(g.or).filter(o => Array.isArray(o) && Object.hasOwn(Sim.RECIPES, o[1])).slice(0, 4).map(o => ({ id: num(o[0]), r: o[1], t: num(o[2]), max: num(o[3], 1) || 1 })), ev: arr(g.ev).filter(Array.isArray).map(e => [num(e[0]), String(e[1]), int(e[2], -1, 1), int(e[3], -1, CELLS - 1)]),
     fa: two(g.fa), say: two(g.sy, SHOUT.length - 1), sn: two(g.sn), st: [0, 1].map(i => { const q = arr(g.st?.[i]); return { chop: num(q[0]), serve: num(q[1]), burn: num(q[2]), bin: num(q[3]), gas: num(q[4]) }; }) };
   const jump = old.phase === 'sync' || n.ep !== old.ep || n.lv !== old.lv; n.pl = old.pl;
@@ -182,7 +189,9 @@ function act(k, v, who = 0) {
 const playing = () => inGame() && S.phase === 'play' && !paused;
 function press(k, i = seat()) {
   Sound.wake(); if (!playing()) return; const p = S.pl[i], c = Sim.target(S.lv, p);
+  if (k === 'f' && Sim.prey(S, p)) { if (guest()) { mine.h++; anim[1].work = 1; anim[1].tool = '打'; where(); } else Sim.whack(S, i); return; }
   if (k === 'f') { Sim.shove(p, p.dx * 9, p.dy * 9); if (guest()) { farts++; gas(1); where(); } else Sim.fart(S, i); return; }
+  if (k === 'a' && !Sim.work(S, c)) { const to = Sim.aim(S, i); if (to === -1) return; if (guest()) { mine.o++; mine.to = to; where(); } else Sim.toss(S, i, to); return; }
   if (guest()) { mine[k]++; mine.tg = c; where(); if (k === 'a' && Sim.work(S, c)) chips(c, Sim.work(S, c)); } else if (k === 'g') Sim.grab(S, i, c); else Sim.act(S, i, c);
 }
 let cycle = 0;
@@ -191,7 +200,7 @@ function shout() { Sound.wake(); if (!playing()) return; const L = LV[S.lv]; act
 /* ---------- drawing: the kitchen is painted small (24 pixels a cell) and scaled up; words are drawn at full size ---------- */
 const cv = $('c'), x = cv.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, low = document.createElement('canvas'), k = low.getContext('2d'), PADX = 6, PADY = 16;
 const KW = COLS * 24, KH = ROWS * 24; low.width = KW + PADX * 2; low.height = KH + PADY * 2; Art.use(k);
-let W = 0, H = 0, dpr = 1, G = { u: 48, s: 2, ox: 0, oy: 100, cy: 50 }, bg = null, clock = 0, fx = [], shake = 0, dizzy = [0, 0], bub = [0, 0], cards = new Map(), oldEv = 0, oldFa = [0, 0], oldSn = [0, 0], tock = 0, flash = 0;
+let W = 0, H = 0, dpr = 1, G = { u: 48, s: 2, ox: 0, oy: 100, cy: 50 }, bg = null, clock = 0, fx = [], shake = 0, dizzy = [0, 0], bub = [0, 0], cards = new Map(), oldEv = 0, oldScore = 0, cheer = 0, cheerT = '', lastSec = 99, oldFa = [0, 0], oldSn = [0, 0], tock = 0, flash = 0;
 const anim = [0, 1].map(() => ({ gas: 0, joy: 0, work: 0, tool: '', step: 0 })), pop = {}, junk = [];
 const CARD = 50, BG = 3, font = s => `${s}px "Cubic 11","PingFang TC",monospace`;
 /* The game is always sideways. A phone held upright, or locked upright, gets the whole page turned a quarter clockwise,
@@ -234,27 +243,32 @@ function react() {
     if (S.sn[i] !== oldSn[i]) { if (S.sn[i] > oldSn[i]) { bub[i] = 2; Sound.voice(cookOf(i)); } oldSn[i] = S.sn[i]; }
   }
   if (S.phase === 'count') { const c = 1 + Math.floor(S.pt / .8); if (c !== tock && inGame()) Sound.fx('tick'); tock = c; } else tock = 0;
-  const list = S.ev.filter(e => e[0] > oldEv); if (S.evn < oldEv) oldEv = S.evn;
+  const list = S.ev.filter(e => e[0] > oldEv), gain = S.score - oldScore; oldScore = S.score; if (S.evn < oldEv) oldEv = S.evn;
   for (const [n, k, i, c] of list) {
     oldEv = Math.max(oldEv, n); if (!inGame()) continue; const [a, b] = c >= 0 ? at(c) : [COLS / 2, 3];
     if (k === 'chop' || k === 'wash' || k === 'pat') { anim[i].work = 1; anim[i].tool = k === 'chop' ? '切' : k === 'wash' ? '洗' : '拍'; if (!(guest() && i === 1)) chips(c, k === 'chop' ? '切' : k === 'wash' ? '洗' : '拍火'); continue; }
     if (k === 'no') { if (owns(i)) Sound.fx('no'); continue; }
     Sound.fx(k);
-    if (c >= 0 && ['put', 'plate', 'pot', 'done', 'cooked', 'sizzle'].includes(k)) pop[c] = 1;
+    if (k === 'star') { cheer = 1.5; cheerT = ['', '達標！', '兩顆星！', '三顆星！'][c] || ''; continue; }
+    if (c >= 0 && ['put', 'land', 'plate', 'pot', 'done', 'cooked', 'sizzle'].includes(k)) pop[c] = 1;
     if (k === 'done') puff(a, b, 8, ['#fff', '#ffe066'], 3, 3, .5);
     if (k === 'nopot' && owns(i)) word('先放鍋子！', a, b + .2, '#ffd84a', 1.6);
     if (k === 'noplate' && owns(i)) word('盤子先放桌上！', a, b + .2, '#ffd84a', 1.6);
+    if (k === 'catch') word('接到！', S.pl[i]?.x ?? a, (S.pl[i]?.y ?? b) - 1.2, '#9df5ef');
     if (k === 'cooked') word('好了！', a, b - .5, '#fff');
     if (k === 'smoke') word('要焦了！', a, b - .5, '#ffe066');
     if (k === 'fire') { word('失火啦！', a, b - .7, '#ffe066', 1.8); shake = calm ? 0 : 1; try { navigator.vibrate?.(150); } catch {} }
+    if (k === 'rat') word('有老鼠！', a, b - .6, '#ffd84a', 1.5);
+    if (k === 'steal') word('被偷走了！', a, b, '#ffe066', 1.5);
+    if (k === 'whack') { anim[i].work = 1; anim[i].tool = '打'; word('打到了 +10', a, b - .5, '#ffd84a', 1.4); puff(a, b, 14, ['#fff', '#ffd84a', '#c9c2ea'], 5, 4, .5); junk.push({ x: G.ox + a * G.u, y: G.oy + b * G.u, vx: (Math.random() - .5) * 700, vy: -520, a: 0, w: 16, c: 'rat' }); shake = calm ? 0 : .5; }
     if (k === 'whoosh') puff(a, b, 16, ['#ff8b1f', '#ffe066', '#e4402f'], 4, 6, .5, 1);
     if (k === 'out') puff(a, b, 14, ['#bbb', '#eee'], 2, 7, .9, 1);
-    if (k === 'wrong') word('沒人點這個', a, b + .5, '#ffe066', 1.5);
-    if (k === 'ok') { anim[i].joy = 1.1; word('讚！', a, b + .4, '#ffd84a'); } if (k === 'win') for (const q of anim) q.joy = 3;
+    if (k === 'wrong') word('沒人點這個 −5', a, b + .5, '#ffe066', 1.5);
+    if (k === 'ok') { anim[i].joy = 1.1; word(gain > 0 ? '+' + gain : '讚！', a, b + .4, '#ffd84a', 1.5); if (S.combo > 1) word('連續 ' + S.combo + ' 道！', a, b + 1.1, '#9df5ef', 1.5); } if (k === 'win') for (const q of anim) q.joy = 3;
     if (k === 'ok') puff(a, b, 18, ['#ffb627', '#fff', '#ff9aa8'], 5, 4, .9);
     if (k === 'swap') { flash = calm ? .3 : 1; for (const p of S.pl) puff(p.x, p.y, 16, ['#fff', '#ffe066'], 5, 6, .7); }
     if (k === 'flip') { for (let q = 0; q < 9; q++) junk.push({ x: W * (.2 + Math.random() * .6), y: H * .3, vx: (Math.random() - .5) * 500, vy: -250 - Math.random() * 300, a: 0, w: (Math.random() - .5) * 14, c: q ? ['p', 'd', 'pNT', 'T', 'M'][q % 5] : 'table' }); shake = calm ? 0 : 1; try { navigator.vibrate?.(200); } catch {} }
-    if (k === 'win') { done[S.lv] = Math.max(num(done[S.lv]), S.hp); store.set('done', done); }
+    if (k === 'win' || k === 'dead') { if (S.score > num(best[S.lv])) { best[S.lv] = S.score; store.set('best', best); } if (k === 'win') { done[S.lv] = Math.max(num(done[S.lv]), Sim.rank(S)); store.set('done', done); } }
     if (k === 'win') for (let q = 0; q < 4; q++) puff(2 + q * 3.3, 3, 14, ['#ffb627', '#fff', '#ff9aa8', '#7cc05a'], 7, 5, 1.6);
   }
 }
@@ -297,23 +311,27 @@ function draw(dt) {
   clock += dt; shake = Math.max(0, shake - dt * 3); flash = Math.max(0, flash - dt * 2.5);
   const tg = inGame() && S.phase === 'play' ? Sim.target(S.lv, S.pl[seat()]) : -1, over = [], burning = Object.keys(S.fire).length > 0;
   for (const [i, q] of anim.entries()) { q.gas -= dt; q.joy -= dt; q.work = Math.max(0, q.work - dt * 7); const p = S.pl[i]; if (p?.mv && (q.step -= dt) < 0) { q.step = .16; fx.push({ x: p.x - p.dx * .3, y: p.y + .3, vx: -p.dx * .7, vy: -.3 - p.dy * .4, l: .35, r: 3, c: '#c9c2ea', fog: 1 }); } }
-  k.clearRect(0, 0, low.width, low.height); k.save(); k.translate(PADX, PADY); Art.R(k, -5, -6, KW + 10, KH + 10, Art.INK); Art.R(k, -4, -5, KW + 8, KH + 8, '#ff4f8b'); Art.R(k, -2, -3, KW + 4, KH + 4, Art.INK); Art.floor();
+  k.clearRect(0, 0, low.width, low.height); k.save(); k.translate(PADX, PADY); Art.R(k, -5, -6, KW + 10, KH + 10, Art.INK); Art.R(k, -4, -5, KW + 8, KH + 8, '#ff4f8b'); Art.R(k, -2, -3, KW + 4, KH + 4, Art.INK); Art.floor(); if (LV[S.lv].rats) for (const h of [62, 50]) Art.hole((h % COLS) * 24 + 12, Math.floor(h / COLS) * 24 + 8);
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
       const n = r * COLS + c, t = Sim.tile(S.lv, n); if (t === '.') continue; Art.station(S, t, c, r, clock, r === ROWS - 1 || !Sim.solid(S.lv, c, r + 1));
-      const a = c * 24 + 12, b = r * 24 + 6, wok = t === 'S' && S.pr[n] != null; if (pop[n] > 0) pop[n] -= dt * 4; Art.item(S.cells[n], a + (wok && Math.sin(clock * 26 + n) > .6 ? 1 : 0), b - Math.round(Math.sin(Math.max(0, pop[n] || 0) * Math.PI) * 5));
+      const a = c * 24 + 12, b = r * 24 + 6, wok = t === 'S' && S.pr[n] != null; if (pop[n] > 0) pop[n] -= dt * 4; for (const [j, v] of [...(S.pile[n] || '')].entries()) Art.item(v, a + (j % 2 ? 7 : -7), b - 7 - (j >> 1) * 5); Art.item(S.cells[n], a + (wok && Math.sin(clock * 26 + n) > .6 ? 1 : 0), b - Math.round(Math.sin(Math.max(0, pop[n] || 0) * Math.PI) * 5));
       if (wok && Math.random() < dt * 5) fx.push({ x: a / 24 + (Math.random() - .5) * .5, y: b / 24 - .1, vx: Math.sin(clock * 2) * .3, vy: -.9, l: .9, r: 4, c: '#ffffff', fog: 1 });
       if (S.fire[n] && Math.random() < dt * 14) fx.push({ x: a / 24 + (Math.random() - .5) * .6, y: b / 24 - .5, vx: (Math.random() - .5) * 1.5, vy: -2.2, l: .9, r: 2, c: Math.random() < .5 ? '#ffe14a' : '#ff8a1f' }); if (tg === n) Art.frame(c * 24, r * 24 - 4);
       const p = S.pr[n]; if (S.fire[n]) over.push(() => { Art.flame(a, b + 4, clock, .75 + S.fire[n] * .5); Art.meter(a, b + 12, S.fire[n], '#ff8a1f'); });
       else if (p != null) over.push(() => { if (t !== 'S') Art.meter(a, b - 11, p, '#ffd84a'); else if (p < 1) Art.meter(a, b + 11, p, '#ffd84a'); else { const w = p - 1; Art.meter(a, b + 11, w, w > .55 && Math.sin(clock * 20) > 0 ? '#fff' : '#ff3b5c'); if (Math.random() < dt * (4 + w * 22)) fx.push({ x: a / 24, y: b / 24 - .2, vx: (Math.random() - .5) * .4, vy: -1, l: .8, r: 4 + w * 6, c: w > .5 ? '#3a3142' : '#e8e4ff', fog: 1 }); } });
     }
+    for (const q of S.rats) if (Math.floor(q.y) === r) Art.thief(q, clock);
     for (const i of S.pl[0].y < S.pl[1]?.y ? [0, 1] : [1, 0]) { const p = S.pl[i]; if (!p) continue; if (Math.floor(p.y) === r) Art.cook(cookOf(i), p.x * 24, p.y * 24, p, clock, { me: inGame() && i === seat(), dizzy: dizzy[i] > 0, scared: burning, ...anim[i] }); }
   }
   over.forEach(f => f());
+  for (const f of S.fly) { const q = f.t / f.len, a = (f.x + (f.tx - f.x) * q) * 24, b = (f.y + (f.ty - f.y) * q) * 24; k.globalAlpha = .3; Art.R(k, Math.round(a) - 4, Math.round(b) + 4, 8, 3, Art.INK); k.globalAlpha = 1; Art.item(f.h, a, b - 8 - Math.sin(q * Math.PI) * 26); }
+  const goal = inGame() && tg >= -1 && !(tg >= 0 && Sim.work(S, tg)) ? Sim.aim(S, seat()) : -1; if (goal >= 0 && goal !== tg) { k.globalAlpha = .4 + Math.sin(clock * 8) * .2; Art.frame((goal % COLS) * 24, Math.floor(goal / COLS) * 24 - 4); k.globalAlpha = 1; }
   /* carrying something to cook with no pot waiting: show where the pots are */
   const hand = inGame() && S.phase === 'play' ? S.pl[seat()].h : '', spots = [...Array(CELLS).keys()];
   if (Sim.COOK[hand] && !spots.some(c => S.cells[c] === 'o' && Sim.tile(S.lv, c) === 'S')) { const c = S.pots > 0 ? spots.find(c => Sim.tile(S.lv, c) === 'G') : spots.find(c => S.cells[c] === 'o'); if (c >= 0) Art.point((c % COLS) * 24 + 12, Math.floor(c / COLS) * 24 - 4, clock); }
   if (hand[0] === 'o' && hand[1] !== 'x' && !Object.values(S.cells).includes(hand)) for (const c of spots) if (Sim.tile(S.lv, c) === 'S' && !S.cells[c]) { Art.point((c % COLS) * 24 + 12, Math.floor(c / COLS) * 24 - 4, clock); break; }
+  if (hand === 'ox') { for (const c of spots) if (Sim.tile(S.lv, c) === 'X') Art.point((c % COLS) * 24 + 12, Math.floor(c / COLS) * 24 - 4, clock); }
   if (burning) { k.globalAlpha = .1 + Math.sin(clock * 19) * .04; Art.R(k, 0, -4, KW, KH + 4, '#ff8a1f'); k.globalAlpha = 1; }
   fx = fx.filter(f => (f.l -= dt) > 0);
   for (const f of fx) { f.x += f.vx * dt; f.y += f.vy * dt; if (f.t) continue; const q = Math.max(1, Math.round(f.r * (f.fog ? 1.2 - f.l * .4 : Math.min(1, f.l * 3)) / 2)), a = Math.round(f.x * 24), b = Math.round(f.y * 24); k.globalAlpha = f.fog ? Math.min(.75, f.l * 2) : 1; Art.R(k, a - q, b - q, q * 2, q * 2, f.c); if (f.fog && q > 2) { Art.R(k, a - q - 1, b - q + 1, q * 2 + 2, q * 2 - 2, f.c); } } k.globalAlpha = 1;
@@ -324,7 +342,7 @@ function draw(dt) {
   for (const i of [0, 1]) { dizzy[i] = Math.max(0, dizzy[i] - dt); if ((bub[i] -= dt) > 0 && S.pl[i]) { const t = SHOUT[S.say[i]], p = S.pl[i]; x.font = font(17); const w = Math.ceil(x.measureText(t).width) + 18, a = clamp(p.x * u, w / 2, u * COLS - w / 2), b = p.y * u - u * 1.35; slab(a - w / 2, b - 16, w, 28, cookOf(i) ? '#b8f4ff' : '#ffc4d0'); x.fillStyle = Art.INK; x.fillRect(p.x * u - 6, b + 15, 12, 3); x.fillRect(p.x * u - 3, b + 18, 6, 4); x.textAlign = 'center'; x.fillText(t, a, b + 4); } }
   if (S.phase === 'play' && inGame() && LV[S.lv].swap && S.swapAt <= 3) { slab(u * COLS / 2 - 105, u * .25, 210, 40, Math.sin(clock * 14) > 0 ? '#fff' : '#ffd84a'); x.fillStyle = Art.INK; x.font = font(26); x.textAlign = 'center'; x.fillText(Math.ceil(S.swapAt) + (S.solo ? ' 秒後傳送！' : ' 秒後換班！'), u * COLS / 2, u * .25 + 29); }
   x.restore(); pressure(dt); customers(dt);
-  for (let i = junk.length - 1; i >= 0; i--) { const j = junk[i]; j.vy += 900 * dt; j.x += j.vx * dt; j.y += j.vy * dt; j.a += j.w * dt; if (j.y > H + 80) { junk.splice(i, 1); continue; } const c = j.c === 'table' ? Art.table() : Art.food(j.c); x.save(); x.translate(j.x, j.y); x.rotate(Math.round(j.a * 4) / 4); x.drawImage(c, -c.width * 1.25, -c.height * 1.25, c.width * 2.5, c.height * 2.5); x.restore(); }
+  for (let i = junk.length - 1; i >= 0; i--) { const j = junk[i]; j.vy += 900 * dt; j.x += j.vx * dt; j.y += j.vy * dt; j.a += j.w * dt; if (j.y > H + 80) { junk.splice(i, 1); continue; } const c = j.c === 'table' ? Art.table() : j.c === 'rat' ? Art.rat(0) : Art.food(j.c); x.save(); x.translate(j.x, j.y); x.rotate(Math.round(j.a * 4) / 4); x.drawImage(c, -c.width * 1.25, -c.height * 1.25, c.width * 2.5, c.height * 2.5); x.restore(); }
   if (flash > 0) { x.globalAlpha = flash * .6; x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.globalAlpha = 1; }
 }
 function say(t, a, b, s, c) { x.font = font(s); x.textAlign = 'center'; x.fillStyle = Art.INK; for (const p of [-2, 0, 2]) for (const q of [-2, 0, 2, 4]) x.fillText(t, a + p, b + q); x.fillStyle = c; x.fillText(t, a, b); }
@@ -334,7 +352,7 @@ let key = ''; const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charC
 const APPLE = /iPhone|iPad/.test(navigator.userAgent);
 /* Android can go full screen and stay sideways; iPhones only do so from the home screen */
 const goFull = () => { if (!WEB || APPLE || !touch.matches || document.fullscreenElement) return; root.requestFullscreen?.({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); };
-const SIGN = { 上菜: 'up', 丟掉: 'bin', 切: 'knife', 洗: 'soap', 拍火: 'drop' }, label = (id, t) => { const b = $(id).lastElementChild; if (b.textContent === t && b.previousElementSibling.style.backgroundImage) return; b.textContent = t; b.previousElementSibling.style.backgroundImage = `url(${Art.mark(SIGN[t] || 'hand')})`; };
+const SIGN = { 上菜: 'up', 丟掉: 'bin', 切: 'knife', 丟: 'fling', 洗: 'soap', 拍火: 'drop', 放屁: 'gas', 打老鼠: 'rat' }, label = (id, t) => { const b = $(id).lastElementChild; if (b.textContent === t && b.previousElementSibling.style.backgroundImage) return; b.textContent = t; b.previousElementSibling.style.backgroundImage = `url(${Art.mark(SIGN[t] || 'hand')})`; };
 $('kf').firstElementChild.style.backgroundImage = `url(${Art.mark('gas')})`; $('ks').firstElementChild.style.backgroundImage = `url(${Art.mark('horn')})`;
 const PART = { K: '切黃瓜', T: '切番茄', M: '炒肉片', N: '煮麵', B: '刈包' };
 function blame() {
@@ -343,7 +361,7 @@ function blame() {
   return `兇手是${NAME[cookOf(i)]}：${s.burn ? `煮到失火 ${num(s.burn)} 次` : s.bin ? `丟掉食物 ${num(s.bin)} 次` : s.gas ? `在廚房放了 ${num(s.gas)} 個屁` : '太安靜了，一定有鬼'}。`;
 }
 function ui() {
-  const inG = inGame(), ph = S.phase, late = (ph === 'dead' || ph === 'win') && S.pt < 1.7, k = [late, wide(), mode, ph, S.lv, S.solo, host, cast, pick, err, note, code, S.ep * (ph === 'ready')].join(); if (k === key) return; key = k;
+  const inG = inGame(), ph = S.phase, late = (ph === 'dead' || ph === 'win') && S.pt < 1.7, k = [late, wide(), mode, ph, S.lv, S.solo, S.score * (ph === 'dead' || ph === 'win'), host, cast, pick, err, note, code, S.ep * (ph === 'ready')].join(); if (k === key) return; key = k;
   const play = inG && (ph === 'play' || ph === 'count' || late); $('title').hidden = mode !== 'menu' && (mode !== 'code' || wide()); $('hud').hidden = !inG || ph === 'ready' || ph === 'sync'; $('pad').hidden = !play; $('stick').hidden = !play; $('ks').hidden = !net(); $('kf').classList.toggle('wide', !net());
   const sh = $('sheet'); sh.hidden = play; let h = '';
   if (mode === 'menu') h = `<div class="two"><button class="go" data-a="net" ${WEB ? '' : 'disabled style="opacity:.5"'}>兩支手機連線玩</button><button data-a="solo">一個人玩</button></div>${WEB ? (APPLE && !navigator.standalone ? '<p class="s">想要全螢幕：按瀏覽器的分享，再選「加入主畫面」，從主畫面打開。</p>' : '') : '<p class="s">這裡是試玩版，只能一個人玩。兩支手機連線要用網站版。</p>'}`;
@@ -352,9 +370,9 @@ function ui() {
   else if (ph === 'sync') h = '<h2>進廚房中…</h2>';
   else if (ph === 'ready' && !chosen()) { const me = cast[seat()], you = cast[1 - seat()];
     h = `<div class="col pick"><h2>你要當誰？</h2><div class="two">${[0, 1].map(i => `<button data-a="who" data-v="${i}" aria-pressed="${me === i}" ${you === i ? 'disabled' : ''}><img alt="" src="${Art.face(i, me === i)}"><b>${NAME[i]}</b><small>${me === i ? '你選的' : you === i ? '對方選走了' : '可以選'}</small></button>`).join('')}</div><p class="s">${me < 0 ? (you < 0 ? '一人選一個，先選先贏。' : `對方選了${NAME[you]}，${NAME[1 - you]}就交給你了。`) : '等對方選好就開始。'}</p><button data-a="menu">離開連線</button></div>`; }
-  else if (ph === 'ready') { const L = LV[S.lv]; h = `<div class="col"><h2>${net() ? `你是${NAME[cookOf(seat())]}<button data-a="who" data-v="-1">換角色</button>` : '選一間廚房'}</h2><div id="lv">${LV.map((l, i) => `<button data-a="pick" data-v="${i}" aria-pressed="${i === S.lv}">${l.n}<small>${done[i] ? '♥'.repeat(int(done[i], 1, 3)) + ' 過關' : '還沒過'}</small></button>`).join('')}</div><p class="s">${S.solo && L.tip1 || L.tip}</p><button data-a="menu">${net() ? '離開連線' : '返回'}</button></div><div class="col"><div class="menu">${L.add.map((r, i, l) => `<div class="new${i === l.length - 1 && l.length % 2 ? ' whole' : ''}"><img alt="" src="${Art.icon('p' + r)}"><span><b>${Sim.RECIPES[r]}</b>${S.lv ? '<em>新菜</em>' : ''}<br>${[...r].map(c => PART[c]).join('＋')}</span></div>`).join('')}${L.r.slice(0, -L.add.length).map(r => `<div class="old"><b>${Sim.RECIPES[r]}</b><span>${[...r].map(c => `<img alt="${PART[c]}" src="${Art.icon(c)}">`).join('')}</span></div>`).join('')}</div><button class="go" data-a="start" data-v="${S.lv}">開店</button></div>`; }
+  else if (ph === 'ready') { const L = LV[S.lv]; h = `<div class="col"><h2>${net() ? `你是${NAME[cookOf(seat())]}<button data-a="who" data-v="-1">換角色</button>` : '選一間廚房'}</h2><div id="lv">${LV.map((l, i) => `<button data-a="pick" data-v="${i}" aria-pressed="${i === S.lv}">${l.n}<small>${done[i] ? '★'.repeat(int(done[i], 1, 3)) + '☆'.repeat(3 - int(done[i], 1, 3)) + (best[i] ? ' ' + num(best[i]) : '') : best[i] ? '最高 ' + num(best[i]) : '還沒過'}</small></button>`).join('')}</div><p class="s">${S.solo && L.tip1 || L.tip}</p><p class="goal">${Math.floor(L.time / 60)} 分 ${L.time % 60 ? L.time % 60 + ' 秒' : '鐘'}　${Sim.stars(S).map((v, i) => `${'★'.repeat(i + 1)} ${v}`).join('　')}</p><button data-a="menu">${net() ? '離開連線' : '返回'}</button></div><div class="col"><div class="menu">${L.add.map((r, i, l) => `<div class="new${i === l.length - 1 && l.length % 2 ? ' whole' : ''}"><img alt="" src="${Art.icon('p' + r)}"><span><b>${Sim.RECIPES[r]}</b>${S.lv ? '<em>新菜</em>' : ''}<br>${[...r].map(c => PART[c]).join('＋')}</span></div>`).join('')}${L.r.slice(0, -L.add.length).map(r => `<div class="old"><b>${Sim.RECIPES[r]}</b><span>${[...r].map(c => `<img alt="${PART[c]}" src="${Art.icon(c)}">`).join('')}</span></div>`).join('')}</div><button class="go" data-a="start" data-v="${S.lv}">開店</button></div>`; }
   else { const w = ph === 'win', rows = [['切菜', 'chop', '刀'], ['上菜', 'serve', '盤'], ['煮到失火', 'burn', '次'], ['丟掉食物', 'bin', '次'], ['放屁', 'gas', '個']];
-    h = `<div class="col"><h2>${w ? '打烊，賺到了！' : '客人翻桌，倒店了'}</h2><p>${w ? `${LV[S.lv].goal} 位客人都吃到了，剩 ${S.hp} 顆心。` : `上了 ${num(S.served)} 道菜，還差 ${num(LV[S.lv].goal - S.served)} 道。`}${w ? '' : blame()}</p>${w ? `<p class="s">${S.solo ? '' : '硬要怪一個人的話，'}${blame()}</p>` : ''}</div><div class="col"><table>${S.solo ? '' : `<tr><td></td>${[0, 1].map(i => `<th style="color:${cookOf(i) ? '#6fe3f7' : '#ff8fa3'}">${NAME[cookOf(i)]}</th>`).join('')}</tr>`}${rows.map(([t, f, z]) => `<tr><td>${t}</td>${S.st.slice(0, S.pl.length).map(s => `<td>${num(s[f])} ${z}</td>`).join('')}</tr>`).join('')}</table>${w && S.lv < 5 ? `<button class="go" data-a="start" data-v="${S.lv + 1}">下一間：${LV[S.lv + 1].n}</button><button data-a="start" data-v="${S.lv}">再玩一次</button>` : `<button class="go" data-a="start" data-v="${S.lv}">再來一次</button>`}<button data-a="lobby">選關</button></div>`; }
+    h = `<div class="col"><h2>${w ? '打烊，賺到了！' : S.hp > 0 ? '時間到，沒達標' : '客人翻桌，倒店了'}</h2><p class="pts"><span>${'★'.repeat(Sim.rank(S)) + '☆'.repeat(3 - Sim.rank(S))}</span> ${num(S.score)} 分</p><p>${w ? Sim.rank(S) < 3 ? `再 ${Sim.stars(S)[Sim.rank(S)] - S.score} 分就多一顆星。` : '滿分表現！' : S.hp > 0 ? `過關要 ${Sim.stars(S)[0]} 分，還差 ${Sim.stars(S)[0] - S.score} 分。` : `氣走了 3 位客人，撐到打烊才算過關。`}</p><p class="sum">上菜 +${num(S.sum[0])}　小費和連續 +${num(S.sum[1])}${S.sum[3] ? `　打老鼠 +${num(S.sum[3])}` : ''}${S.sum[2] ? `　損失 ${num(S.sum[2])}` : ''}</p><p class="s">${w && !S.solo ? '硬要怪一個人的話，' : ''}${blame()}</p></div><div class="col"><table>${S.solo ? '' : `<tr><td></td>${[0, 1].map(i => `<th style="color:${cookOf(i) ? '#6fe3f7' : '#ff8fa3'}">${NAME[cookOf(i)]}</th>`).join('')}</tr>`}${rows.map(([t, f, z]) => `<tr><td>${t}</td>${S.st.slice(0, S.pl.length).map(s => `<td>${num(s[f])} ${z}</td>`).join('')}</tr>`).join('')}</table>${w && S.lv < 5 ? `<button class="go" data-a="start" data-v="${S.lv + 1}">下一間：${LV[S.lv + 1].n}</button>` : `<button class="go" data-a="start" data-v="${S.lv}">再來一次</button>`}${w && S.lv < 5 ? `<div class="two"><button data-a="start" data-v="${S.lv}">再玩一次</button><button data-a="lobby">選關</button></div>` : '<button data-a="lobby">選關</button>'}</div>`; }
   sh.classList.toggle('one', mode === 'menu'); sh.innerHTML = h; sh.scrollTop = 0; place();
 }
 const type = c => { code = c ? clean(code + c) : code.slice(0, -1); err = ''; ui(); };
@@ -374,7 +392,7 @@ document.addEventListener('click', e => {
 $('quit').onclick = () => act('lobby', 0);
 const sndUi = () => { $('snd').textContent = ['有聲', '音效', '靜音'][snd]; Sound.level = snd; };
 $('snd').onclick = () => { snd = (snd + 1) % 3; store.set('snd', snd); sndUi(); };
-Sound.mood = () => ({ on: inGame() && S.phase === 'play', hot: inGame() && S.phase === 'play' && (S.hp === 1 || S.orders.some(o => o.t < 14) || Object.keys(S.fire).length > 0), key: S.lv });
+Sound.mood = () => ({ on: inGame() && S.phase === 'play', hot: inGame() && S.phase === 'play' && (S.hp === 1 || S.orders.some(o => o.t < 14) || Sim.left(S) < 20 || Object.keys(S.fire).length > 0), key: S.lv });
 
 /* touch: press anywhere on the left half and drag. The stick appears under the thumb, any clear direction is full speed,
    and when the thumb runs far out the stick trails after it, so turning back is instant. */
@@ -422,16 +440,20 @@ function tick(now) {
     if (mode === 'menu' || mode === 'code') { wander(DT); continue; }
     if (!inGame()) continue;
     if (S.phase === 'play') for (const i of S.pl.keys()) if (owns(i)) Sim.walk(S.lv, S.pl[i], ...input(i), DT, S.pl[1 - i]);
-    if (!guest()) { const ep = S.ep; Sim.step(S, DT); if (S.ep !== ep) far = null; /* a swap makes the last reported spot stale */ } else if (S.phase !== 'ready' && S.phase !== 'sync') { S.pt += DT; if (S.phase === 'play') { S.swapAt -= DT; for (const o of S.orders) o.t = Math.max(.01, o.t - DT); } } } }
+    if (!guest()) { const ep = S.ep; Sim.step(S, DT); if (S.ep !== ep) far = null; /* a swap makes the last reported spot stale */ } else if (S.phase !== 'ready' && S.phase !== 'sync') { S.pt += DT; if (S.phase === 'play') { S.t += DT; S.swapAt -= DT; for (const o of S.orders) o.t = Math.max(.01, o.t - DT); for (const f of S.fly) f.t = Math.min(f.len, f.t + DT); } } } }
   if (net() && far) { const p = S.pl[1 - seat()], k = Math.min(1, dt * 16); if (Math.hypot(far.x - p.x, far.y - p.y) > 2.5) Object.assign(p, far); else { p.x += (far.x - p.x) * k; p.y += (far.y - p.y) * k; } }
   if (net()) { const gap = S.phase === 'play' || S.phase === 'count' ? 50 : 250; if (now - sentAt > gap) { if (host) { sentAt = now; put({ g: pack() }); } else if (S.phase !== 'sync') where(); } }
   react(); draw(dt); ui();
   if (inGame()) {
     const c = S.phase === 'play' ? Sim.target(S.lv, S.pl[seat()]) : -1, g = Sim.plan(S, seat(), c)?.[0], w = Sim.work(S, c);
-    label('kg', g || '拿'); $('kg').classList.toggle('off', !g); label('kw', w || '切'); $('kw').classList.toggle('off', !w);
-    set('name', `${num(S.served)}/${LV[S.lv].goal} 道`); set('hp', '♥'.repeat(S.hp) + '♡'.repeat(3 - S.hp));
+    label('kg', g || '拿'); $('kg').classList.toggle('off', !g); const to = w ? -1 : Sim.aim(S, seat()); label('kw', w || (to !== -1 ? '丟' : '切')); $('kw').classList.toggle('off', !w && to === -1);
+    const z = Sim.stars(S), n = Sim.rank(S), sec = Math.ceil(Sim.left(S)), bar = $('bar'); set('name', n < 3 ? `${'★'.repeat(n + 1)} ${S.score}/${z[n]}` : `★★★ ${S.score}`); set('hp', '♥'.repeat(S.hp) + '♡'.repeat(3 - S.hp));
+    set('clock', `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`); $('clock').classList.toggle('hot', sec <= 20); bar.classList.toggle('ok', n > 0); bar.children[0].style.width = Math.min(100, S.score / z[2] * 100) + '%'; for (const i of [0, 1]) bar.children[i + 1].style.left = z[i] / z[2] * 100 + '%';
+    if (S.phase === 'play' && sec !== lastSec) { if (sec <= 10 && sec < lastSec) Sound.fx('last'); lastSec = sec; } cheer -= dt;
+    const near = S.phase === 'play' && !!Sim.prey(S, S.pl[seat()]); label('kf', near ? '打老鼠' : '放屁'); $('kf').classList.toggle('hit', near);
   }
-  set('msg', !inGame() ? '' : paused ? '等對方回來…' : S.phase === 'count' ? String(Math.max(1, 3 - Math.floor(S.pt / .8))) : S.phase === 'play' && S.t < 1.3 ? '開店！' : '');
+  set('msg', !inGame() ? '' : paused ? '等對方回來…' : S.phase === 'count' ? String(Math.max(1, 3 - Math.floor(S.pt / .8))) : S.phase === 'play' && S.t < 1.3 ? '開店！' : S.phase === 'play' && cheer > 0 ? cheerT : S.phase === 'play' && Sim.left(S) <= 10 ? String(Math.ceil(Sim.left(S))) : '');
+  root.classList.toggle('lead', S.phase === 'count'); $('msg').classList.toggle('faint', S.phase === 'play' && cheer <= 0 && S.t > 2);
   requestAnimationFrame(tick);
 }
 window.__kit = { get S() { return S; }, press, down, get info() { return { mode, host, paused, G, cast, seat: seat() }; }, sound: () => Sound.info };
